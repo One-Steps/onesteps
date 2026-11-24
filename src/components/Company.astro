@@ -1,0 +1,251 @@
+---
+/** 会社概要・アクセス。編集はここだけで済む。 */
+const rows: { label: string; value: string; note?: string[] }[] = [
+	{ label: '会社名', value: '株式会社One StepS / One StepS Inc.' },
+	{ label: '代表取締役', value: '田山 凌汰' },
+	{ label: '資本金', value: '23,589,995円（資本準備金を含む）' },
+	{ label: '設立', value: '2022年9月' },
+	{ label: '所在地', value: '〒107-0062 東京都港区南青山3-8-40 青山センタービル 2F-20' },
+	{
+		label: '主要株主',
+		value:
+			'THE SEED CAPITAL 2号投資事業有限責任組合、株式会社フォース・マーケティングアンドマネージメント（代表取締役CEO 岩田 彰一郎／アスクル創業者）、株式会社ORSO、株式会社ROXX、株式会社四季、佐渡島 隆平（セーフィー株式会社 代表取締役社長CEO）、崔 一鳴（株式会社Astran 代表取締役／株式会社AVILEN 創業者）',
+	},
+	{
+		label: '事業内容',
+		value: 'AI開発事業、AIコンサルティング事業、AI研修事業、スライド・議事録AIエージェント「SellPro」の提供',
+	},
+];
+
+const address = '〒107-0062 東京都港区南青山3-8-40 青山センタービル 2F-20';
+const mapQuery = encodeURIComponent('東京都港区南青山3-8-40 青山センタービル');
+const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&hl=ja&z=17&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+---
+
+<section class="company" id="company" aria-labelledby="company-title">
+	<div class="container">
+		<div class="card">
+			<h2 class="card__title" id="company-title">Company<span class="card__ja">会社概要</span></h2>
+			<dl class="table">
+				{
+					rows.map((r) => (
+						<div class="row">
+							<dt>{r.label}</dt>
+							<dd>{r.value}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</div>
+
+		<div class="card card--access" id="access" aria-labelledby="access-title">
+			<h2 class="card__title" id="access-title">Access<span class="card__ja">アクセス</span></h2>
+			<div class="map">
+				<iframe
+					title="One StepS 所在地の地図"
+					src={mapEmbed}
+					loading="lazy"
+					referrerpolicy="no-referrer-when-downgrade"
+					allowfullscreen></iframe>
+			</div>
+			<div class="access__foot">
+				<p class="access__addr">{address}</p>
+				<a class="access__btn" href={mapLink} target="_blank" rel="noopener noreferrer">
+					<span>Google MAP</span>
+					<span class="access__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+					</span>
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.company {
+		padding: 24px 0 120px;
+		background: linear-gradient(180deg, #f7f6ff 0%, var(--color-surface) 100%);
+	}
+
+	.container {
+		display: grid;
+		gap: 24px;
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 0 12px;
+	}
+
+	.card {
+		padding: 64px 0 72px;
+		border-radius: var(--radius-lg);
+		background: rgb(232 233 248 / 0.7);
+		scroll-margin-top: 24px;
+	}
+
+	.card > * {
+		max-width: 880px;
+		margin-left: auto;
+		margin-right: auto;
+		padding: 0 24px;
+	}
+
+	.card__title {
+		display: flex;
+		align-items: baseline;
+		gap: 16px;
+		margin-top: 0;
+		margin-bottom: 32px;
+		font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	.card__ja {
+		color: var(--color-gray);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	/* ---------- 会社概要 ---------- */
+	.table {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 116px minmax(0, 1fr);
+		column-gap: 16px;
+		padding: 18px 0;
+		border-top: 1px solid rgb(31 33 64 / 0.12);
+		position: relative;
+	}
+
+	.row:last-child {
+		border-bottom: 1px solid rgb(31 33 64 / 0.12);
+	}
+
+	/* 項目名の上だけ紫のアクセント線 */
+	.row::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 0;
+		width: 116px;
+		height: 1px;
+		background: linear-gradient(90deg, #3433c2, #8f77f2);
+	}
+
+	.row dt {
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.row dd {
+		margin: 0;
+		color: #3d4060;
+		font-size: 0.85rem;
+		line-height: 1.9;
+	}
+
+	/* ---------- アクセス ---------- */
+	.card > .map {
+		width: calc(100% - 48px);
+		max-width: 832px;
+		padding: 0;
+	}
+
+	.map {
+		overflow: hidden;
+		aspect-ratio: 16 / 7;
+		border-radius: 12px;
+		background: #dfe0f3;
+	}
+
+	.map iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	.access__foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		margin-top: 20px;
+	}
+
+	.access__addr {
+		margin: 0;
+		color: #3d4060;
+		font-size: 0.85rem;
+	}
+
+	.access__btn {
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
+		gap: 12px;
+		padding: 8px 8px 8px 22px;
+		border-radius: 999px;
+		background: linear-gradient(100deg, #3433c2, #6a56e6);
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 700;
+		transition:
+			transform 0.2s,
+			box-shadow 0.2s;
+	}
+
+	.access__btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 12px 24px -12px rgb(52 51 194 / 0.7);
+	}
+
+	.access__icon {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	@media (max-width: 860px) {
+		.company {
+			padding-bottom: 88px;
+		}
+
+		.container {
+			padding: 0 8px;
+		}
+
+		.card {
+			padding: 44px 0 48px;
+			border-radius: 20px;
+		}
+
+		.card > * {
+			padding: 0 20px;
+		}
+
+		.row {
+			grid-template-columns: 1fr;
+			row-gap: 6px;
+		}
+
+		.card > .map {
+			width: calc(100% - 40px);
+			aspect-ratio: 4 / 3;
+		}
+
+		.access__foot {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+</style>

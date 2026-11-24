@@ -1,0 +1,283 @@
+---
+import { clients } from '../config/clients';
+---
+
+<section class="about" id="about" aria-labelledby="about-heading">
+	<span class="blob blob--a" aria-hidden="true"></span>
+	<span class="blob blob--b" aria-hidden="true"></span>
+
+	<div class="container">
+		<p class="eyebrow">当社について</p>
+
+		<h2 class="title" id="about-heading">
+			<span class="title__line">現場に入り込み、</span>
+			<span class="title__line">本当に使えるAIをつくる</span>
+		</h2>
+
+		<p class="lead">
+			One StepSは、AIを導入すること自体を目的にせず、売上の向上、お客様満足度の向上、働き方の柔軟性といった「最終的に実現したい姿」から逆算して、AI導入・コンサルティング・開発を支援します。企業ごとの事情に向き合い、"現地現物"を徹底して現場の業務を深く理解したうえで、本当に使えるAI活用を現場への定着まで併走します。
+		</p>
+	</div>
+
+	<div class="marquee" role="group" aria-label="お取り組み企業のロゴ">
+		<ul class="track">
+			{
+				clients.map((c) => (
+					<li class="logo">
+						<img src={`/images/clients/${c.file}`} alt={c.name} width="540" height="180" decoding="async" />
+					</li>
+				))
+			}
+			{
+				clients.map((c) => (
+					<li class="logo logo--copy" aria-hidden="true">
+						<img src={`/images/clients/${c.file}`} alt="" width="540" height="180" decoding="async" />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<div class="container container--cta">
+		<a class="more" href="/about">
+			<span>私たちについて</span>
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+		</a>
+	</div>
+</section>
+
+<style>
+	.about {
+		position: relative;
+		overflow: hidden;
+		padding: 112px 0 128px;
+		isolation: isolate;
+		background:
+			radial-gradient(60% 50% at 85% 0%, rgb(122 99 238 / 0.16), transparent 70%),
+			radial-gradient(50% 45% at 0% 80%, rgb(52 51 194 / 0.12), transparent 70%),
+			linear-gradient(180deg, var(--color-surface) 0%, #ebe9fc 100%);
+	}
+
+	.blob {
+		position: absolute;
+		z-index: -1;
+		border-radius: 50%;
+		filter: blur(80px);
+		pointer-events: none;
+	}
+
+	.blob--a {
+		top: 8%;
+		left: -8%;
+		width: 360px;
+		height: 360px;
+		background: rgb(183 155 247 / 0.28);
+	}
+
+	.blob--b {
+		right: -6%;
+		bottom: 22%;
+		width: 420px;
+		height: 420px;
+		background: rgb(52 51 194 / 0.14);
+	}
+
+	.container {
+		max-width: 960px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	.eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin: 0 0 20px;
+		color: var(--color-primary);
+		font-size: 1rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+	}
+
+	.eyebrow::before {
+		content: '';
+		width: 36px;
+		height: 3px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #3433c2, #b79bf7);
+	}
+
+	.title {
+		margin: 0 0 36px;
+		font-size: clamp(2.2rem, 5.6vw, 4.2rem);
+		font-weight: 800;
+		line-height: 1.3;
+		letter-spacing: 0.02em;
+	}
+
+	.title__line {
+		display: block;
+		width: fit-content;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 35%, #7a63ee 72%, #b79bf7 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	/* 2行目はグラデーションを伸ばして、行ごとに色の流れを揃える */
+	.title__line + .title__line {
+		background-image: linear-gradient(100deg, #3433c2 0%, #6a55e8 55%, #b79bf7 100%);
+	}
+
+	.lead {
+		max-width: 860px;
+		margin: 0;
+		color: #3d4060;
+		font-size: clamp(0.9rem, 1.4vw, 1rem);
+		line-height: 2;
+	}
+
+	/* ---------- ロゴの無限ループ ---------- */
+	.marquee {
+		--logo-w: 232px;
+		--logo-h: 88px;
+		--logo-gap: 24px;
+		margin-top: 80px;
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+	}
+
+	.track {
+		display: flex;
+		width: max-content;
+		margin: 0;
+		padding: 28px 0 40px;
+		list-style: none;
+		animation: marquee 70s linear infinite;
+	}
+
+	.marquee:hover .track {
+		animation-play-state: paused;
+	}
+
+	/* 全ロゴ同じ大きさのカード。縁にだけ紫のグラデーションを引く */
+	.logo {
+		flex: none;
+		width: var(--logo-w);
+		height: var(--logo-h);
+		margin-right: var(--logo-gap);
+		border: 1px solid transparent;
+		border-radius: 22px;
+		background:
+			linear-gradient(180deg, #fff, #faf9ff) padding-box,
+			linear-gradient(135deg, rgb(52 51 194 / 0.45), rgb(183 155 247 / 0.3) 55%, rgb(255 255 255 / 0.9)) border-box;
+		box-shadow: 0 14px 28px -14px rgb(52 51 194 / 0.32);
+		overflow: hidden;
+		transition:
+			transform 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+
+	.logo:hover {
+		transform: translateY(-6px);
+		box-shadow: 0 22px 36px -14px rgb(52 51 194 / 0.4);
+	}
+
+	.logo img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	@keyframes marquee {
+		to {
+			/* 1セット分（15枚）だけ動かして継ぎ目なくループ */
+			transform: translateX(calc(-15 * (var(--logo-w) + var(--logo-gap))));
+		}
+	}
+
+	/* ---------- ボタン ---------- */
+	.container--cta {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 8px;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 14px;
+		height: 52px;
+		padding: 0 22px 0 28px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.6);
+		color: var(--color-primary);
+		font-size: 0.9rem;
+		font-weight: 700;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.more svg {
+		transition: transform 0.3s;
+	}
+
+	.more:hover {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		border-color: transparent;
+		color: #fff;
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.more:hover svg {
+		transform: translateX(4px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.track {
+			width: auto;
+			flex-wrap: wrap;
+			justify-content: center;
+			padding: 12px 24px;
+			animation: none;
+		}
+
+		.logo--copy {
+			display: none;
+		}
+
+		.logo {
+			margin: 0 10px 20px;
+		}
+
+		.marquee {
+			-webkit-mask-image: none;
+			mask-image: none;
+		}
+	}
+
+	@media (max-width: 800px) {
+		.about {
+			padding: 72px 0 80px;
+		}
+
+		.container {
+			padding: 0 20px;
+		}
+
+		.marquee {
+			margin-top: 56px;
+		}
+
+		.marquee {
+			--logo-w: 176px;
+			--logo-h: 68px;
+			--logo-gap: 16px;
+		}
+	}
+</style>

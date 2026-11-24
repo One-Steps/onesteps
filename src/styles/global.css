@@ -1,0 +1,39 @@
+:root {
+	--color-primary: #3433c2;
+	--color-primary-dark: #2a29a3;
+	--color-surface: #f3f4fb;
+	--color-text: #1f2140;
+	--color-gray: #5a5d63;
+	--radius-lg: 28px;
+	--font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo,
+		system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--color-surface);
+	color: var(--color-text);
+	font-family: var(--font-sans);
+	line-height: 1.6;
+}
+
+img,
+video {
+	display: block;
+	max-width: 100%;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}

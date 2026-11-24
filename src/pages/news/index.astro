@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NewsArchive from '../../components/NewsArchive.astro';
+import Footer from '../../components/Footer.astro';
+import { getAllNews } from '../../config/news';
+---
+
+<Base title="お知らせ" description="One StepSの最新のお知らせ一覧です。">
+	<PageHeader />
+	<NewsArchive items={getAllNews()} />
+	<Footer />
+</Base>

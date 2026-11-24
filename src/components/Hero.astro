@@ -1,0 +1,297 @@
+---
+const navItems = [
+	{ label: '事業内容', href: '#service' },
+	{ label: '私たちについて', href: '/about' },
+	{ label: 'お知らせ', href: '#news' },
+	{ label: 'コラム', href: '#column' },
+];
+---
+
+<div class="page">
+	<section class="hero" aria-label="メインビジュアル">
+		<video
+			class="hero__video"
+			src="/videos/hero.mp4"
+			poster="/images/hero-poster.jpg"
+			autoplay
+			muted
+			loop
+			playsinline
+			preload="auto"
+			aria-hidden="true"
+			id="hero-video"></video>
+
+		<header class="header">
+			<a class="logo" href="/" aria-label="OneStepS トップページ">
+				<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
+			</a>
+
+			<div class="header__right">
+				<nav class="nav" aria-label="メインメニュー">
+					<ul>
+						{
+							navItems.map((item) => (
+								<li>
+									<a href={item.href}>{item.label}</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+				<a class="btn btn--primary" href="#download">
+					<span>資料ダウンロード</span>
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"></path></svg>
+				</a>
+				<a class="btn btn--light" href="#contact">
+					<span>お問い合わせ</span>
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+				</a>
+			</div>
+		</header>
+
+		<div class="catch">
+			<h1>
+				<span class="catch__sub">世の中を一歩前進させる</span>
+				<span class="catch__main">企業になる</span>
+			</h1>
+		</div>
+	</section>
+</div>
+
+<script>
+	const video = document.getElementById('hero-video') as HTMLVideoElement | null;
+	if (video && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		video.removeAttribute('autoplay');
+		video.pause();
+	}
+</script>
+
+<style>
+	.page {
+		padding: 12px;
+	}
+
+	.hero {
+		position: relative;
+		height: calc(100svh - 24px);
+		min-height: 560px;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background: var(--color-primary);
+		isolation: isolate;
+	}
+
+	.hero__video {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* ヘッダー */
+	.header {
+		position: absolute;
+		inset: 0 0 auto 0;
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+		pointer-events: none;
+	}
+
+	.header > * {
+		pointer-events: auto;
+	}
+
+	.logo {
+		position: relative;
+		display: block;
+		padding: 14px 28px 18px 20px;
+		background: var(--color-surface);
+		border-bottom-right-radius: var(--radius-lg);
+	}
+
+	.logo img {
+		width: 150px;
+		height: auto;
+		mix-blend-mode: multiply;
+	}
+
+	/* ロゴ切り欠き部分の逆角丸 */
+	.logo::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: -24px;
+		width: 24px;
+		height: 24px;
+		background: radial-gradient(circle at 100% 100%, transparent 24px, var(--color-surface) 24.5px);
+	}
+
+	.header__right {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 16px 16px 0 0;
+	}
+
+	.nav {
+		background: rgb(243 244 251 / 0.92);
+		backdrop-filter: blur(8px);
+		border-radius: 12px;
+	}
+
+	.nav ul {
+		display: flex;
+		gap: 4px;
+		margin: 0;
+		padding: 6px;
+		list-style: none;
+	}
+
+	.nav a {
+		display: block;
+		padding: 12px 18px;
+		border-radius: 8px;
+		font-size: 0.8rem;
+		font-weight: 700;
+		white-space: nowrap;
+		transition: background-color 0.2s;
+	}
+
+	.nav a:hover {
+		background: rgb(52 51 194 / 0.1);
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		height: 56px;
+		padding: 0 22px;
+		border-radius: 12px;
+		font-size: 0.85rem;
+		font-weight: 700;
+		white-space: nowrap;
+		transition:
+			background-color 0.2s,
+			transform 0.2s;
+	}
+
+	.btn:hover {
+		transform: translateY(-1px);
+	}
+
+	.btn--primary {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	.btn--primary:hover {
+		background: var(--color-primary-dark);
+	}
+
+	.btn--light {
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	.btn--light:hover {
+		background: var(--color-surface);
+	}
+
+	/* キャッチコピー */
+	.catch {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		padding: 36px 56px 28px 32px;
+		background: var(--color-surface);
+		border-top-right-radius: var(--radius-lg);
+	}
+
+	.catch::before,
+	.catch::after {
+		content: '';
+		position: absolute;
+		width: 28px;
+		height: 28px;
+	}
+
+	.catch::before {
+		left: 0;
+		top: -28px;
+		background: radial-gradient(circle at 100% 0, transparent 28px, var(--color-surface) 28.5px);
+	}
+
+	.catch::after {
+		right: -28px;
+		bottom: 0;
+		background: radial-gradient(circle at 100% 0, transparent 28px, var(--color-surface) 28.5px);
+	}
+
+	.catch h1 {
+		margin: 0;
+		color: var(--color-primary);
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: 0.02em;
+	}
+
+	.catch__sub {
+		display: block;
+		font-size: clamp(1.2rem, 2.6vw, 2.4rem);
+	}
+
+	.catch__main {
+		display: block;
+		margin-top: 0.1em;
+		font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+	}
+
+	@media (max-width: 1100px) {
+		.nav {
+			display: none;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.page {
+			padding: 8px;
+		}
+
+		.hero {
+			height: calc(100svh - 16px);
+			min-height: 480px;
+			border-radius: 20px;
+		}
+
+		.logo {
+			padding: 10px 20px 14px 12px;
+		}
+
+		.logo img {
+			width: 110px;
+		}
+
+		.header__right {
+			padding: 10px 10px 0 0;
+		}
+
+		.btn {
+			height: 44px;
+			padding: 0 14px;
+			font-size: 0.75rem;
+		}
+
+		.btn--primary {
+			display: none;
+		}
+
+		.catch {
+			padding: 24px 28px 18px 18px;
+		}
+	}
+</style>

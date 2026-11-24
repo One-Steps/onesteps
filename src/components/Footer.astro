@@ -1,0 +1,245 @@
+---
+const services = [
+	{ label: 'One StepS AI for 製造', href: '/#ai-for-manufacturing' },
+	{ label: 'One StepS AI for 建設', href: '/#ai-for-construction' },
+	{ label: 'One StepS AIコンサルティング', href: '/#ai-consulting' },
+	{ label: 'One StepS AI研修', href: '/#ai-training' },
+	{ label: 'スライドAI SellPro', href: '/#sellpro' },
+];
+
+const about = [
+	{ label: '私たちについて', href: '/about' },
+	{ label: '導入事例', href: '/#case' },
+	{ label: 'お知らせ', href: '/news' },
+];
+
+const year = 2026;
+---
+
+<footer class="footer">
+	<div class="footer__panel">
+		<div class="footer__grid">
+			<div class="brand">
+				<a class="brand__logo" href="/" aria-label="OneStepS トップページ">
+					<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
+				</a>
+				<address class="brand__address">
+					〒107-0062<br />
+					東京都港区南青山3-8-40<br />
+					青山センタービル2F-20
+				</address>
+			</div>
+
+			<nav class="col" aria-label="事業内容">
+				<p class="col__title">事業内容</p>
+				<ul>
+					{services.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+				</ul>
+			</nav>
+
+			<nav class="col" aria-label="私たちについて">
+				<p class="col__title">私たちについて</p>
+				<ul>
+					{about.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+				</ul>
+			</nav>
+
+			<div class="actions">
+				<a class="pill pill--light" href="/#download">
+					<span>資料ダウンロード</span>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"></path></svg>
+				</a>
+				<a class="pill pill--dark" href="/#contact">
+					<span>お問い合わせ</span>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="bottom">
+		<p class="bottom__copy">© {year} One StepS Inc.</p>
+		<ul class="bottom__links">
+			<li><a href="#privacy">プライバシーポリシー</a></li>
+			<li><a href="#cookie">Cookieポリシー</a></li>
+		</ul>
+	</div>
+</footer>
+
+<style>
+	.footer {
+		padding: 0 12px 20px;
+		background: #f7f6ff;
+	}
+
+	.footer__panel {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background:
+			radial-gradient(60% 80% at 100% 0%, rgb(122 99 238 / 0.35), transparent 70%),
+			linear-gradient(135deg, #1c1a66 0%, #25248f 55%, #2f2db0 100%);
+		color: #fff;
+	}
+
+	.footer__grid {
+		display: grid;
+		grid-template-columns: 1.3fr 1.2fr 0.9fr 1fr;
+		gap: 40px;
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 72px 48px 80px;
+	}
+
+	/* ロゴ */
+	.brand__logo {
+		display: inline-block;
+		padding: 10px 16px;
+		border-radius: 14px;
+		background: #fff;
+	}
+
+	.brand__logo img {
+		width: 150px;
+		height: auto;
+	}
+
+	.brand__address {
+		margin-top: 28px;
+		color: rgb(255 255 255 / 0.78);
+		font-size: 0.78rem;
+		font-style: normal;
+		line-height: 1.9;
+	}
+
+	/* リンク列 */
+	.col__title {
+		margin: 0 0 20px;
+		color: #fff;
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.col ul {
+		display: grid;
+		gap: 14px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.col a {
+		color: rgb(255 255 255 / 0.78);
+		font-size: 0.78rem;
+		transition: color 0.2s;
+	}
+
+	.col a:hover {
+		color: #fff;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	/* ボタン */
+	.actions {
+		display: grid;
+		align-content: start;
+		gap: 14px;
+	}
+
+	.pill {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 56px;
+		padding: 0 26px;
+		border-radius: 999px;
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			transform 0.25s,
+			background 0.25s;
+	}
+
+	.pill:hover {
+		transform: translateY(-2px);
+	}
+
+	.pill--light {
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	.pill--dark {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		color: #fff;
+		box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
+	}
+
+	/* 最下部 */
+	.bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 24px 48px 0;
+		color: var(--color-primary);
+		font-size: 0.72rem;
+	}
+
+	.bottom__copy {
+		margin: 0;
+	}
+
+	.bottom__links {
+		display: flex;
+		gap: 24px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.bottom__links a:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 960px) {
+		.footer__grid {
+			grid-template-columns: 1fr 1fr;
+			padding: 56px 32px 64px;
+		}
+
+		.brand,
+		.actions {
+			grid-column: 1 / -1;
+		}
+
+		.actions {
+			max-width: 360px;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.footer {
+			padding: 0 8px 16px;
+		}
+
+		.footer__panel {
+			border-radius: 20px;
+		}
+
+		.footer__grid {
+			grid-template-columns: 1fr;
+			padding: 44px 24px 48px;
+		}
+
+		.bottom {
+			flex-direction: column;
+			align-items: flex-start;
+			padding: 20px 16px 0;
+		}
+	}
+</style>

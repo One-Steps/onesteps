@@ -1,0 +1,65 @@
+---
+import { siteConfig } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+	ogImage?: string;
+	noindex?: boolean;
+}
+
+const {
+	title = siteConfig.name,
+	description = siteConfig.description,
+	ogImage,
+	noindex = false,
+} = Astro.props;
+
+const site = Astro.site;
+if (!site) {
+	throw new Error('astro.config.mjs の site を設定してください。');
+}
+
+const canonical = new URL(Astro.url.pathname, site);
+const fullTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
+const ogImageUrl = ogImage ? new URL(ogImage, site).href : undefined;
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	name: siteConfig.name,
+	url: site.href,
+	description,
+};
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical.href} />
+		<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={siteConfig.name} />
+		<meta property="og:locale" content={siteConfig.locale} />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical.href} />
+		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+		<meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={description} />
+		{ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+		<slot name="head" />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

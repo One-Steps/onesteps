@@ -1,0 +1,190 @@
+---
+/** 代表挨拶。文言・画像の差し替えはここだけで済む。 */
+const message = {
+	image: '/images/ceo.jpg',
+	imageAlt: 'One StepS 代表',
+	/** 役職・氏名。空のままなら表示しない。 */
+	role: '代表取締役',
+	name: '田山 凌汰',
+	headline: '最初の一歩に、いつも寄り添える存在でありたい',
+	paragraphs: [
+		'当社は2022年9月、私が19歳のときに創業しました。',
+		'創業当初から、生成AIの導入をお客様とともに進めてきました。その中で毎日のように考えてきたのは、"どうすれば皆様がAIを自然に活用できるようになるのか"ということです。AIは日々進化していますが、本当に問われているのは技術の新しさではなく現場で使われ成果につながるかどうかだと考えています。',
+		'だから私たちは、現場に足を運び、お客様の事情に向き合いながら、考える、つくる、根づかせるところまで伴走してきました。',
+		'これからも、企業の皆様が安心して安全にAIを活用できるよう、私たちにできることを誠実に尽くしてまいります。その一歩が、お客様と世の中を前に進める力になる。そんな最初の一歩に、いつも寄り添える存在でありたいと思います。',
+	],
+};
+---
+
+<section class="message" id="message" aria-labelledby="message-title">
+	<div class="container">
+		<header class="head">
+			<span class="head__icon" aria-hidden="true"></span>
+			<h2 class="head__en" id="message-title">MESSAGE</h2>
+			<p class="head__ja">代表挨拶</p>
+		</header>
+
+		<div class="grid">
+			<figure class="photo">
+				<span class="photo__frame" aria-hidden="true"></span>
+				<img src={message.image} alt={message.imageAlt} width="463" height="365" decoding="async" />
+				{
+					(message.role || message.name) && (
+						<figcaption class="photo__cap">
+							{message.role && <span class="photo__role">{message.role}</span>}
+							{message.name && <span class="photo__name">{message.name}</span>}
+						</figcaption>
+					)
+				}
+			</figure>
+
+			<div class="body">
+				<p class="body__headline">{message.headline}</p>
+				{message.paragraphs.map((p) => <p class="body__text">{p}</p>)}
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.message {
+		padding: 104px 0 120px;
+		background: linear-gradient(180deg, var(--color-surface) 0%, #f7f6ff 100%);
+		scroll-margin-top: 24px;
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	/* ---------- 見出し ---------- */
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		margin-bottom: 56px;
+	}
+
+	.head__icon {
+		width: 22px;
+		height: 22px;
+		background: linear-gradient(135deg, #3433c2, #8f77f2);
+		clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+	}
+
+	.head__en {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		line-height: 1;
+	}
+
+	.head__ja {
+		margin: 8px 0 0;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+	}
+
+	/* ---------- 本体 ---------- */
+	.grid {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: 64px;
+		align-items: start;
+	}
+
+	.photo {
+		position: relative;
+		margin: 0;
+	}
+
+	.photo__frame {
+		position: absolute;
+		inset: 20px -20px -20px 20px;
+		border-radius: 24px;
+		background: linear-gradient(135deg, #3433c2 0%, #8f77f2 100%);
+		opacity: 0.9;
+	}
+
+	.photo img {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 40% 25%;
+		border-radius: 24px;
+		box-shadow: 0 24px 48px -28px rgb(52 51 194 / 0.5);
+	}
+
+	.photo__cap {
+		position: relative;
+		display: grid;
+		gap: 2px;
+		margin-top: 36px;
+	}
+
+	.photo__role {
+		color: var(--color-gray);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.photo__name {
+		font-size: 1.3rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+	}
+
+	.body__headline {
+		margin: 0;
+		font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+		font-weight: 800;
+		line-height: 1.6;
+		letter-spacing: 0.02em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 50%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.body__text {
+		margin: 24px 0 0;
+		color: #3d4060;
+		font-size: 0.95rem;
+		line-height: 2.1;
+	}
+
+	.body__headline + .body__text {
+		margin-top: 32px;
+	}
+
+	@media (max-width: 860px) {
+		.message {
+			padding: 72px 0 88px;
+		}
+
+		.container {
+			padding: 0 20px;
+		}
+
+		.head {
+			margin-bottom: 40px;
+		}
+
+		.grid {
+			grid-template-columns: 1fr;
+			gap: 56px;
+		}
+
+		.photo {
+			max-width: 420px;
+			margin-right: 20px;
+		}
+	}
+</style>

@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import NewsArchive from '../../../components/NewsArchive.astro';
+import Footer from '../../../components/Footer.astro';
+import { getNewsYears, getNewsByYear } from '../../../config/news';
+
+/** 記事のある年だけが自動でページ化される（2027年の記事が入れば /news/year/2027 も生成）。 */
+export function getStaticPaths() {
+	return getNewsYears().map((year) => ({ params: { year } }));
+}
+
+const { year } = Astro.params;
+---
+
+<Base title={`お知らせ（${year}年）`} description={`One StepSの${year}年のお知らせ一覧です。`}>
+	<PageHeader />
+	<NewsArchive items={getNewsByYear(year)} activeYear={year} />
+	<Footer />
+</Base>

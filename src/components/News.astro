@@ -1,0 +1,215 @@
+---
+import { getLatestNews, formatNewsDate, getCategoryLabel, newsHref } from '../config/news';
+
+const items = getLatestNews(3);
+---
+
+<section class="news" id="news" aria-labelledby="news-heading">
+	<div class="inner">
+		<div class="side">
+			<h2 class="side__title" id="news-heading">News</h2>
+			<p class="side__ja">お知らせ</p>
+			<a class="more" href="/news">
+				<span>View more</span>
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+			</a>
+		</div>
+
+		<ul class="list" id="news-list">
+			{
+				items.map((item) => (
+					<li>
+						<a class="card" href={newsHref(item)}>
+							<div class="card__body">
+								<div class="card__meta">
+									<time datetime={item.date}>{formatNewsDate(item.date)}</time>
+									<span class="card__tag">{getCategoryLabel(item.category)}</span>
+								</div>
+								<p class="card__title">{item.title}</p>
+							</div>
+							<span class="card__arrow" aria-hidden="true">
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.news {
+		position: relative;
+		padding: 112px 24px 128px;
+		background: linear-gradient(180deg, #ebe9fc 0%, var(--color-surface) 45%);
+	}
+
+	.inner {
+		display: grid;
+		grid-template-columns: 280px minmax(0, 1fr);
+		gap: 64px;
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	/* ---------- 左：見出し ---------- */
+	.side__title {
+		margin: 0;
+		font-size: clamp(3rem, 6vw, 4.6rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.01em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.side__ja {
+		margin: 8px 0 0;
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 22px;
+		height: 52px;
+		margin-top: 48px;
+		padding: 0 22px 0 28px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.6);
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.more svg {
+		transition: transform 0.3s;
+	}
+
+	.more:hover {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		border-color: transparent;
+		color: #fff;
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.more:hover svg {
+		transform: translateX(4px);
+	}
+
+	/* ---------- 右：一覧 ---------- */
+	.list {
+		display: grid;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 26px 28px;
+		border: 1px solid transparent;
+		border-radius: 14px;
+		background: #fff;
+		box-shadow: 0 8px 22px -14px rgb(52 51 194 / 0.25);
+		transition:
+			transform 0.25s,
+			border-color 0.25s,
+			box-shadow 0.25s;
+	}
+
+	.card:hover {
+		transform: translateY(-3px);
+		border-color: rgb(52 51 194 / 0.25);
+		box-shadow: 0 16px 30px -14px rgb(52 51 194 / 0.35);
+	}
+
+	.card__body {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.card__meta {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 8px;
+	}
+
+	.card__meta time {
+		color: #8a8da3;
+		font-size: 0.78rem;
+		letter-spacing: 0.02em;
+	}
+
+	.card__tag {
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: #ecebfc;
+		color: var(--color-primary);
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+
+	.card__title {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 700;
+		line-height: 1.7;
+	}
+
+	.card__arrow {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border: 1px solid rgb(52 51 194 / 0.3);
+		border-radius: 50%;
+		color: var(--color-primary);
+		transition:
+			background 0.25s,
+			color 0.25s,
+			border-color 0.25s;
+	}
+
+	.card:hover .card__arrow {
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: #fff;
+	}
+
+	@media (max-width: 860px) {
+		.news {
+			padding: 72px 20px 88px;
+		}
+
+		.inner {
+			grid-template-columns: 1fr;
+			gap: 32px;
+		}
+
+		.more {
+			margin-top: 28px;
+		}
+
+		.card {
+			padding: 20px 18px;
+			gap: 14px;
+		}
+	}
+</style>

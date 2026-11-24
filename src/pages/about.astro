@@ -1,0 +1,353 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Footer from '../components/Footer.astro';
+import Features from '../components/Features.astro';
+import Message from '../components/Message.astro';
+import Company from '../components/Company.astro';
+
+/** ミッション／ビジョンの文言。編集はここだけで済む。 */
+const philosophy = [
+	{
+		id: 'mission',
+		en: 'MISSION',
+		ja: 'ミッション',
+		headline: '世の中を一歩前進させる企業になる',
+		body: '大きな変革も、最初は小さな一歩から始まります。AIが急速に進化するいま、本当に問われているのは、人が実際に使えて、企業で成果が出るかどうか。人間力と技術力を掛け合わせ、現場に入り込みながら、お客様と世の中を確かに前へ進めていきます。',
+	},
+	{
+		id: 'vision',
+		en: 'VISION',
+		ja: 'ビジョン',
+		headline: '一歩を踏み出すきっかけを作り出す',
+		body: '「何から始めればいいか分からない」。その迷いが、AI活用を止めてしまうことがあります。私たちは現場の声に耳を傾け、実現したい未来から逆算して、最初の一歩を一緒に見つけ、踏み出します。その一歩が、働く人の毎日とお客様の笑顔を変えていくと信じています。',
+	},
+];
+
+/** ページ内カテゴリ（上部のリンク）。 */
+const categories = [
+	{ id: 'mission', ja: 'ミッション・ビジョン' },
+	{ id: 'features', ja: '当社の特徴' },
+	{ id: 'message', ja: '代表挨拶' },
+	{ id: 'company', ja: '会社概要' },
+	{ id: 'access', ja: 'アクセス' },
+];
+---
+
+<Base title="私たちについて" description="One StepSのミッションとビジョンをご紹介します。">
+	<PageHeader />
+
+	<main class="about">
+		<section class="hero">
+			<span class="blob blob--a" aria-hidden="true"></span>
+			<span class="blob blob--b" aria-hidden="true"></span>
+			<div class="container">
+				<nav class="crumb" aria-label="パンくずリスト">
+					<a href="/">Home</a>
+					<span aria-hidden="true">—</span>
+					<span class="crumb__current" aria-current="page">About</span>
+				</nav>
+
+				<h1 class="title">About</h1>
+				<p class="sub">私たちについて</p>
+
+				<ul class="jump">
+					{
+						categories.map((p) => (
+							<li>
+								<a href={`#${p.id}`}>
+									<span>{p.ja}</span>
+									<span class="jump__icon" aria-hidden="true">
+										<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"></path></svg>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<div class="panel">
+			<div class="container">
+				{
+					philosophy.map((p) => (
+						<section class="item" id={p.id} aria-labelledby={`${p.id}-title`}>
+							<div class="item__label">
+								<h2 class="item__en" id={`${p.id}-title`}>{p.en}</h2>
+								<p class="item__ja">{p.ja}</p>
+							</div>
+							<div class="item__body">
+								<p class="item__headline">{p.headline}</p>
+								<p class="item__text">{p.body}</p>
+							</div>
+						</section>
+					))
+				}
+			</div>
+		</div>
+
+		<Features />
+		<Message />
+		<Company />
+	</main>
+
+	<Footer />
+</Base>
+
+<style>
+	.about {
+		background: linear-gradient(180deg, var(--color-surface), #f7f6ff 70%);
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	/* ---------- ヒーロー ---------- */
+	.hero {
+		position: relative;
+		overflow: hidden;
+		padding: 40px 0 72px;
+		isolation: isolate;
+		background:
+			radial-gradient(50% 70% at 90% 0%, rgb(122 99 238 / 0.2), transparent 70%),
+			linear-gradient(135deg, #e9e8f8 0%, var(--color-surface) 60%);
+	}
+
+	.blob {
+		position: absolute;
+		z-index: -1;
+		border-radius: 50%;
+		filter: blur(70px);
+		pointer-events: none;
+	}
+
+	.blob--a {
+		top: -120px;
+		right: 6%;
+		width: 360px;
+		height: 360px;
+		background: rgb(183 155 247 / 0.35);
+	}
+
+	.blob--b {
+		bottom: -160px;
+		left: -80px;
+		width: 340px;
+		height: 340px;
+		background: rgb(52 51 194 / 0.14);
+	}
+
+	.crumb {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: #8a8da3;
+		font-size: 0.72rem;
+	}
+
+	.crumb a:hover {
+		color: var(--color-primary);
+	}
+
+	.crumb__current {
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-text);
+		font-weight: 700;
+	}
+
+	.title {
+		margin: 56px 0 0;
+		width: fit-content;
+		font-size: clamp(3.2rem, 9vw, 5.6rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.01em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.sub {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 12px 0 0;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.sub::before {
+		content: '';
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-primary);
+	}
+
+	/* ページ内リンク */
+	.jump {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		max-width: 100%;
+		margin: 56px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.jump li + li {
+		border-left: 1px solid rgb(31 33 64 / 0.15);
+	}
+
+	.jump a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		padding: 8px 8px;
+		font-size: 0.85rem;
+		white-space: nowrap;
+		font-weight: 700;
+		transition: color 0.2s;
+	}
+
+	.jump a:hover {
+		color: var(--color-primary);
+	}
+
+	.jump__icon {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: #fff;
+		transition: transform 0.25s;
+	}
+
+	.jump a:hover .jump__icon {
+		transform: translateY(3px);
+	}
+
+	/* ---------- ミッション／ビジョン ---------- */
+	.panel {
+		padding: 72px 0 40px;
+	}
+
+	.panel .container {
+		display: grid;
+		gap: 28px;
+	}
+
+	.item {
+		display: grid;
+		grid-template-columns: 300px minmax(0, 1fr);
+		gap: 48px;
+		align-items: start;
+		padding: 64px 56px;
+		border-radius: 20px;
+		background: #fff;
+		box-shadow: 0 14px 34px -22px rgb(52 51 194 / 0.35);
+		scroll-margin-top: 24px;
+	}
+
+	.item__en {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		line-height: 1.2;
+		background: linear-gradient(100deg, #3433c2 0%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.item__ja {
+		margin: 8px 0 0;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.item__headline {
+		margin: 0;
+		font-size: clamp(1.4rem, 2.6vw, 2rem);
+		font-weight: 800;
+		line-height: 1.5;
+		letter-spacing: 0.02em;
+	}
+
+	.item__text {
+		margin: 28px 0 0;
+		color: #3d4060;
+		font-size: 0.95rem;
+		line-height: 2.1;
+	}
+
+	/* 5つ並べると窮屈になる幅では2列にする */
+	@media (max-width: 1000px) {
+		.jump {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 4px 0;
+		}
+
+		.jump li + li {
+			border-left: 0;
+		}
+
+		.jump a {
+			justify-content: space-between;
+			padding: 10px 12px;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.container {
+			padding: 0 20px;
+		}
+
+		.hero {
+			padding: 28px 0 56px;
+		}
+
+		.title {
+			margin-top: 40px;
+		}
+
+		.jump {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 4px 0;
+			margin-top: 40px;
+		}
+
+		.jump li + li {
+			border-left: 0;
+		}
+
+		.jump a {
+			justify-content: space-between;
+			padding: 10px 12px;
+		}
+
+		.panel {
+			padding: 48px 0 16px;
+		}
+
+		.item {
+			grid-template-columns: 1fr;
+			gap: 24px;
+			padding: 40px 24px;
+		}
+	}
+</style>

@@ -1,0 +1,274 @@
+---
+import { services } from '../config/services';
+
+const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One StepS ・ One StepS ・ ';
+---
+
+<section class="business" id="service" aria-labelledby="business-heading">
+	<!-- 背景：One StepS の文字がゆっくり回転する装飾 -->
+	<div class="rings" aria-hidden="true">
+		<svg class="ring ring--a" viewBox="0 0 600 600">
+			<defs>
+				<path id="ring-path-a" d="M300,300 m-250,0 a250,250 0 1,1 500,0 a250,250 0 1,1 -500,0"></path>
+			</defs>
+			<circle cx="300" cy="300" r="290" class="ring__line"></circle>
+			<circle cx="300" cy="300" r="210" class="ring__line"></circle>
+			<text><textPath href="#ring-path-a" textLength="1560" lengthAdjust="spacing">{ringText}</textPath></text>
+		</svg>
+		<svg class="ring ring--b" viewBox="0 0 600 600">
+			<defs>
+				<path id="ring-path-b" d="M300,300 m-250,0 a250,250 0 1,1 500,0 a250,250 0 1,1 -500,0"></path>
+			</defs>
+			<circle cx="300" cy="300" r="290" class="ring__line"></circle>
+			<text><textPath href="#ring-path-b" textLength="1560" lengthAdjust="spacing">{ringText}</textPath></text>
+		</svg>
+		<span class="glow glow--a"></span>
+	</div>
+
+	<div class="panel">
+		<div class="container">
+			<header class="heading">
+				<p class="heading__en">
+					<span class="heading__our">Our</span>
+					<span class="heading__main" id="business-heading">Business</span>
+				</p>
+				<p class="heading__ja">／ 私たちの事業</p>
+			</header>
+
+			<ul class="list">
+				{
+					services.map((s) => (
+						<li class="item" id={s.id}>
+							<div class="item__head">
+								<span class="item__icon" aria-hidden="true">
+									<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+								</span>
+								<h3 class="item__title">{s.title}</h3>
+							</div>
+							<div class="item__body">
+								{s.body.map((p) => (
+									<p>{p}</p>
+								))}
+							</div>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	.business {
+		position: relative;
+		overflow: hidden;
+		padding: 96px 12px 120px;
+		isolation: isolate;
+		background: linear-gradient(180deg, var(--color-surface), #fbfbff 40%, var(--color-surface));
+	}
+
+	/* ---------- 背景の回転リング ---------- */
+	.rings {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.ring {
+		position: absolute;
+		overflow: visible;
+	}
+
+	.ring text {
+		font-family: var(--font-sans);
+		font-size: 64px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		fill: var(--color-primary);
+		opacity: 0.16;
+	}
+
+	.ring__line {
+		fill: none;
+		stroke: var(--color-primary);
+		stroke-opacity: 0.22;
+		stroke-width: 1.5;
+		stroke-dasharray: 3 9;
+	}
+
+	.ring--a {
+		top: 6%;
+		left: -36%;
+		width: min(820px, 80vw);
+		animation: spin 90s linear infinite;
+	}
+
+	.ring--b {
+		right: -26%;
+		bottom: 2%;
+		width: min(620px, 60vw);
+		animation: spin 120s linear infinite reverse;
+	}
+
+	.glow {
+		position: absolute;
+		border-radius: 50%;
+		filter: blur(70px);
+	}
+
+	.glow--a {
+		right: 12%;
+		top: 4%;
+		width: 360px;
+		height: 360px;
+		background: rgb(52 51 194 / 0.14);
+	}
+
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ring {
+			animation: none;
+		}
+	}
+
+	/* ---------- パネル ---------- */
+	.panel {
+		position: relative;
+		border-radius: var(--radius-lg);
+		background: rgb(232 233 248 / 0.74);
+		backdrop-filter: blur(3px);
+		padding: 96px 24px 104px;
+	}
+
+	.container {
+		max-width: 960px;
+		margin: 0 auto;
+	}
+
+	.heading {
+		display: flex;
+		align-items: flex-end;
+		gap: 14px;
+		margin-bottom: 56px;
+	}
+
+	.heading__en {
+		margin: 0;
+		line-height: 1;
+	}
+
+	.heading__our {
+		display: block;
+		margin-bottom: 6px;
+		color: var(--color-primary);
+		font-size: 1rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+	}
+
+	.heading__main {
+		display: block;
+		font-size: clamp(2.6rem, 6vw, 4rem);
+		font-weight: 800;
+		letter-spacing: 0.01em;
+	}
+
+	.heading__ja {
+		margin: 0 0 8px;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+	}
+
+	/* ---------- 事業リスト ---------- */
+	.list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid rgb(31 33 64 / 0.12);
+	}
+
+	.item {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+		gap: 32px;
+		align-items: center;
+		margin: 0 -24px;
+		padding: 40px 24px;
+		border-bottom: 1px solid rgb(31 33 64 / 0.12);
+		border-radius: 0;
+		transition:
+			background-color 0.25s,
+			box-shadow 0.25s,
+			border-radius 0.25s;
+	}
+
+	.item:hover {
+		border-radius: 16px;
+		border-bottom-color: transparent;
+		background: #fff;
+		box-shadow: 0 8px 28px rgb(52 51 194 / 0.1);
+	}
+
+	.item__head {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.item__icon {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: #fff;
+		transition: transform 0.25s;
+	}
+
+	.item:hover .item__icon {
+		transform: translateX(4px);
+	}
+
+	.item__title {
+		margin: 0;
+		font-size: clamp(1.1rem, 2vw, 1.4rem);
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.item__body p {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.9;
+	}
+
+	.item__body p + p {
+		margin-top: 0.4em;
+	}
+
+	@media (max-width: 800px) {
+		.business {
+			padding: 56px 8px 72px;
+		}
+
+		.panel {
+			padding: 56px 16px 64px;
+			border-radius: 20px;
+		}
+
+		.item {
+			grid-template-columns: 1fr;
+			gap: 16px;
+			margin: 0 -16px;
+			padding: 28px 16px;
+		}
+	}
+</style>

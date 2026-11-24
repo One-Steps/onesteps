@@ -1,0 +1,147 @@
+<section class="cta" aria-label="資料ダウンロードとお問い合わせ">
+	<a class="panel panel--download" href="/#download">
+		<div>
+			<p class="panel__en">Downloads</p>
+			<p class="panel__ja">資料ダウンロード</p>
+			<p class="panel__text">サービス紹介やAI活用に役立つ<br />各種資料をご覧いただけます。</p>
+		</div>
+		<span class="panel__arrow" aria-hidden="true">
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+		</span>
+	</a>
+
+	<a class="panel panel--contact" id="contact" href="#contact">
+		<div>
+			<p class="panel__en">Contact</p>
+			<p class="panel__ja">お問い合わせ</p>
+			<p class="panel__text">AI導入・研修・開発のご相談など、<br />お気軽にお問い合わせください。</p>
+		</div>
+		<span class="panel__arrow" aria-hidden="true">
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+		</span>
+	</a>
+</section>
+
+<style>
+	.cta {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+		padding: 56px 12px 12px;
+		background: #f7f6ff;
+	}
+
+	.panel {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 40px;
+		min-height: 360px;
+		padding: 56px 56px 48px;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		isolation: isolate;
+		transition: transform 0.3s;
+	}
+
+	.panel:hover {
+		transform: translateY(-3px);
+	}
+
+	.panel__en {
+		margin: 0;
+		font-size: clamp(2.8rem, 6.4vw, 5rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.01em;
+	}
+
+	.panel__ja {
+		margin: 20px 0 0;
+		font-size: 0.9rem;
+		font-weight: 700;
+	}
+
+	.panel__text {
+		margin: 28px 0 0;
+		font-size: 0.9rem;
+		line-height: 2;
+	}
+
+	.panel__arrow {
+		align-self: flex-end;
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border: 1px solid currentColor;
+		border-radius: 50%;
+		transition:
+			background 0.3s,
+			color 0.3s;
+	}
+
+	/* 資料ダウンロード：白地に紫 */
+	.panel--download {
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	.panel--download .panel__en {
+		background: linear-gradient(100deg, #2a29a3, #3433c2 50%, #8f77f2);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.panel--download .panel__text {
+		color: #6a64d6;
+	}
+
+	.panel--download:hover .panel__arrow {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	/* お問い合わせ：紫のグラデーション地に白 */
+	.panel--contact {
+		background: linear-gradient(135deg, #2a29a3 0%, #3433c2 45%, #7a63ee 100%);
+		color: #fff;
+	}
+
+	.panel--contact::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		top: -30%;
+		right: -15%;
+		width: 420px;
+		height: 420px;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgb(255 255 255 / 0.22), transparent 70%);
+	}
+
+	.panel--contact .panel__text {
+		color: rgb(255 255 255 / 0.85);
+	}
+
+	.panel--contact:hover .panel__arrow {
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	@media (max-width: 800px) {
+		.cta {
+			grid-template-columns: 1fr;
+			padding: 40px 8px 8px;
+		}
+
+		.panel {
+			min-height: 300px;
+			padding: 36px 28px 32px;
+			border-radius: 20px;
+		}
+	}
+</style>

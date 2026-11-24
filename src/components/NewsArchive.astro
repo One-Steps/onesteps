@@ -1,0 +1,359 @@
+---
+import {
+	newsCategories,
+	getNewsYears,
+	getCategoryLabel,
+	formatNewsDate,
+	newsHref,
+	type NewsItem,
+} from '../config/news';
+
+interface Props {
+	items: NewsItem[];
+	/** 絞り込み中のカテゴリ slug（すべて表示のときは未指定） */
+	activeCategory?: string;
+	/** 絞り込み中の年（すべて表示のときは未指定） */
+	activeYear?: string;
+}
+
+const { items, activeCategory, activeYear } = Astro.props;
+const years = getNewsYears();
+const isAll = !activeCategory && !activeYear;
+---
+
+<main class="archive">
+	<section class="hero">
+		<div class="hero__inner">
+			<h1 class="hero__title">NEWS</h1>
+			<p class="hero__lead">One StepSの最新情報をお届けします。</p>
+			<div class="hero__line" aria-hidden="true"></div>
+		</div>
+	</section>
+
+	<div class="body">
+		<aside class="side" aria-label="絞り込み">
+			<nav class="block" aria-labelledby="cat-title">
+				<p class="block__title" id="cat-title">CATEGORIES</p>
+				<ul>
+					<li><a href="/news" class:list={['chip', { 'is-active': isAll }]} aria-current={isAll ? 'page' : undefined}>すべて</a></li>
+					{
+						newsCategories.map((c) => (
+							<li>
+								<a
+									href={`/news/category/${c.slug}`}
+									class:list={['chip', { 'is-active': activeCategory === c.slug }]}
+									aria-current={activeCategory === c.slug ? 'page' : undefined}
+								>
+									{c.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<nav class="block" aria-labelledby="history-title">
+				<p class="block__title" id="history-title">HISTORY</p>
+				<ul>
+					{
+						years.map((y) => (
+							<li>
+								<a
+									href={`/news/year/${y}`}
+									class:list={['chip', { 'is-active': activeYear === y }]}
+									aria-current={activeYear === y ? 'page' : undefined}
+								>
+									{y}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</aside>
+
+		<div class="main">
+			{
+				(activeCategory || activeYear) && (
+					<p class="filter">
+						{activeCategory && <span>カテゴリ：{getCategoryLabel(activeCategory)}</span>}
+						{activeYear && <span>{activeYear}年</span>}
+					</p>
+				)
+			}
+
+			{
+				items.length === 0 ? (
+					<p class="empty">該当するお知らせはまだありません。</p>
+				) : (
+					<ul class="list">
+						{items.map((item) => (
+							<li>
+								<a class="row" href={newsHref(item)}>
+									<div class="thumb">
+										{item.image ? (
+											<img src={item.image} alt="" loading="lazy" decoding="async" />
+										) : (
+											<img class="thumb__placeholder" src="/images/oslogo.png" alt="" width="900" height="240" />
+										)}
+									</div>
+									<div class="info">
+										<div class="meta">
+											<time datetime={item.date}>{formatNewsDate(item.date)}</time>
+											<span class="tag">{getCategoryLabel(item.category)}</span>
+										</div>
+										<h2 class="info__title">{item.title}</h2>
+										{item.excerpt && <p class="info__excerpt">{item.excerpt}</p>}
+									</div>
+								</a>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</div>
+	</div>
+</main>
+
+<style>
+	.archive {
+		background: linear-gradient(180deg, var(--color-surface), #f7f6ff 60%);
+	}
+
+	/* ---------- タイトル ---------- */
+	.hero {
+		position: relative;
+		padding: 56px 24px 0;
+		background: linear-gradient(135deg, #e9e8f8 0%, #f3f4fb 60%);
+	}
+
+	.hero__inner {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.hero__title {
+		margin: 0;
+		width: fit-content;
+		font-size: clamp(3rem, 8vw, 5rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.04em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.hero__lead {
+		margin: 16px 0 0;
+		color: #3d4060;
+		font-size: 0.8rem;
+	}
+
+	.hero__line {
+		position: relative;
+		height: 1px;
+		margin-top: 28px;
+		background: rgb(31 33 64 / 0.18);
+	}
+
+	.hero__line::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: -1px;
+		width: 56px;
+		height: 3px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #3433c2, #b79bf7);
+	}
+
+	/* ---------- 本体 ---------- */
+	.body {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		gap: 48px;
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 72px 24px 120px;
+	}
+
+	.side {
+		display: grid;
+		align-content: start;
+		gap: 44px;
+	}
+
+	.block__title {
+		margin: 0 0 16px;
+		padding-bottom: 8px;
+		border-bottom: 1px solid rgb(31 33 64 / 0.35);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.block ul {
+		display: grid;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chip {
+		display: inline-block;
+		padding: 6px 10px;
+		border-radius: 4px;
+		color: #3d4060;
+		font-size: 0.8rem;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.chip:hover {
+		background: rgb(52 51 194 / 0.08);
+		color: var(--color-primary);
+	}
+
+	.chip.is-active {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	/* ---------- 一覧 ---------- */
+	.filter {
+		display: flex;
+		gap: 12px;
+		margin: 0 0 24px;
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.empty {
+		margin: 0;
+		padding: 56px 0;
+		color: var(--color-gray);
+		font-size: 0.9rem;
+		text-align: center;
+	}
+
+	.list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.list li {
+		border-bottom: 1px solid rgb(31 33 64 / 0.14);
+	}
+
+	.list li:first-child .row {
+		padding-top: 0;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 260px minmax(0, 1fr);
+		gap: 32px;
+		align-items: center;
+		padding: 28px 0;
+	}
+
+	.thumb {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 8px;
+		background: linear-gradient(135deg, #ecebfc, #ddd8fb);
+	}
+
+	.thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s;
+	}
+
+	.thumb .thumb__placeholder {
+		width: 62%;
+		height: auto;
+		object-fit: contain;
+		mix-blend-mode: multiply;
+	}
+
+	.row:hover .thumb img {
+		transform: scale(1.04);
+	}
+
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	.meta time {
+		color: #8a8da3;
+		font-size: 0.78rem;
+	}
+
+	.tag {
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: #ecebfc;
+		color: var(--color-primary);
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+
+	.info__title {
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 700;
+		line-height: 1.7;
+		transition: color 0.2s;
+	}
+
+	.row:hover .info__title {
+		color: var(--color-primary);
+	}
+
+	.info__excerpt {
+		margin: 10px 0 0;
+		color: #6b6e86;
+		font-size: 0.78rem;
+		line-height: 1.8;
+	}
+
+	@media (max-width: 860px) {
+		.hero {
+			padding: 40px 20px 0;
+		}
+
+		.body {
+			grid-template-columns: 1fr;
+			gap: 32px;
+			padding: 40px 20px 80px;
+		}
+
+		.side {
+			grid-template-columns: 1fr 1fr;
+			gap: 24px;
+		}
+
+		.row {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+
+		.list li:first-child .row {
+			padding-top: 28px;
+		}
+	}
+</style>

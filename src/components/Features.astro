@@ -1,0 +1,412 @@
+---
+/**
+ * 当社の特徴（3 つのステップ）。
+ * 左：下から Step01 → Step03 と積み上がる階段状の図、右：上から Step03 → Step01 の説明。
+ */
+const steps = [
+	{
+		no: '03',
+		verb: '根づかせる',
+		area: '研修・定着支援',
+		headline: '導入して終わらせず、使われ続けるまで',
+		body: 'ご自身の業務を題材にした実践型の研修で、現場の「使える」を増やします。導入後も相談できる体制と、定期的な使い方の更新で、活用が広がり続ける状態をつくります。',
+	},
+	{
+		no: '02',
+		verb: 'つくる',
+		area: 'AI開発',
+		headline: '現場の知恵から、使えるAIをつくる',
+		body: '熟練者の経験や判断のポイントを丁寧に言葉にし、AIが扱える形に整えます。用途・精度・コストに合わせて最適なモデルを選び、業務に合ったAIを開発。AIの答えには根拠を添え、人が確認して納得して使える形にします。',
+	},
+	{
+		no: '01',
+		verb: '考える',
+		area: '戦略・コンサルティング',
+		headline: '実現したい姿から、逆算する',
+		body: '売上の向上、お客様満足度の向上、働き方の柔軟性。実現したい姿を起点に、「何から始めるか」を一緒に決めます。現地現物を徹底し、現場を深く理解したうえで、発注者様の側に立って伴走します。',
+	},
+];
+
+/**
+ * 階段の図（左から Step01 → Step03 と1段ずつ高くなる）。
+ * 斜め上へ奥行きをずらした箱型で描く。
+ */
+const BASE = 416; // 地面の y
+const W = 150; // 1段の幅
+const UNIT = 120; // 1段あたりの高さ
+const DX = 40; // 奥行き（右へ）
+const DY = -26; // 奥行き（上へ）
+const stairs = [
+	{ no: '01', verb: '考える', from: '#2a29a3', to: '#3433c2', top: '#5a52d8', side: '#1f1e82' },
+	{ no: '02', verb: 'つくる', from: '#4a3bd9', to: '#6a55e8', top: '#8f7df0', side: '#3a2eb0' },
+	{ no: '03', verb: '根づかせる', from: '#8068ee', to: '#a68ef7', top: '#cdbffb', side: '#6552cf' },
+].map((st, i) => {
+	const x = 30 + i * W;
+	const h = UNIT * (i + 1);
+	const y = BASE - h;
+	return {
+		...st,
+		x,
+		y,
+		h,
+		topFace: `${x},${y} ${x + W},${y} ${x + W + DX},${y + DY} ${x + DX},${y + DY}`,
+		sideFace: `${x + W},${y} ${x + W},${BASE} ${x + W + DX},${BASE + DY} ${x + W + DX},${y + DY}`,
+	};
+});
+
+/**
+ * 階段にカーソルを乗せたとき、地面から段を1つずつ跳ねて登るキャラクターの動き。
+ * 各段の上面の中央を足場とし、段ごとに「踏み出し → 弧を描いて跳ぶ → 着地 → ひと息」を繰り返す。
+ */
+const HOP_SEC = 0.7; // 1 段あたりの所要時間
+const standPoints = stairs.map((st) => ({ x: st.x + W / 2 + DX / 2, y: st.y + DY / 2 }));
+const groundPoint = { x: 8, y: BASE - 4 };
+const pt = (p: { x: number; y: number }) => `translate(${p.x}px, ${p.y}px)`;
+const EASE_UP = 'cubic-bezier(0.2, 0.7, 0.4, 1)';
+const EASE_DOWN = 'cubic-bezier(0.6, 0, 0.8, 0.4)';
+const fmt = (n: number) => `${Math.round(n * 100) / 100}%`;
+const climbKeyframes = stairs
+	.map((_, target) => {
+		const n = target + 1;
+		const path = [groundPoint, ...standPoints.slice(0, n)];
+		const seg = 100 / n;
+		const frames: string[] = [];
+		for (let k = 1; k < path.length; k++) {
+			const from = path[k - 1];
+			const to = path[k];
+			const start = (k - 1) * seg;
+			const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 44 };
+			frames.push(`${fmt(start)}{transform:${pt(from)};animation-timing-function:${EASE_UP}}`);
+			frames.push(`${fmt(start + seg * 0.4)}{transform:${pt(mid)};animation-timing-function:${EASE_DOWN}}`);
+			frames.push(`${fmt(start + seg * 0.8)}{transform:${pt(to)}}`);
+		}
+		frames.push(`100%{transform:${pt(path[path.length - 1])}}`);
+		return `@keyframes stair-climb-${n}{${frames.join('')}}`;
+	})
+	.join('\n');
+---
+
+<style is:global set:html={climbKeyframes} />
+
+<section class="features" id="features" aria-labelledby="features-title">
+	<div class="container">
+		<header class="head">
+			<span class="head__icon" aria-hidden="true"></span>
+			<h2 class="head__en" id="features-title">FEATURES</h2>
+			<p class="head__ja">当社の特徴</p>
+		</header>
+
+		<div class="grid">
+			<div class="figure">
+				<svg viewBox="0 0 560 440" role="img" aria-label="Step01 考える、Step02 つくる、Step03 根づかせる と、1段ずつ高くなる階段の図">
+					<defs>
+						{
+							stairs.map((st) => (
+								<linearGradient id={`g-${st.no}`} x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0" stop-color={st.to}></stop>
+									<stop offset="1" stop-color={st.from}></stop>
+								</linearGradient>
+							))
+						}
+						<filter id="floor-shadow" x="-20%" y="-60%" width="140%" height="260%">
+							<feGaussianBlur stdDeviation="9"></feGaussianBlur>
+						</filter>
+					</defs>
+
+					<!-- 床の影 -->
+					<polygon
+						points={`${30},${BASE + 6} ${30 + W * 3},${BASE + 6} ${30 + W * 3 + DX},${BASE + DY + 10} ${30 + DX},${BASE + DY + 10}`}
+						fill="#3433c2"
+						fill-opacity="0.22"
+						filter="url(#floor-shadow)"></polygon>
+
+					{
+						stairs.map((st, i) => (
+							<g class={`stair stair--${st.no}`} style={`--delay:${i * 0.18}s`}>
+								<polygon points={st.sideFace} fill={st.side}></polygon>
+								<rect x={st.x} y={st.y} width={W} height={st.h} fill={`url(#g-${st.no})`}></rect>
+								<polygon points={st.topFace} fill={st.top}></polygon>
+								<text class="stair-step" x={st.x + 16} y={st.y + 30}>STEP {st.no}</text>
+								<text class="stair-verb" x={st.x + 16} y={st.y + 58}>{st.verb}</text>
+							</g>
+						))
+					}
+
+					<!-- 階段を登るキャラクター（階段にホバーしたときだけ表示） -->
+					<g class="climber" aria-hidden="true">
+						<g class="climber__inner">
+							<g transform="translate(0 -10)"><line class="leg leg--a" x1="0" y1="0" x2="-4" y2="10"></line></g>
+							<g transform="translate(0 -10)"><line class="leg leg--b" x1="0" y1="0" x2="4" y2="10"></line></g>
+							<rect x="-7" y="-30" width="14" height="22" rx="7" fill="#1f2140"></rect>
+							<circle cx="0" cy="-38" r="8" fill="#ffd9a8"></circle>
+							<path d="M-8 -40 a8 8 0 0 1 16 0 z" fill="#ffb020"></path>
+							<line x1="-7" y1="-24" x2="-13" y2="-33" class="arm"></line>
+							<line x1="7" y1="-24" x2="13" y2="-33" class="arm"></line>
+						</g>
+					</g>
+				</svg>
+			</div>
+
+			<ol class="list">
+				{
+					steps.map((s) => (
+						<li class="item" data-step={s.no}>
+							<p class="item__label">
+								<span class="item__no">Step{s.no}</span>
+								<span class="item__area">{s.verb}｜{s.area}</span>
+							</p>
+							<h3 class="item__headline">{s.headline}</h3>
+							<p class="item__body">{s.body}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</div>
+</section>
+
+<style>
+	.features {
+		padding: 104px 0 120px;
+		background: linear-gradient(180deg, #f7f6ff 0%, var(--color-surface) 100%);
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	/* ---------- 見出し ---------- */
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		margin-bottom: 56px;
+	}
+
+	.head__icon {
+		width: 22px;
+		height: 22px;
+		background: linear-gradient(135deg, #3433c2, #8f77f2);
+		clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+	}
+
+	.head__en {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		line-height: 1;
+	}
+
+	.head__ja {
+		margin: 8px 0 0;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+	}
+
+	/* ---------- 本体 ---------- */
+	.grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+		gap: 56px;
+		align-items: center;
+	}
+
+	/* 図 */
+	.figure svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+
+	.stair {
+		animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+		animation-delay: var(--delay);
+		transition: filter 0.3s;
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(36px);
+		}
+	}
+
+	.stair-step {
+		fill: rgb(255 255 255 / 0.8);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+	}
+
+	.stair-verb {
+		fill: #fff;
+		font-family: var(--font-sans);
+		font-size: 24px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+	}
+
+	/* 階段にホバーすると、キャラクターが地面から1段ずつ跳ねて登る */
+	.climber {
+		opacity: 0;
+		transform: translate(8px, 412px);
+		pointer-events: none;
+	}
+
+	.climber__inner {
+		animation-name: none;
+	}
+
+	.leg,
+	.arm {
+		stroke: #1f2140;
+		stroke-width: 3.6;
+		stroke-linecap: round;
+	}
+
+	.arm {
+		stroke-width: 3;
+	}
+
+	.figure:has(.stair--01:hover) .climber,
+	.figure:has(.stair--02:hover) .climber,
+	.figure:has(.stair--03:hover) .climber {
+		opacity: 1;
+	}
+
+	.figure:has(.stair--01:hover) .climber {
+		--n: 1;
+		animation: stair-climb-1 0.7s linear both;
+	}
+
+	.figure:has(.stair--02:hover) .climber {
+		--n: 2;
+		animation: stair-climb-2 1.4s linear both;
+	}
+
+	.figure:has(.stair--03:hover) .climber {
+		--n: 3;
+		animation: stair-climb-3 2.1s linear both;
+	}
+
+	/* 登っている間は足を動かし、頂上に着いたらその場で跳ねて喜ぶ */
+	.figure:has(.stair:hover) .leg {
+		animation: leg-swing 0.175s ease-in-out calc(var(--n) * 4) alternate both;
+	}
+
+	.figure:has(.stair:hover) .leg--b {
+		animation-direction: alternate-reverse;
+	}
+
+	.figure:has(.stair:hover) .climber__inner {
+		animation: cheer 0.45s ease-in-out calc(var(--n) * 0.7s) infinite alternate;
+	}
+
+	@keyframes leg-swing {
+		from {
+			transform: rotate(-30deg);
+		}
+		to {
+			transform: rotate(30deg);
+		}
+	}
+
+	@keyframes cheer {
+		to {
+			transform: translateY(-7px);
+		}
+	}
+
+	/* 右の説明にカーソルを乗せると、対応する層が明るくなる */
+	.features:has(.item[data-step='01']:hover) .stair--01,
+	.features:has(.item[data-step='02']:hover) .stair--02,
+	.features:has(.item[data-step='03']:hover) .stair--03 {
+		filter: brightness(1.12) saturate(1.1);
+	}
+
+	/* 説明リスト */
+	.list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid rgb(31 33 64 / 0.14);
+	}
+
+	.item {
+		padding: 32px 0;
+		border-bottom: 1px solid rgb(31 33 64 / 0.14);
+	}
+
+	.item__label {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		margin: 0 0 14px;
+	}
+
+	.item__no {
+		padding: 3px 12px;
+		border-radius: 999px;
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		color: #fff;
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+	}
+
+	.item__area {
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.item__headline {
+		margin: 0;
+		font-size: clamp(1.15rem, 2vw, 1.4rem);
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.item__body {
+		margin: 12px 0 0;
+		color: #4a4d6a;
+		font-size: 0.85rem;
+		line-height: 2;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.stair {
+			animation: none;
+		}
+
+		.climber {
+			display: none;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.features {
+			padding: 64px 0 80px;
+		}
+
+		.container {
+			padding: 0 20px;
+		}
+
+		.grid {
+			grid-template-columns: 1fr;
+			gap: 32px;
+		}
+
+		.figure {
+			max-width: 440px;
+			margin: 0 auto;
+		}
+	}
+</style>
