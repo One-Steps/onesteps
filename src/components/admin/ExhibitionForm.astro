@@ -1,0 +1,101 @@
+---
+import Field from './Field.astro';
+import MediaField from './MediaField.astro';
+import type { ExhibitionErrors, ExhibitionInput } from '../../lib/cms/exhibitions';
+
+interface Props {
+	values: ExhibitionInput;
+	errors?: ExhibitionErrors;
+	editing?: boolean;
+	action: string;
+}
+
+const { values, errors = {}, editing = false, action } = Astro.props;
+---
+
+<form method="post" {action} class="editor-layout" data-guard novalidate>
+	<div class="editor-main">
+		<section class="card">
+			<div class="card__body form-grid">
+				<Field label="展示会の名前" id="name" required error={errors.name} counter={{ id: 'name', max: 120 }}>
+					<input id="name" type="text" name="name" value={values.name} maxlength="120" autocomplete="off" />
+				</Field>
+
+				<div class="form-row">
+					<Field label="開催日（初日）" id="startDate" required error={errors.startDate}>
+						<input id="startDate" type="date" name="startDate" value={values.startDate} />
+					</Field>
+					<Field label="開催日（最終日）" id="endDate" hint="1日だけの開催なら、空のままで大丈夫です。" error={errors.endDate}>
+						<input id="endDate" type="date" name="endDate" value={values.endDate} />
+					</Field>
+				</div>
+
+				<div class="form-row">
+					<Field label="会場" id="venue" error={errors.venue} counter={{ id: 'venue', max: 120 }}>
+						<input id="venue" type="text" name="venue" value={values.venue} maxlength="120" autocomplete="off" placeholder="例：東京ビッグサイト" />
+					</Field>
+					<Field label="ブース番号" id="booth" error={errors.booth}>
+						<input id="booth" type="text" name="booth" value={values.booth} maxlength="60" autocomplete="off" placeholder="例：東1ホール B-12" />
+					</Field>
+				</div>
+
+				<Field label="説明" id="description" hint="出展する内容などを短く書きます（任意）。" error={errors.description} counter={{ id: 'description', max: 300 }}>
+					<textarea id="description" name="description" rows="4" maxlength="300">{values.description}</textarea>
+				</Field>
+
+				<Field label="リンク先" id="url" hint="展示会の公式サイトなど、詳しく見られるページの URL です（任意）。入力すると、サイト上でクリックして開けるようになります。" error={errors.url}>
+					<input id="url" type="text" name="url" value={values.url} maxlength="500" autocomplete="off" placeholder="https://" />
+				</Field>
+			</div>
+		</section>
+	</div>
+
+	<div class="editor-side">
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">公開設定</h2></div>
+			<div class="card__body form-grid">
+				<Field label="状態" id="status">
+					<div class="choice" role="radiogroup" aria-label="状態">
+						<label>
+							<input type="radio" name="status" value="published" checked={values.status === 'published'} />
+							<span class="choice__title">公開</span>
+							<span class="choice__note">サイトに表示する</span>
+						</label>
+						<label>
+							<input type="radio" name="status" value="draft" checked={values.status === 'draft'} />
+							<span class="choice__title">非公開</span>
+							<span class="choice__note">サイトには出さない</span>
+						</label>
+					</div>
+					<p class="field__hint">開催日が過ぎると、自動で「これまでの出展」に移ります。</p>
+				</Field>
+				<div class="form-actions">
+					<button class="btn btn--primary" type="submit" name="intent" value="save" data-save>{editing ? '保存する' : '追加する'}</button>
+					{
+						editing && (
+							<>
+								<span class="form-actions__spacer" />
+								<button
+									class="btn btn--sm btn--danger"
+									type="submit"
+									name="intent"
+									value="delete"
+									formnovalidate
+									data-confirm="この展示会を削除します。元に戻せません。よろしいですか？">削除</button>
+							</>
+						)
+					}
+				</div>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">画像</h2></div>
+			<div class="card__body">
+				<Field label="画像" id="image" error={errors.image} hint="ブースの写真や展示会のロゴなど（任意）。16:9（1200×675px）がおすすめです。">
+					<MediaField name="image" value={values.image} kind="image" />
+				</Field>
+			</div>
+		</section>
+	</div>
+</form>

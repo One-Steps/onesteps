@@ -1,0 +1,310 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/prose.css';
+import { getPost, getPublicPosts } from '../../lib/cms/news';
+import { getCategories, labelOf } from '../../lib/cms/categories';
+import { renderMarkdown } from '../../lib/cms/markdown';
+import { formatNewsDate, isPostLive } from '../../lib/cms/types';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const publicPosts = await getPublicPosts();
+let post = publicPosts.find((p) => p.slug === slug);
+
+// 下書き・予約中の記事は、ログイン中の管理者だけがプレビューできる
+let isPreview = false;
+if (!post && Astro.locals.isAdmin) {
+	post = await getPost(slug);
+	isPreview = Boolean(post) && !isPostLive(post!);
+}
+if (!post) return Astro.rewrite('/404');
+
+const categories = await getCategories();
+const categoryLabel = labelOf(categories, post.category);
+const bodyHtml = renderMarkdown(post.body);
+
+const index = publicPosts.findIndex((p) => p.slug === post!.slug);
+const newer = index > 0 ? publicPosts[index - 1] : undefined;
+const older = index >= 0 && index < publicPosts.length - 1 ? publicPosts[index + 1] : undefined;
+const isExternal = /^https?:\/\//.test(post.externalUrl);
+const description = post.excerpt || post.body.replace(/[#*>\-\[\]()!`]/g, '').replace(/\s+/g, ' ').slice(0, 120);
+---
+
+<Base title={post.title} description={description || 'One StepSのお知らせです。'} ogImage={post.image || undefined} noindex={isPreview}>
+	<PageHeader />
+
+	{
+		isPreview && (
+			<p class="preview-bar" role="status">
+				プレビュー表示中です（{post.status === 'draft' ? '下書き' : `${formatNewsDate(post.date)} に公開予定`}）。この記事はまだサイトに公開されていません。
+				<a href={`/kanri/news/${post.slug}`}>編集に戻る</a>
+			</p>
+		)
+	}
+
+	<main class="article">
+		<header class="hero">
+			<div class="hero__inner">
+				<nav class="crumb" aria-label="パンくずリスト">
+					<a href="/">Home</a>
+					<span aria-hidden="true">—</span>
+					<a href="/news">News</a>
+					<span aria-hidden="true">—</span>
+					<a href={`/news/category/${post.category}`}>{categoryLabel}</a>
+				</nav>
+				<div class="meta">
+					<time datetime={post.date}>{formatNewsDate(post.date)}</time>
+					<a class="tag" href={`/news/category/${post.category}`}>{categoryLabel}</a>
+				</div>
+				<h1 class="title">{post.title}</h1>
+			</div>
+		</header>
+
+		<article class="body">
+			{post.image && <img class="cover" src={post.image} alt={post.imageAlt} decoding="async" />}
+
+			{bodyHtml.trim() ? (
+				<div class="prose" set:html={bodyHtml} />
+			) : (
+				post.excerpt && <p class="prose-lead">{post.excerpt}</p>
+			)}
+
+			{
+				post.externalUrl && (
+					<p class="external">
+						<a class="btn" href={post.externalUrl} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined}>
+							詳しくはこちら
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+						</a>
+					</p>
+				)
+			}
+
+			<nav class="pager" aria-label="前後のお知らせ">
+				<div class="pager__side">
+					{newer && (
+						<a href={`/news/${newer.slug}`}>
+							<span class="pager__label">← 新しいお知らせ</span>
+							<span class="pager__title">{newer.title}</span>
+						</a>
+					)}
+				</div>
+				<a class="back" href="/news">一覧へ戻る</a>
+				<div class="pager__side pager__side--next">
+					{older && (
+						<a href={`/news/${older.slug}`}>
+							<span class="pager__label">古いお知らせ →</span>
+							<span class="pager__title">{older.title}</span>
+						</a>
+					)}
+				</div>
+			</nav>
+		</article>
+	</main>
+
+	<Footer />
+</Base>
+
+<style>
+	.preview-bar {
+		margin: 0;
+		padding: 10px 24px;
+		background: #fff3df;
+		color: #7a4a00;
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-align: center;
+	}
+
+	.preview-bar a {
+		margin-left: 12px;
+		text-decoration: underline;
+	}
+
+	.article {
+		background: linear-gradient(180deg, var(--color-surface), #f7f6ff 60%);
+	}
+
+	.hero {
+		padding: 40px 24px 56px;
+		background: linear-gradient(135deg, #e9e8f8 0%, #f3f4fb 60%);
+	}
+
+	.hero__inner {
+		max-width: 840px;
+		margin: 0 auto;
+	}
+
+	.crumb {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		color: #8a8da3;
+		font-size: 0.72rem;
+	}
+
+	.crumb a:hover {
+		color: var(--color-primary);
+	}
+
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 40px;
+	}
+
+	.meta time {
+		color: #6b6e86;
+		font-size: 0.85rem;
+	}
+
+	.tag {
+		padding: 2px 14px;
+		border-radius: 999px;
+		background: #ecebfc;
+		color: var(--color-primary);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.title {
+		margin: 16px 0 0;
+		font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+		font-weight: 800;
+		line-height: 1.55;
+		letter-spacing: 0.01em;
+	}
+
+	.body {
+		max-width: 840px;
+		margin: 0 auto;
+		padding: 56px 24px 120px;
+	}
+
+	.cover {
+		width: 100%;
+		height: auto;
+		margin-bottom: 48px;
+		border-radius: 16px;
+	}
+
+	.prose-lead {
+		margin: 0;
+		color: #2d3050;
+		font-size: 0.95rem;
+		line-height: 2;
+	}
+
+	.external {
+		margin: 48px 0 0;
+		text-align: center;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 14px;
+		height: 52px;
+		padding: 0 28px;
+		border-radius: 999px;
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		color: #fff;
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			transform 0.2s,
+			box-shadow 0.2s;
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		gap: 24px;
+		align-items: center;
+		margin-top: 72px;
+		padding-top: 32px;
+		border-top: 1px solid rgb(31 33 64 / 0.14);
+	}
+
+	.pager__side a {
+		display: grid;
+		gap: 4px;
+	}
+
+	.pager__side--next {
+		text-align: right;
+	}
+
+	.pager__label {
+		color: var(--color-primary);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.pager__title {
+		display: -webkit-box;
+		overflow: hidden;
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.6;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
+
+	.pager__side a:hover .pager__title {
+		color: var(--color-primary);
+	}
+
+	.back {
+		padding: 12px 24px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 700;
+		white-space: nowrap;
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+
+	.back:hover {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	@media (max-width: 860px) {
+		.hero {
+			padding: 32px 20px 40px;
+		}
+
+		.body {
+			padding: 36px 20px 80px;
+		}
+
+		.pager {
+			grid-template-columns: 1fr;
+			gap: 20px;
+			text-align: left;
+		}
+
+		.pager__side--next {
+			text-align: left;
+		}
+
+		.back {
+			justify-self: start;
+			order: 3;
+		}
+	}
+</style>

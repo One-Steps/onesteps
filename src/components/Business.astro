@@ -39,7 +39,13 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 				{
 					services.map((s) => (
 						<li class="item" id={s.id}>
+							<div class:list={['item__thumb', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
+								<img src={s.image} alt="" loading="lazy" decoding="async" />
+							</div>
 							<div class="item__head">
+								<div class:list={['item__hover', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
+									<img src={s.image} alt="" loading="lazy" decoding="async" />
+								</div>
 								<span class="item__icon" aria-hidden="true">
 									<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
 								</span>
@@ -57,6 +63,7 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 		</div>
 	</div>
 </section>
+
 
 <style>
 	.business {
@@ -195,7 +202,7 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 
 	.item {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.25fr);
 		gap: 32px;
 		align-items: center;
 		margin: 0 -24px;
@@ -213,6 +220,83 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 		border-bottom-color: transparent;
 		background: #fff;
 		box-shadow: 0 8px 28px rgb(52 51 194 / 0.1);
+	}
+
+	/* モバイル／タッチ端末用のサムネイル（PC ではホバー用のサムネイルを使う） */
+	.item__thumb {
+		display: none;
+		overflow: hidden;
+		border-radius: 12px;
+		aspect-ratio: 16 / 9;
+		background: #fff;
+	}
+
+	.item__thumb img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.item__thumb.is-logo img {
+		object-fit: contain;
+		padding: 12% 18%;
+	}
+
+	/* ---------- ホバーで左に現れるサムネイル（PC のみ） ---------- */
+	.item__hover {
+		display: none;
+	}
+
+	@media (hover: hover) and (min-width: 801px) {
+		.item__thumb {
+			display: none;
+		}
+
+		.item__hover {
+			display: block;
+			flex: none;
+			overflow: hidden;
+			width: 0;
+			margin-right: -16px; /* 閉じている間は gap 分を打ち消す */
+			aspect-ratio: 16 / 9;
+			border-radius: 8px;
+			background: #fff;
+			opacity: 0;
+			transform: translateX(-12px);
+			transition:
+				width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+				margin 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+				opacity 0.3s ease,
+				transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		.item:hover .item__hover,
+		.item:focus-within .item__hover {
+			width: 120px;
+			margin-right: 0;
+			opacity: 1;
+			transform: none;
+		}
+
+		.item__hover img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		.item__hover.is-logo img {
+			box-sizing: border-box;
+			padding: 12%;
+			object-fit: contain;
+		}
+	}
+
+	@media (hover: hover) and (min-width: 801px) and (prefers-reduced-motion: reduce) {
+		.item__hover {
+			transition-duration: 0.01s;
+		}
 	}
 
 	.item__head {
@@ -269,6 +353,12 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 			gap: 16px;
 			margin: 0 -16px;
 			padding: 28px 16px;
+		}
+	}
+
+	@media (hover: none), (max-width: 800px) {
+		.item__thumb {
+			display: block;
 		}
 	}
 </style>

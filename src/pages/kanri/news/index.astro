@@ -1,0 +1,159 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { deletePosts, listAllPosts, setPostsStatus } from '../../../lib/cms/news';
+import { getCategories, labelOf } from '../../../lib/cms/categories';
+import { withFlash } from '../../../lib/cms/flash';
+import { formatNewsDate, postState, todayJst, type PostState } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+/** 表示中の絞り込み条件を保ったまま、メッセージだけ付け替えて戻る先。 */
+function backTo(url: URL, msg: string, n?: number): string {
+	const clean = new URL(url);
+	clean.searchParams.delete('msg');
+	clean.searchParams.delete('n');
+	return withFlash(clean.pathname + clean.search, msg, n);
+}
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	const slugs = form.getAll('slugs').map(String);
+	if (slugs.length === 0) return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+
+	if (intent === 'delete') {
+		return Astro.redirect(backTo(Astro.url, 'deleted', await deletePosts(slugs)), 303);
+	}
+	if (intent === 'publish') {
+		return Astro.redirect(backTo(Astro.url, 'published', await setPostsStatus(slugs, 'published')), 303);
+	}
+	if (intent === 'draft') {
+		return Astro.redirect(backTo(Astro.url, 'drafted', await setPostsStatus(slugs, 'draft')), 303);
+	}
+	return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+}
+
+const PER_PAGE = 20;
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim();
+const statusFilter = params.get('status') ?? '';
+const categoryFilter = params.get('category') ?? '';
+const page = Math.max(1, Number(params.get('page')) || 1);
+
+const [all, categories] = await Promise.all([listAllPosts(), getCategories()]);
+const today = todayJst();
+
+const filtered = all.filter((p) => {
+	if (statusFilter && postState(p, today) !== statusFilter) return false;
+	if (categoryFilter && p.category !== categoryFilter) return false;
+	if (q && !`${p.title} ${p.excerpt} ${p.slug}`.toLowerCase().includes(q.toLowerCase())) return false;
+	return true;
+});
+
+const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+const current = Math.min(page, pages);
+const rows = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+
+function pageHref(n: number): string {
+	const next = new URLSearchParams(params);
+	next.delete('msg');
+	next.delete('n');
+	if (n > 1) next.set('page', String(n));
+	else next.delete('page');
+	const qs = next.toString();
+	return `/kanri/news${qs ? `?${qs}` : ''}`;
+}
+
+const stateLabel: Record<PostState, string> = { live: '公開中', scheduled: '予約中', draft: '下書き' };
+const hasFilter = Boolean(q || statusFilter || categoryFilter);
+---
+
+<Admin title="お知らせ" active="news" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'お知らせ' }]}>
+	<a slot="actions" class="btn btn--primary" href="/kanri/news/new">＋ 新しいお知らせ</a>
+
+	<form class="card" method="post" data-bulk-form>
+		<div class="filters" role="search">
+			<input type="search" name="q" form="filter-form" value={q} placeholder="タイトル・抜粋で検索" aria-label="検索" />
+			<select name="status" form="filter-form" aria-label="状態で絞り込み">
+				<option value="">すべての状態</option>
+				<option value="live" selected={statusFilter === 'live'}>公開中</option>
+				<option value="scheduled" selected={statusFilter === 'scheduled'}>予約中</option>
+				<option value="draft" selected={statusFilter === 'draft'}>下書き</option>
+			</select>
+			<select name="category" form="filter-form" aria-label="カテゴリで絞り込み">
+				<option value="">すべてのカテゴリ</option>
+				{categories.map((c) => <option value={c.slug} selected={categoryFilter === c.slug}>{c.label}</option>)}
+			</select>
+			<button class="btn btn--sm" type="submit" form="filter-form">絞り込む</button>
+			{hasFilter && <a class="btn btn--sm" href="/kanri/news">解除</a>}
+			<span class="muted" style="margin-left:auto">{filtered.length}件</span>
+		</div>
+
+		<div class="bulk" data-bulk-bar>
+			<span class="bulk__count" data-bulk-count>0件を選択中</span>
+			<button class="btn btn--sm" type="submit" name="intent" value="publish">公開にする</button>
+			<button class="btn btn--sm" type="submit" name="intent" value="draft">下書きに戻す</button>
+			<button class="btn btn--sm btn--danger" type="submit" name="intent" value="delete" data-confirm="選んだお知らせを削除します。元に戻せません。よろしいですか？">削除</button>
+		</div>
+
+		{
+			rows.length === 0 ? (
+				<p class="empty">
+					{hasFilter ? '条件に合うお知らせがありません。' : 'まだお知らせがありません。右上のボタンから作成できます。'}
+				</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="table__check"><input type="checkbox" data-select-all aria-label="すべて選択" /></th>
+								<th>タイトル</th>
+								<th>状態</th>
+								<th>カテゴリ</th>
+								<th>日付</th>
+								<th><span class="sr-only">操作</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((p) => {
+								const state = postState(p, today);
+								return (
+									<tr>
+										<td class="table__check"><input type="checkbox" name="slugs" value={p.slug} data-row-check aria-label={`${p.title}を選択`} /></td>
+										<td>
+											<a class="table__title" href={`/kanri/news/${p.slug}`}>{p.title}</a>
+											<span class="table__sub">/news/{p.slug}{p.externalUrl && '・外部リンクあり'}</span>
+										</td>
+										<td><span class={`badge badge--${state}`}>{stateLabel[state]}</span></td>
+										<td><span class="tag">{labelOf(categories, p.category)}</span></td>
+										<td class="muted" style="white-space:nowrap">{formatNewsDate(p.date)}</td>
+										<td>
+											<div class="table__actions">
+												<a class="btn btn--sm" href={`/kanri/news/${p.slug}`}>編集</a>
+												<a class="btn btn--sm" href={`/news/${p.slug}`} target="_blank" rel="noopener">{state === 'live' ? '表示' : 'プレビュー'}</a>
+											</div>
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+
+		{
+			pages > 1 && (
+				<nav class="pager" aria-label="ページ送り">
+					<span>{current} / {pages} ページ</span>
+					<span class="pager__links">
+						<a class="btn btn--sm" href={pageHref(current - 1)} aria-disabled={current === 1}>前へ</a>
+						<a class="btn btn--sm" href={pageHref(current + 1)} aria-disabled={current === pages}>次へ</a>
+					</span>
+				</nav>
+			)
+		}
+	</form>
+
+	<form id="filter-form" method="get" action="/kanri/news"></form>
+</Admin>

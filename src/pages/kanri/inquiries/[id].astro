@@ -1,0 +1,109 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Field from '../../../components/admin/Field.astro';
+import { withFlash } from '../../../lib/cms/flash';
+import { deleteInquiries, formatDateTime, getInquiry, STATUS_LABEL, updateInquiry, type InquiryStatus } from '../../../lib/cms/inquiries';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+const item = await getInquiry(id);
+if (!item) return Astro.redirect(withFlash('/kanri/inquiries', 'missing'), 303);
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	if (String(form.get('intent') ?? '') === 'delete') {
+		await deleteInquiries([id]);
+		return Astro.redirect(withFlash('/kanri/inquiries', 'deleted', 1), 303);
+	}
+	await updateInquiry(id, {
+		status: String(form.get('status') ?? ''),
+		memo: String(form.get('memo') ?? '').replace(/\r\n/g, '\n').trim(),
+	});
+	return Astro.redirect(withFlash(`/kanri/inquiries/${id}`, 'saved'), 303);
+}
+
+const statuses = Object.keys(STATUS_LABEL) as InquiryStatus[];
+const fullName = `${item.lastName} ${item.firstName}`;
+const mailSubject = encodeURIComponent('【One StepS】お問い合わせありがとうございます');
+---
+
+<Admin
+	title="お問い合わせの詳細"
+	active="inquiries"
+	crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'お問い合わせ', href: '/kanri/inquiries' }, { label: fullName }]}
+>
+	<a slot="actions" class="btn btn--primary" href={`mailto:${item.email}?subject=${mailSubject}`}>メールで返信する</a>
+
+	<div class="editor-layout">
+		<div class="editor-main">
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">お問い合わせ内容</h2></div>
+				<div class="card__body">
+					<dl class="meta-list">
+						<dt>受付日時</dt>
+						<dd>{formatDateTime(item.createdAt)}</dd>
+						<dt>お問い合わせ内容</dt>
+						<dd><span class="tag">{item.typeLabel}</span></dd>
+						<dt>ご相談内容の詳細</dt>
+						<dd style="white-space:pre-wrap">{item.message || '（記入なし）'}</dd>
+					</dl>
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">お客様の情報</h2></div>
+				<div class="card__body">
+					<dl class="meta-list">
+						<dt>お名前</dt>
+						<dd>{fullName}</dd>
+						<dt>メールアドレス</dt>
+						<dd><a href={`mailto:${item.email}`}>{item.email}</a></dd>
+						<dt>電話番号</dt>
+						<dd><a href={`tel:${item.phone}`}>{item.phone}</a></dd>
+						<dt>会社名</dt>
+						<dd>{item.company}</dd>
+						<dt>部署名</dt>
+						<dd>{item.department}</dd>
+						<dt>従業員数</dt>
+						<dd>{item.employeesLabel}</dd>
+					</dl>
+				</div>
+			</section>
+		</div>
+
+		<form class="editor-side" method="post" data-guard>
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">対応状況</h2></div>
+				<div class="card__body form-grid">
+					<Field label="状態" id="status">
+						<div class="choice" role="radiogroup" aria-label="状態">
+							{
+								statuses.map((s) => (
+									<label>
+										<input type="radio" name="status" value={s} checked={item.status === s} />
+										<span class="choice__title">{STATUS_LABEL[s]}</span>
+									</label>
+								))
+							}
+						</div>
+					</Field>
+					<Field label="社内メモ" id="memo" hint="サイトには表示されません。対応の経過などを残せます。">
+						<textarea id="memo" name="memo" rows="6" maxlength="2000">{item.memo}</textarea>
+					</Field>
+					<div class="form-actions">
+						<button class="btn btn--primary" type="submit" name="intent" value="save" data-save>保存する</button>
+						<span class="form-actions__spacer"></span>
+						<button
+							class="btn btn--sm btn--danger"
+							type="submit"
+							name="intent"
+							value="delete"
+							formnovalidate
+							data-confirm="このお問い合わせを削除します。元に戻せません。よろしいですか？">削除</button>
+					</div>
+				</div>
+			</section>
+		</form>
+	</div>
+</Admin>

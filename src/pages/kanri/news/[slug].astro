@@ -1,0 +1,76 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import {
+	deletePosts,
+	duplicatePost,
+	getPost,
+	parsePostForm,
+	savePost,
+	type FieldErrors,
+	type PostInput,
+} from '../../../lib/cms/news';
+import { getCategories } from '../../../lib/cms/categories';
+import { withFlash } from '../../../lib/cms/flash';
+import { formatNewsDate, postState, todayJst } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const post = await getPost(slug);
+if (!post) return Astro.redirect(withFlash('/kanri/news', 'missing'), 303);
+
+const categories = await getCategories();
+let values: PostInput = {
+	slug: post.slug,
+	title: post.title,
+	date: post.date,
+	category: post.category,
+	status: post.status,
+	excerpt: post.excerpt,
+	body: post.body,
+	image: post.image,
+	imageAlt: post.imageAlt,
+	externalUrl: post.externalUrl,
+};
+let errors: FieldErrors = {};
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? 'save');
+
+	if (intent === 'delete') {
+		await deletePosts([slug]);
+		return Astro.redirect(withFlash('/kanri/news', 'deleted', 1), 303);
+	}
+	if (intent === 'duplicate') {
+		const copy = await duplicatePost(slug);
+		return Astro.redirect(copy ? withFlash(`/kanri/news/${copy}`, 'duplicated') : withFlash('/kanri/news', 'missing'), 303);
+	}
+
+	values = parsePostForm(form);
+	const result = await savePost(values, slug);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/news/${result.slug}`, 'saved'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+
+const hasErrors = Object.keys(errors).length > 0;
+const today = todayJst();
+const state = postState({ ...post, status: values.status, date: values.date }, today);
+const stateNote =
+	state === 'draft'
+		? '下書きです。サイトには表示されません。'
+		: state === 'scheduled'
+			? `${formatNewsDate(values.date)} になると自動で公開されます。`
+			: '公開中です。サイトに表示されています。';
+---
+
+<Admin title="お知らせを編集" active="news" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'お知らせ', href: '/kanri/news' }, { label: post.title }]}>
+	<Fragment slot="actions">
+		<a class="btn" href={`/news/${post.slug}`} target="_blank" rel="noopener">{state === 'live' ? 'サイトで見る' : 'プレビュー'}</a>
+	</Fragment>
+
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<PostForm {values} {errors} {categories} editing stateNote={stateNote} action={`/kanri/news/${post.slug}`} />
+</Admin>

@@ -1,0 +1,25 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import DownloadForm from '../../../components/admin/DownloadForm.astro';
+import { parseDownloadForm, saveDownload, type DownloadErrors, type DownloadInput } from '../../../lib/cms/downloads';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+let values: DownloadInput = { title: '', description: '', image: '', href: '', status: 'published' };
+let errors: DownloadErrors = {};
+
+if (Astro.request.method === 'POST') {
+	values = parseDownloadForm(await Astro.request.formData());
+	const result = await saveDownload(values, null);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/downloads/${result.id}`, 'created'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="資料を追加" active="downloads" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '資料ダウンロード', href: '/kanri/downloads' }, { label: '新規追加' }]}>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<DownloadForm {values} {errors} action="/kanri/downloads/new" />
+</Admin>

@@ -1,35 +1,48 @@
 ---
-import { getLatestNews, formatNewsDate, getCategoryLabel, newsHref } from '../config/news';
+import { getLatestNews, newsHref } from '../lib/cms/news';
+import { getCategories, labelOf } from '../lib/cms/categories';
+import { formatNewsDate } from '../lib/cms/types';
 
-const items = getLatestNews(3);
+const [items, categories] = await Promise.all([getLatestNews(3), getCategories()]);
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <section class="news" id="news" aria-labelledby="news-heading">
 	<div class="inner">
-		<div class="side">
-			<h2 class="side__title" id="news-heading">News</h2>
-			<p class="side__ja">お知らせ</p>
+		<div class="head">
+			<div>
+				<h2 class="head__title" id="news-heading">News</h2>
+				<p class="head__ja">お知らせ</p>
+			</div>
 			<a class="more" href="/news">
 				<span>View more</span>
 				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
 			</a>
 		</div>
 
-		<ul class="list" id="news-list">
+		{items.length === 0 && <p class="empty">お知らせはまだありません。</p>}
+		<ul class="list" id="news-list" hidden={items.length === 0}>
 			{
 				items.map((item) => (
 					<li>
-						<a class="card" href={newsHref(item)}>
-							<div class="card__body">
-								<div class="card__meta">
-									<time datetime={item.date}>{formatNewsDate(item.date)}</time>
-									<span class="card__tag">{getCategoryLabel(item.category)}</span>
-								</div>
-								<p class="card__title">{item.title}</p>
+						<a
+							class="card"
+							href={newsHref(item)}
+							target={isExternal(newsHref(item)) ? '_blank' : undefined}
+							rel={isExternal(newsHref(item)) ? 'noopener noreferrer' : undefined}
+						>
+							<div class="thumb">
+								{item.image ? (
+									<img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
+								) : (
+									<img class="thumb__placeholder" src="/images/oslogo.png" alt="" width="900" height="240" />
+								)}
 							</div>
-							<span class="card__arrow" aria-hidden="true">
-								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
-							</span>
+							<div class="card__meta">
+								<time datetime={item.date}>{formatNewsDate(item.date)}</time>
+								<span class="card__tag">{labelOf(categories, item.category)}</span>
+							</div>
+							<p class="card__title">{item.title}</p>
 						</a>
 					</li>
 				))
@@ -41,20 +54,24 @@ const items = getLatestNews(3);
 <style>
 	.news {
 		position: relative;
-		padding: 112px 24px 128px;
-		background: linear-gradient(180deg, #ebe9fc 0%, var(--color-surface) 45%);
+		padding: 88px 24px 128px;
+		background: var(--color-surface);
 	}
 
 	.inner {
-		display: grid;
-		grid-template-columns: 280px minmax(0, 1fr);
-		gap: 64px;
 		max-width: 1040px;
 		margin: 0 auto;
 	}
 
-	/* ---------- 左：見出し ---------- */
-	.side__title {
+	/* ---------- 見出し ---------- */
+	.head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.head__title {
 		margin: 0;
 		font-size: clamp(3rem, 6vw, 4.6rem);
 		font-weight: 800;
@@ -67,7 +84,7 @@ const items = getLatestNews(3);
 		-webkit-text-fill-color: transparent;
 	}
 
-	.side__ja {
+	.head__ja {
 		margin: 8px 0 0;
 		color: var(--color-primary);
 		font-size: 0.8rem;
@@ -76,10 +93,10 @@ const items = getLatestNews(3);
 
 	.more {
 		display: inline-flex;
+		flex: none;
 		align-items: center;
 		gap: 22px;
 		height: 52px;
-		margin-top: 48px;
 		padding: 0 22px 0 28px;
 		border: 1.5px solid var(--color-primary);
 		border-radius: 999px;
@@ -108,46 +125,65 @@ const items = getLatestNews(3);
 		transform: translateX(4px);
 	}
 
-	/* ---------- 右：一覧 ---------- */
+	/* ---------- 新着3件（サムネイル付き） ---------- */
+	.empty {
+		margin: 40px 0 0;
+		padding: 24px 0;
+		color: var(--color-gray);
+		font-size: 0.9rem;
+	}
+
 	.list {
 		display: grid;
-		gap: 12px;
-		margin: 0;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 32px 28px;
+		margin: 48px 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
+	.list[hidden] {
+		display: none;
+	}
+
 	.card {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-		padding: 26px 28px;
-		border: 1px solid transparent;
-		border-radius: 14px;
-		background: #fff;
-		box-shadow: 0 8px 22px -14px rgb(52 51 194 / 0.25);
-		transition:
-			transform 0.25s,
-			border-color 0.25s,
-			box-shadow 0.25s;
+		display: block;
 	}
 
-	.card:hover {
-		transform: translateY(-3px);
-		border-color: rgb(52 51 194 / 0.25);
-		box-shadow: 0 16px 30px -14px rgb(52 51 194 / 0.35);
+	.thumb {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 12px;
+		background: linear-gradient(135deg, #ecebfc, #ddd8fb);
+		box-shadow: 0 10px 24px -16px rgb(52 51 194 / 0.4);
 	}
 
-	.card__body {
-		flex: 1;
-		min-width: 0;
+	.thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s;
+	}
+
+	/* 画像が未設定のときは、ロゴを薄紫の地に置く */
+	.thumb .thumb__placeholder {
+		width: 62%;
+		height: auto;
+		object-fit: contain;
+		mix-blend-mode: multiply;
+	}
+
+	.card:hover .thumb img {
+		transform: scale(1.04);
 	}
 
 	.card__meta {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		margin-bottom: 8px;
+		margin-top: 18px;
 	}
 
 	.card__meta time {
@@ -166,31 +202,20 @@ const items = getLatestNews(3);
 	}
 
 	.card__title {
-		margin: 0;
+		display: -webkit-box;
+		margin: 8px 0 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
 		font-size: 0.95rem;
 		font-weight: 700;
 		line-height: 1.7;
+		transition: color 0.25s;
 	}
 
-	.card__arrow {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 40px;
-		height: 40px;
-		border: 1px solid rgb(52 51 194 / 0.3);
-		border-radius: 50%;
+	.card:hover .card__title {
 		color: var(--color-primary);
-		transition:
-			background 0.25s,
-			color 0.25s,
-			border-color 0.25s;
-	}
-
-	.card:hover .card__arrow {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: #fff;
 	}
 
 	@media (max-width: 860px) {
@@ -198,18 +223,16 @@ const items = getLatestNews(3);
 			padding: 72px 20px 88px;
 		}
 
-		.inner {
-			grid-template-columns: 1fr;
-			gap: 32px;
+		.head {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 24px;
 		}
 
-		.more {
-			margin-top: 28px;
-		}
-
-		.card {
-			padding: 20px 18px;
-			gap: 14px;
+		.list {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+			margin-top: 36px;
 		}
 	}
 </style>

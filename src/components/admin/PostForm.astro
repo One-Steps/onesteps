@@ -1,0 +1,136 @@
+---
+import Field from './Field.astro';
+import MediaField from './MediaField.astro';
+import MarkdownEditor from './MarkdownEditor.astro';
+import type { FieldErrors, PostInput } from '../../lib/cms/news';
+import type { NewsCategory } from '../../lib/cms/types';
+
+interface Props {
+	values: PostInput;
+	errors?: FieldErrors;
+	categories: NewsCategory[];
+	/** 編集中の記事の URL（新規作成のときは未指定） */
+	editing?: boolean;
+	/** 公開サイトで見られる状態か（状態の説明に使う） */
+	stateNote?: string;
+	action: string;
+}
+
+const { values, errors = {}, categories, editing = false, stateNote, action } = Astro.props;
+---
+
+<form id="post-form" method="post" {action} class="editor-layout" data-guard novalidate>
+	<div class="editor-main">
+		<section class="card">
+			<div class="card__body form-grid">
+				<Field label="タイトル" id="title" required error={errors.title} counter={{ id: 'title', max: 200 }}>
+					<input id="title" type="text" name="title" value={values.title} maxlength="200" required autocomplete="off" />
+				</Field>
+				<Field label="抜粋" id="excerpt" hint="一覧に表示される短い説明です（任意）。" error={errors.excerpt} counter={{ id: 'excerpt', max: 300 }}>
+					<textarea id="excerpt" name="excerpt" rows="3" maxlength="300">{values.excerpt}</textarea>
+				</Field>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head">
+				<div>
+					<h2 class="card__title">本文</h2>
+					<p class="card__hint">Markdown で書けます。上のボタンで見出し・リンク・画像を入れられます。</p>
+				</div>
+			</div>
+			<div class="card__body">
+				<Field label="本文" id="body" error={errors.body}>
+					<MarkdownEditor name="body" value={values.body} />
+				</Field>
+			</div>
+		</section>
+	</div>
+
+	<div class="editor-side">
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">公開設定</h2></div>
+			<div class="card__body form-grid">
+				<Field label="状態" id="status">
+					<div class="choice" role="radiogroup" aria-label="状態">
+						<label>
+							<input type="radio" name="status" value="published" checked={values.status === 'published'} />
+							<span class="choice__title">公開</span>
+							<span class="choice__note">日付になったら表示</span>
+						</label>
+						<label>
+							<input type="radio" name="status" value="draft" checked={values.status === 'draft'} />
+							<span class="choice__title">下書き</span>
+							<span class="choice__note">サイトには出さない</span>
+						</label>
+					</div>
+				</Field>
+				<Field label="日付" id="date" required error={errors.date} hint="未来の日付にすると、その日から自動で公開されます（予約公開）。">
+					<input id="date" type="date" name="date" value={values.date} required />
+				</Field>
+				{stateNote && <p class="notice">{stateNote}</p>}
+				<div class="form-actions">
+					<button class="btn btn--primary" type="submit" name="intent" value="save" data-save>
+						{editing ? '保存する' : '作成する'}
+					</button>
+					{
+						editing && (
+							<>
+								<span class="form-actions__spacer" />
+								<button class="btn btn--sm" type="submit" name="intent" value="duplicate" formnovalidate>複製</button>
+								<button
+									class="btn btn--sm btn--danger"
+									type="submit"
+									name="intent"
+									value="delete"
+									formnovalidate
+									data-confirm="このお知らせを削除します。元に戻せません。よろしいですか？">削除</button>
+							</>
+						)
+					}
+				</div>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">カテゴリ</h2></div>
+			<div class="card__body">
+				<Field label="カテゴリ" id="category" required error={errors.category}>
+					<select id="category" name="category" required>
+						<option value="">選択してください</option>
+						{categories.map((c) => <option value={c.slug} selected={values.category === c.slug}>{c.label}</option>)}
+					</select>
+				</Field>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">サムネイル画像</h2></div>
+			<div class="card__body form-grid">
+				<Field label="画像" id="image" error={errors.image} hint="一覧と記事ページの上部に表示されます。">
+					<MediaField name="image" value={values.image} kind="image" altTarget="#imageAlt" />
+				</Field>
+				<Field label="代替テキスト" id="imageAlt" error={errors.imageAlt} hint="画像の内容を短く書きます（読み上げ・検索用）。">
+					<input id="imageAlt" type="text" name="imageAlt" value={values.imageAlt} maxlength="120" autocomplete="off" />
+				</Field>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">詳細設定</h2></div>
+			<div class="card__body form-grid">
+				<Field
+					label="記事の URL"
+					id="slug"
+					error={errors.slug}
+					hint={editing ? '変更すると記事の URL が変わります（以前の URL は開けなくなります）。' : '空欄なら自動で決まります。半角英小文字・数字・ハイフンのみ。'}
+				>
+					<input id="slug" type="text" name="slug" value={values.slug} maxlength="64" autocomplete="off" placeholder="例：ai-training-2027" />
+				</Field>
+				<Field label="外部リンク" id="externalUrl" error={errors.externalUrl} hint="入力すると、一覧からこのページへ移動します（掲載先が別サイトのときなど）。">
+					<input id="externalUrl" type="text" name="externalUrl" value={values.externalUrl} placeholder="https://" autocomplete="off" />
+				</Field>
+			</div>
+		</section>
+	</div>
+</form>

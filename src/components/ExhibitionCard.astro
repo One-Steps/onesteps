@@ -1,0 +1,134 @@
+---
+import { exhibitionPhase, formatExhibitionPeriod, type Exhibition } from '../lib/cms/types';
+
+interface Props {
+	item: Exhibition;
+}
+
+const { item } = Astro.props;
+const phase = exhibitionPhase(item);
+const phaseLabel = { upcoming: '出展予定', ongoing: '開催中', past: '終了' }[phase];
+const Tag = item.url ? 'a' : 'div';
+const external = /^https?:\/\//.test(item.url);
+const place = [item.venue, item.booth && `ブース ${item.booth}`].filter(Boolean).join(' ／ ');
+---
+
+<Tag
+	class="card"
+	href={item.url || undefined}
+	target={item.url && external ? '_blank' : undefined}
+	rel={item.url && external ? 'noopener noreferrer' : undefined}
+>
+	<div class="thumb">
+		{
+			item.image ? (
+				<img src={item.image} alt="" loading="lazy" decoding="async" />
+			) : (
+				<img class="thumb__placeholder" src="/images/oslogo.png" alt="" width="900" height="240" />
+			)
+		}
+	</div>
+	<div class="meta">
+		<span class={`phase phase--${phase}`}>{phaseLabel}</span>
+		<time datetime={item.startDate}>{formatExhibitionPeriod(item)}</time>
+	</div>
+	<p class="title">{item.name}</p>
+	{place && <p class="place">{place}</p>}
+	{item.description && <p class="desc">{item.description}</p>}
+</Tag>
+
+<style>
+	.card {
+		display: block;
+	}
+
+	.thumb {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 12px;
+		background: linear-gradient(135deg, #ecebfc, #ddd8fb);
+		box-shadow: 0 10px 24px -16px rgb(52 51 194 / 0.4);
+	}
+
+	.thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s;
+	}
+
+	.thumb .thumb__placeholder {
+		width: 62%;
+		height: auto;
+		object-fit: contain;
+		mix-blend-mode: multiply;
+	}
+
+	a.card:hover .thumb img {
+		transform: scale(1.04);
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 12px;
+		margin-top: 18px;
+	}
+
+	.meta time {
+		color: #6b6e86;
+		font-size: 0.78rem;
+		letter-spacing: 0.02em;
+	}
+
+	.phase {
+		padding: 2px 12px;
+		border-radius: 999px;
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+
+	.phase--upcoming {
+		background: #ecebfc;
+		color: var(--color-primary);
+	}
+
+	.phase--ongoing {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		color: #fff;
+	}
+
+	.phase--past {
+		background: #e8e9f1;
+		color: #5c5f78;
+	}
+
+	.title {
+		margin: 8px 0 0;
+		font-size: 0.95rem;
+		font-weight: 700;
+		line-height: 1.7;
+		transition: color 0.25s;
+	}
+
+	a.card:hover .title {
+		color: var(--color-primary);
+	}
+
+	.place {
+		margin: 6px 0 0;
+		color: #5a5d63;
+		font-size: 0.78rem;
+		line-height: 1.7;
+	}
+
+	.desc {
+		margin: 8px 0 0;
+		color: #6b6e86;
+		font-size: 0.78rem;
+		line-height: 1.8;
+	}
+</style>

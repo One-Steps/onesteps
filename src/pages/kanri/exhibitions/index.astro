@@ -1,0 +1,118 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { deleteExhibitions, listExhibitions, setExhibitionsStatus } from '../../../lib/cms/exhibitions';
+import { withFlash } from '../../../lib/cms/flash';
+import { exhibitionPhase, formatExhibitionPeriod, todayJst, type ExhibitionPhase } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+/** 表示中の絞り込み条件を保ったまま、メッセージだけ付け替えて戻る先。 */
+function backTo(url: URL, msg: string, n?: number): string {
+	const clean = new URL(url);
+	clean.searchParams.delete('msg');
+	clean.searchParams.delete('n');
+	return withFlash(clean.pathname + clean.search, msg, n);
+}
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	const ids = form.getAll('ids').map(String);
+	if (ids.length === 0) return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+
+	if (intent === 'delete') return Astro.redirect(backTo(Astro.url, 'deleted', await deleteExhibitions(ids)), 303);
+	if (intent === 'publish') return Astro.redirect(backTo(Astro.url, 'published', await setExhibitionsStatus(ids, 'published')), 303);
+	if (intent === 'draft') return Astro.redirect(backTo(Astro.url, 'drafted', await setExhibitionsStatus(ids, 'draft')), 303);
+	return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+}
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const filter = Astro.url.searchParams.get('phase') ?? '';
+const today = todayJst();
+const all = await listExhibitions();
+
+const filtered = all.filter((e) => {
+	if (filter && exhibitionPhase(e, today) !== filter) return false;
+	if (q && !`${e.name} ${e.venue} ${e.booth}`.toLowerCase().includes(q.toLowerCase())) return false;
+	return true;
+});
+
+const phaseLabel: Record<ExhibitionPhase, string> = { upcoming: '開催前', ongoing: '開催中', past: '終了' };
+const phaseBadge: Record<ExhibitionPhase, string> = { upcoming: 'soon', ongoing: 'live', past: 'draft' };
+const hasFilter = Boolean(q || filter);
+---
+
+<Admin title="展示会" active="exhibitions" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '展示会' }]}>
+	<a slot="actions" class="btn btn--primary" href="/kanri/exhibitions/new">＋ 展示会を追加</a>
+
+	<p class="notice">
+		サイトの「出展情報」に表示される展示会です。開催日が来ると「出展予定」に、終わると自動で「これまでの出展」へ移ります。お知らせとは別に管理できます。
+	</p>
+
+	<form class="card" method="post" data-bulk-form>
+		<div class="filters" role="search">
+			<input type="search" name="q" form="filter-form" value={q} placeholder="展示会名・会場で検索" aria-label="検索" />
+			<select name="phase" form="filter-form" aria-label="開催状況で絞り込み">
+				<option value="">すべての開催状況</option>
+				<option value="upcoming" selected={filter === 'upcoming'}>開催前</option>
+				<option value="ongoing" selected={filter === 'ongoing'}>開催中</option>
+				<option value="past" selected={filter === 'past'}>終了</option>
+			</select>
+			<button class="btn btn--sm" type="submit" form="filter-form">絞り込む</button>
+			{hasFilter && <a class="btn btn--sm" href="/kanri/exhibitions">解除</a>}
+			<span class="muted" style="margin-left:auto">{filtered.length}件</span>
+		</div>
+
+		<div class="bulk" data-bulk-bar>
+			<span class="bulk__count" data-bulk-count>0件を選択中</span>
+			<button class="btn btn--sm" type="submit" name="intent" value="publish">公開にする</button>
+			<button class="btn btn--sm" type="submit" name="intent" value="draft">非公開にする</button>
+			<button class="btn btn--sm btn--danger" type="submit" name="intent" value="delete" data-confirm="選んだ展示会を削除します。元に戻せません。よろしいですか？">削除</button>
+		</div>
+
+		{
+			filtered.length === 0 ? (
+				<p class="empty">{hasFilter ? '条件に合う展示会がありません。' : 'まだ展示会がありません。右上のボタンから追加できます。'}</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="table__check"><input type="checkbox" data-select-all aria-label="すべて選択" /></th>
+								<th>展示会名</th>
+								<th>開催期間</th>
+								<th>開催状況</th>
+								<th>公開</th>
+								<th><span class="sr-only">操作</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{filtered.map((e) => {
+								const phase = exhibitionPhase(e, today);
+								return (
+									<tr>
+										<td class="table__check"><input type="checkbox" name="ids" value={e.id} data-row-check aria-label={`${e.name}を選択`} /></td>
+										<td>
+											<a class="table__title" href={`/kanri/exhibitions/${e.id}`}>{e.name}</a>
+											<span class="table__sub">{[e.venue, e.booth].filter(Boolean).join(' ／ ') || '会場未入力'}</span>
+										</td>
+										<td class="muted" style="white-space:nowrap">{formatExhibitionPeriod(e)}</td>
+										<td><span class={`badge badge--${phaseBadge[phase]}`}>{phaseLabel[phase]}</span></td>
+										<td>{e.status === 'published' ? <span class="badge badge--live">公開中</span> : <span class="badge badge--draft">非公開</span>}</td>
+										<td>
+											<div class="table__actions">
+												<a class="btn btn--sm" href={`/kanri/exhibitions/${e.id}`}>編集</a>
+											</div>
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+	</form>
+
+	<form id="filter-form" method="get" action="/kanri/exhibitions"></form>
+</Admin>

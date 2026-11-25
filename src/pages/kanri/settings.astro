@@ -1,0 +1,44 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Field from '../../components/admin/Field.astro';
+import { getSettings, parseSettingsForm, saveSettings, validateSettings } from '../../lib/cms/settings';
+import { withFlash } from '../../lib/cms/flash';
+
+export const prerender = false;
+
+let values = await getSettings();
+let errors: ReturnType<typeof validateSettings> = {};
+
+if (Astro.request.method === 'POST') {
+	values = parseSettingsForm(await Astro.request.formData());
+	errors = validateSettings(values);
+	if (Object.keys(errors).length === 0) {
+		await saveSettings(values);
+		return Astro.redirect(withFlash('/kanri/settings', 'saved'), 303);
+	}
+	Astro.response.status = 422;
+}
+---
+
+<Admin title="ページ設定" active="settings" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'ページ設定' }]}>
+	<form method="post" class="card" data-guard novalidate>
+		<div class="card__head">
+			<div>
+				<h2 class="card__title">ページの文章</h2>
+				<p class="card__hint">サイトの各ページの見出しの下に表示される文章です。</p>
+			</div>
+		</div>
+		<div class="card__body form-grid">
+			<Field label="資料ダウンロード（トップページ）" id="downloadLead" error={errors.downloadLead} counter={{ id: 'downloadLead', max: 200 }} hint="「Download／資料ダウンロード」の見出しの下に表示されます。">
+				<textarea id="downloadLead" name="downloadLead" rows="3" maxlength="200">{values.downloadLead}</textarea>
+			</Field>
+			<Field label="お知らせ一覧ページ" id="newsLead" error={errors.newsLead} counter={{ id: 'newsLead', max: 120 }} hint="「NEWS」の見出しの下に表示されます。">
+				<input id="newsLead" type="text" name="newsLead" value={values.newsLead} maxlength="120" autocomplete="off" />
+			</Field>
+			<div class="form-actions">
+				<button class="btn btn--primary" type="submit" data-save>保存する</button>
+				<a class="btn" href="/" target="_blank" rel="noopener">サイトで確認</a>
+			</div>
+		</div>
+	</form>
+</Admin>

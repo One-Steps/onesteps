@@ -1,0 +1,39 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import { parsePostForm, savePost, validatePost, type FieldErrors, type PostInput } from '../../../lib/cms/news';
+import { getCategories } from '../../../lib/cms/categories';
+import { withFlash } from '../../../lib/cms/flash';
+import { todayJst } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+const categories = await getCategories();
+let values: PostInput = {
+	slug: '',
+	title: '',
+	date: todayJst(),
+	category: categories[0]?.slug ?? '',
+	status: 'published',
+	excerpt: '',
+	body: '',
+	image: '',
+	imageAlt: '',
+	externalUrl: '',
+};
+let errors: FieldErrors = {};
+
+if (Astro.request.method === 'POST') {
+	values = parsePostForm(await Astro.request.formData());
+	const result = await savePost(values, null);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/news/${result.slug}`, 'created'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="お知らせを書く" active="news" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'お知らせ', href: '/kanri/news' }, { label: '新規作成' }]}>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<PostForm {values} {errors} {categories} action="/kanri/news/new" />
+</Admin>

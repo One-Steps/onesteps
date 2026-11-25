@@ -3,21 +3,21 @@ import Base from '../../../layouts/Base.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import NewsArchive from '../../../components/NewsArchive.astro';
 import Footer from '../../../components/Footer.astro';
-import { newsCategories, getNewsByCategory } from '../../../config/news';
+import { getNewsByCategory } from '../../../lib/cms/news';
+import { getCategories } from '../../../lib/cms/categories';
 
-export function getStaticPaths() {
-	return newsCategories.map((c) => ({
-		params: { slug: c.slug },
-		props: { label: c.label },
-	}));
-}
+export const prerender = false;
 
-const { slug } = Astro.params;
-const { label } = Astro.props;
+const slug = Astro.params.slug ?? '';
+const category = (await getCategories()).find((c) => c.slug === slug);
+if (!category) return Astro.rewrite('/404');
+
+const items = await getNewsByCategory(slug);
+const label = category.label;
 ---
 
 <Base title={`お知らせ（${label}）`} description={`One StepSのお知らせ一覧（${label}）です。`}>
 	<PageHeader />
-	<NewsArchive items={getNewsByCategory(slug)} activeCategory={slug} />
+	<NewsArchive items={items} activeCategory={slug} />
 	<Footer />
 </Base>

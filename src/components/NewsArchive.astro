@@ -1,15 +1,11 @@
 ---
-import {
-	newsCategories,
-	getNewsYears,
-	getCategoryLabel,
-	formatNewsDate,
-	newsHref,
-	type NewsItem,
-} from '../config/news';
+import { getNewsYears, newsHref } from '../lib/cms/news';
+import { getCategories, labelOf } from '../lib/cms/categories';
+import { getSettings } from '../lib/cms/settings';
+import { formatNewsDate, type NewsPost } from '../lib/cms/types';
 
 interface Props {
-	items: NewsItem[];
+	items: NewsPost[];
 	/** 絞り込み中のカテゴリ slug（すべて表示のときは未指定） */
 	activeCategory?: string;
 	/** 絞り込み中の年（すべて表示のときは未指定） */
@@ -17,15 +13,17 @@ interface Props {
 }
 
 const { items, activeCategory, activeYear } = Astro.props;
-const years = getNewsYears();
+const [years, newsCategories, settings] = await Promise.all([getNewsYears(), getCategories(), getSettings()]);
+const getCategoryLabel = (slug: string) => labelOf(newsCategories, slug);
 const isAll = !activeCategory && !activeYear;
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <main class="archive">
 	<section class="hero">
 		<div class="hero__inner">
 			<h1 class="hero__title">NEWS</h1>
-			<p class="hero__lead">One StepSの最新情報をお届けします。</p>
+			{settings.newsLead && <p class="hero__lead">{settings.newsLead}</p>}
 			<div class="hero__line" aria-hidden="true"></div>
 		</div>
 	</section>
@@ -89,10 +87,15 @@ const isAll = !activeCategory && !activeYear;
 					<ul class="list">
 						{items.map((item) => (
 							<li>
-								<a class="row" href={newsHref(item)}>
+								<a
+									class="row"
+									href={newsHref(item)}
+									target={isExternal(newsHref(item)) ? '_blank' : undefined}
+									rel={isExternal(newsHref(item)) ? 'noopener noreferrer' : undefined}
+								>
 									<div class="thumb">
 										{item.image ? (
-											<img src={item.image} alt="" loading="lazy" decoding="async" />
+											<img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
 										) : (
 											<img class="thumb__placeholder" src="/images/oslogo.png" alt="" width="900" height="240" />
 										)}

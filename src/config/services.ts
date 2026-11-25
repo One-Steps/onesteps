@@ -3,11 +3,16 @@ export interface Service {
 	title: string;
 	/** 段落ごとに配列で持つ */
 	body: string[];
+	/** ホバー時に表示する画像（public 配下のパス） */
+	image: string;
+	/** 'logo' は余白つきの白背景で全体を表示（contain） */
+	imageKind?: 'photo' | 'logo';
 }
 
 export const services: Service[] = [
 	{
 		id: 'ai-for-manufacturing',
+		image: '/images/business/ai-for-manufacturing.jpg',
 		title: '受入検査AI/図面読み取り部品抽出 AI for 製造',
 		body: [
 			'One StepSでは、製造業の現場に潜む課題を、生成AIとデータ活用で解決する取り組みを提供しています。',
@@ -16,6 +21,7 @@ export const services: Service[] = [
 	},
 	{
 		id: 'ai-for-construction',
+		image: '/images/business/ai-for-construction.jpg',
 		title: 'One StepS AI for 建設',
 		body: [
 			'建設・設備分野の図面業務に、AIで取り組むサービスです。',
@@ -24,6 +30,7 @@ export const services: Service[] = [
 	},
 	{
 		id: 'ai-consulting',
+		image: '/images/business/ai-consulting.jpg',
 		title: 'One StepS AIコンサルティング',
 		body: [
 			'AI活用で「何から始めるか」「誰が旗を振るか」で止まっている企業を、発注者側の立場で伴走します。',
@@ -32,6 +39,7 @@ export const services: Service[] = [
 	},
 	{
 		id: 'ai-training',
+		image: '/images/business/ai-training.jpg',
 		title: 'One StepS AI研修',
 		body: [
 			'AIを導入する入口として、自社の業務を題材にしたワークショップ形式の研修を提供しています。',
@@ -40,6 +48,8 @@ export const services: Service[] = [
 	},
 	{
 		id: 'sellpro',
+		image: '/images/business/sellpro.png',
+		imageKind: 'logo',
 		title: 'スライドAI SellPro',
 		body: [
 			'スライドと議事録の作成に特化したAIエージェントです。',

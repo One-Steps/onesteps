@@ -1,5 +1,10 @@
 ---
 import { clients } from '../config/clients';
+
+// ロゴは上下2段に分けて流す（上段 8社 / 下段 7社）
+const rows = [clients.slice(0, 8), clients.slice(8)];
+// 画面が広くても途切れないよう、各段を元＋複製2セットで並べる
+const copies = [0, 1, 2];
 ---
 
 <section class="about" id="about" aria-labelledby="about-heading">
@@ -20,22 +25,19 @@ import { clients } from '../config/clients';
 	</div>
 
 	<div class="marquee" role="group" aria-label="お取り組み企業のロゴ">
-		<ul class="track">
-			{
-				clients.map((c) => (
-					<li class="logo">
-						<img src={`/images/clients/${c.file}`} alt={c.name} width="540" height="180" decoding="async" />
-					</li>
-				))
-			}
-			{
-				clients.map((c) => (
-					<li class="logo logo--copy" aria-hidden="true">
-						<img src={`/images/clients/${c.file}`} alt="" width="540" height="180" decoding="async" />
-					</li>
-				))
-			}
-		</ul>
+		{
+			rows.map((row, r) => (
+				<ul class={`track${r % 2 === 1 ? ' track--reverse' : ''}`} style={`--count: ${row.length}`}>
+					{copies.map((copy) =>
+						row.map((c) => (
+							<li class={copy === 0 ? 'logo' : 'logo logo--copy'} aria-hidden={copy === 0 ? undefined : 'true'}>
+								<img src={`/images/clients/${c.file}`} alt={copy === 0 ? c.name : ''} width="540" height="180" decoding="async" />
+							</li>
+						))
+					)}
+				</ul>
+			))
+		}
 	</div>
 
 	<div class="container container--cta">
@@ -144,6 +146,7 @@ import { clients } from '../config/clients';
 		--logo-h: 88px;
 		--logo-gap: 24px;
 		margin-top: 80px;
+		padding: 12px 0 20px;
 		overflow: hidden;
 		-webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 		mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
@@ -153,48 +156,45 @@ import { clients } from '../config/clients';
 		display: flex;
 		width: max-content;
 		margin: 0;
-		padding: 28px 0 40px;
+		padding: 10px 0;
 		list-style: none;
-		animation: marquee 70s linear infinite;
+		animation: marquee 40s linear infinite;
+	}
+
+	/* 下段は逆向きに流す */
+	.track--reverse {
+		animation-direction: reverse;
 	}
 
 	.marquee:hover .track {
 		animation-play-state: paused;
 	}
 
-	/* 全ロゴ同じ大きさのカード。縁にだけ紫のグラデーションを引く */
+	/* 四角や枠線は付けず、ロゴをそのまま並べる */
 	.logo {
 		flex: none;
 		width: var(--logo-w);
 		height: var(--logo-h);
 		margin-right: var(--logo-gap);
-		border: 1px solid transparent;
-		border-radius: 22px;
-		background:
-			linear-gradient(180deg, #fff, #faf9ff) padding-box,
-			linear-gradient(135deg, rgb(52 51 194 / 0.45), rgb(183 155 247 / 0.3) 55%, rgb(255 255 255 / 0.9)) border-box;
-		box-shadow: 0 14px 28px -14px rgb(52 51 194 / 0.32);
-		overflow: hidden;
-		transition:
-			transform 0.3s ease,
-			box-shadow 0.3s ease;
+		transition: transform 0.3s ease;
 	}
 
 	.logo:hover {
-		transform: translateY(-6px);
-		box-shadow: 0 22px 36px -14px rgb(52 51 194 / 0.4);
+		transform: scale(1.06);
 	}
 
 	.logo img {
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+		/* 白い背景が残っているロゴも、薄紫の背景に溶け込ませる */
+		mix-blend-mode: multiply;
 	}
 
 	@keyframes marquee {
 		to {
-			/* 1セット分（15枚）だけ動かして継ぎ目なくループ */
-			transform: translateX(calc(-15 * (var(--logo-w) + var(--logo-gap))));
+			/* 1セット分だけ動かして継ぎ目なくループ */
+			transform: translateX(calc(-1 * var(--count) * (var(--logo-w) + var(--logo-gap))));
 		}
 	}
 

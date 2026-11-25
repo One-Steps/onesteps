@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Footer from '../components/Footer.astro';
+
+export const prerender = false;
+Astro.response.status = 404;
+---
+
+<Base title="ページが見つかりません" description="お探しのページは見つかりませんでした。" noindex>
+	<PageHeader />
+	<main class="notfound">
+		<p class="code">404</p>
+		<h1>ページが見つかりません</h1>
+		<p class="lead">URLが変わったか、公開が終了した可能性があります。</p>
+		<div class="links">
+			<a class="btn btn--primary" href="/">トップページへ</a>
+			<a class="btn btn--light" href="/news">お知らせ一覧へ</a>
+		</div>
+	</main>
+	<Footer />
+</Base>
+
+<style>
+	.notfound {
+		display: grid;
+		justify-items: center;
+		gap: 12px;
+		padding: 96px 24px 120px;
+		text-align: center;
+	}
+
+	.code {
+		margin: 0;
+		font-size: clamp(4rem, 12vw, 7rem);
+		font-weight: 800;
+		line-height: 1;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	h1 {
+		margin: 8px 0 0;
+		font-size: 1.4rem;
+	}
+
+	.lead {
+		margin: 0;
+		color: var(--color-gray);
+		font-size: 0.9rem;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+		margin-top: 20px;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		height: 48px;
+		padding: 0 24px;
+		border-radius: 12px;
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.btn--primary {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	.btn--light {
+		background: #fff;
+		color: var(--color-primary);
+		box-shadow: 0 0 0 1px rgb(52 51 194 / 0.2);
+	}
+</style>

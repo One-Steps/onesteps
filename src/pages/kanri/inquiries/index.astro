@@ -1,0 +1,151 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { withFlash } from '../../../lib/cms/flash';
+import { deleteInquiries, formatDateTime, listInquiries, STATUS_LABEL, updateInquiry, type InquiryStatus } from '../../../lib/cms/inquiries';
+
+export const prerender = false;
+
+const badgeClass: Record<InquiryStatus, string> = { new: 'scheduled', inprogress: 'soon', done: 'live' };
+
+/** 表示中の絞り込み条件を保ったまま、メッセージだけ付け替えて戻る先。 */
+function backTo(url: URL, msg: string, n?: number): string {
+	const clean = new URL(url);
+	clean.searchParams.delete('msg');
+	clean.searchParams.delete('n');
+	return withFlash(clean.pathname + clean.search, msg, n);
+}
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	const ids = form.getAll('ids').map(String);
+	if (ids.length === 0) return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+
+	if (intent === 'delete') return Astro.redirect(backTo(Astro.url, 'deleted', await deleteInquiries(ids)), 303);
+	if (intent === 'new' || intent === 'inprogress' || intent === 'done') {
+		for (const id of ids) await updateInquiry(id, { status: intent });
+		return Astro.redirect(backTo(Astro.url, 'saved', ids.length), 303);
+	}
+	return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+}
+
+const PER_PAGE = 30;
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim();
+const statusFilter = params.get('status') ?? '';
+const page = Math.max(1, Number(params.get('page')) || 1);
+
+const all = await listInquiries();
+const counts = { new: 0, inprogress: 0, done: 0 };
+for (const i of all) counts[i.status]++;
+
+const filtered = all.filter((i) => {
+	if (statusFilter && i.status !== statusFilter) return false;
+	if (q) {
+		const hay = `${i.lastName}${i.firstName} ${i.lastName} ${i.firstName} ${i.company} ${i.department} ${i.email} ${i.phone} ${i.message} ${i.typeLabel}`.toLowerCase();
+		if (!hay.includes(q.toLowerCase())) return false;
+	}
+	return true;
+});
+
+const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+const current = Math.min(page, pages);
+const rows = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+
+function pageHref(n: number): string {
+	const next = new URLSearchParams(params);
+	next.delete('msg');
+	next.delete('n');
+	if (n > 1) next.set('page', String(n));
+	else next.delete('page');
+	const qs = next.toString();
+	return `/kanri/inquiries${qs ? `?${qs}` : ''}`;
+}
+
+const hasFilter = Boolean(q || statusFilter);
+---
+
+<Admin title="お問い合わせ" active="inquiries" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'お問い合わせ' }]}>
+	<p class="notice">
+		サイトの「お問い合わせ」フォームから届いた内容です。対応の状況を「未対応・対応中・完了」で管理でき、社内メモも残せます（メモはサイトには出ません）。
+	</p>
+
+	<form class="card" method="post" data-bulk-form>
+		<div class="filters" role="search">
+			<input type="search" name="q" form="filter-form" value={q} placeholder="名前・会社名・メールなどで検索" aria-label="検索" />
+			<select name="status" form="filter-form" aria-label="状態で絞り込み">
+				<option value="">すべての状態</option>
+				<option value="new" selected={statusFilter === 'new'}>未対応 ({counts.new})</option>
+				<option value="inprogress" selected={statusFilter === 'inprogress'}>対応中 ({counts.inprogress})</option>
+				<option value="done" selected={statusFilter === 'done'}>完了 ({counts.done})</option>
+			</select>
+			<button class="btn btn--sm" type="submit" form="filter-form">絞り込む</button>
+			{hasFilter && <a class="btn btn--sm" href="/kanri/inquiries">解除</a>}
+			<span class="muted" style="margin-left:auto">{filtered.length}件</span>
+		</div>
+
+		<div class="bulk" data-bulk-bar>
+			<span class="bulk__count" data-bulk-count>0件を選択中</span>
+			<button class="btn btn--sm" type="submit" name="intent" value="inprogress">対応中にする</button>
+			<button class="btn btn--sm" type="submit" name="intent" value="done">完了にする</button>
+			<button class="btn btn--sm btn--danger" type="submit" name="intent" value="delete" data-confirm="選んだお問い合わせを削除します。元に戻せません。よろしいですか？">削除</button>
+		</div>
+
+		{
+			rows.length === 0 ? (
+				<p class="empty">{hasFilter ? '条件に合うお問い合わせがありません。' : 'まだお問い合わせは届いていません。'}</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="table__check"><input type="checkbox" data-select-all aria-label="すべて選択" /></th>
+								<th>受付日時</th>
+								<th>お名前・会社</th>
+								<th>お問い合わせ内容</th>
+								<th>状態</th>
+								<th><span class="sr-only">操作</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((i) => (
+								<tr>
+									<td class="table__check"><input type="checkbox" name="ids" value={i.id} data-row-check aria-label={`${i.lastName} ${i.firstName}さんを選択`} /></td>
+									<td class="muted" style="white-space:nowrap">{formatDateTime(i.createdAt)}</td>
+									<td>
+										<a class="table__title" href={`/kanri/inquiries/${i.id}`}>{i.lastName} {i.firstName}</a>
+										<span class="table__sub">{i.company}／{i.department}</span>
+									</td>
+									<td>
+										<span class="tag">{i.typeLabel}</span>
+										{i.message && <span class="table__sub">{i.message.length > 50 ? `${i.message.slice(0, 50)}…` : i.message}</span>}
+									</td>
+									<td><span class={`badge badge--${badgeClass[i.status]}`}>{STATUS_LABEL[i.status]}</span></td>
+									<td>
+										<div class="table__actions">
+											<a class="btn btn--sm" href={`/kanri/inquiries/${i.id}`}>詳細</a>
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+
+		{
+			pages > 1 && (
+				<nav class="pager" aria-label="ページ送り">
+					<span>{current} / {pages} ページ</span>
+					<span class="pager__links">
+						<a class="btn btn--sm" href={pageHref(current - 1)} aria-disabled={current === 1}>前へ</a>
+						<a class="btn btn--sm" href={pageHref(current + 1)} aria-disabled={current === pages}>次へ</a>
+					</span>
+				</nav>
+			)
+		}
+	</form>
+
+	<form id="filter-form" method="get" action="/kanri/inquiries"></form>
+</Admin>

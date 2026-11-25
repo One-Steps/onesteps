@@ -1,0 +1,117 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { ACCEPT_ATTRIBUTE, ALLOWED_LABEL, MAX_FILE_BYTES, MAX_IMAGE_BYTES, listMedia } from '../../../lib/cms/media';
+import { formatBytes } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const kind = params.get('kind') ?? '';
+const q = (params.get('q') ?? '').trim();
+
+const all = await listMedia();
+const items = all.filter((m) => {
+	if ((kind === 'image' || kind === 'file') && m.kind !== kind) return false;
+	if (q && !`${m.name} ${m.alt}`.toLowerCase().includes(q.toLowerCase())) return false;
+	return true;
+});
+const total = all.reduce((sum, m) => sum + m.size, 0);
+---
+
+<Admin title="メディア" active="media" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'メディア' }]}>
+	<section class="card">
+		<div class="card__body form-grid">
+			<div class="dropzone" id="dropzone">
+				<strong>ここにファイルをドラッグ＆ドロップ</strong>
+				<span>または</span>
+				<button class="btn btn--primary" type="button" id="pick-files">ファイルを選んでアップロード</button>
+				<input type="file" id="file-input" accept={ACCEPT_ATTRIBUTE} multiple hidden />
+				<span class="field__hint">
+					{ALLOWED_LABEL}。画像は{MAX_IMAGE_BYTES / 1024 / 1024}MBまで、資料は{MAX_FILE_BYTES / 1024 / 1024}MBまで。
+					大きな画像は自動で縮小されます。
+				</span>
+			</div>
+			<div class="upload-status" id="upload-status" aria-live="polite"></div>
+		</div>
+	</section>
+
+	<section class="card">
+		<form class="filters" method="get" role="search">
+			<input type="search" name="q" value={q} placeholder="ファイル名で検索" aria-label="検索" />
+			<select name="kind" aria-label="種類で絞り込み">
+				<option value="">すべて</option>
+				<option value="image" selected={kind === 'image'}>画像</option>
+				<option value="file" selected={kind === 'file'}>資料ファイル</option>
+			</select>
+			<button class="btn btn--sm" type="submit">絞り込む</button>
+			{(q || kind) && <a class="btn btn--sm" href="/kanri/media">解除</a>}
+			<span class="muted" style="margin-left:auto">{items.length}件・全体 {all.length}件 / {formatBytes(total)}</span>
+		</form>
+
+		{
+			items.length === 0 ? (
+				<p class="empty">{all.length === 0 ? 'まだファイルがありません。上からアップロードしてください。' : '条件に合うファイルがありません。'}</p>
+			) : (
+				<div class="media-grid">
+					{items.map((m) => (
+						<a class="media-card" href={`/kanri/media/${m.id}`}>
+							<span class="media-card__thumb">
+								{m.kind === 'image' ? <img src={m.thumb || m.url} alt="" loading="lazy" /> : <span>{m.name.split('.').pop()?.toUpperCase()}</span>}
+							</span>
+							<span class="media-card__name">{m.name}</span>
+							<span class="media-card__meta">{formatBytes(m.size)}{m.width > 0 && `・${m.width}×${m.height}`}</span>
+						</a>
+					))}
+				</div>
+			)
+		}
+	</section>
+</Admin>
+
+<script>
+	import { uploadFiles } from '../../../scripts/media-api';
+
+	const zone = document.getElementById('dropzone')!;
+	const input = document.getElementById('file-input') as HTMLInputElement;
+	const status = document.getElementById('upload-status')!;
+
+	const line = (text: string, className = '') => {
+		const p = document.createElement('p');
+		p.className = className;
+		p.textContent = text;
+		return p;
+	};
+
+	async function handle(files: File[]) {
+		if (files.length === 0) return;
+		const outcome = await uploadFiles(files, (done, total, current) => {
+			status.replaceChildren(line(current ? `アップロード中… (${done + 1}/${total}) ${current}` : '処理しています…'));
+		});
+		if (outcome.errors.length === 0) {
+			location.href = `/kanri/media?msg=uploaded&n=${outcome.items.length}`;
+			return;
+		}
+		status.replaceChildren(
+			...outcome.errors.map((message) => line(message, 'is-error')),
+			...(outcome.items.length ? [line(`${outcome.items.length}件はアップロードできました。`, 'is-ok')] : []),
+		);
+		if (outcome.items.length) setTimeout(() => (location.href = '/kanri/media'), 2500);
+	}
+
+	document.getElementById('pick-files')!.addEventListener('click', () => input.click());
+	input.addEventListener('change', () => {
+		const files = [...(input.files ?? [])];
+		input.value = '';
+		void handle(files);
+	});
+	zone.addEventListener('dragover', (event) => {
+		event.preventDefault();
+		zone.classList.add('is-over');
+	});
+	zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+	zone.addEventListener('drop', (event) => {
+		event.preventDefault();
+		zone.classList.remove('is-over');
+		void handle([...(event.dataTransfer?.files ?? [])]);
+	});
+</script>

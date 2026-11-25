@@ -1,0 +1,126 @@
+/* お知らせ本文（Markdown から変換した HTML）の見た目。公開ページと管理画面のプレビューで共通。 */
+.prose {
+	color: #2d3050;
+	font-size: 0.95rem;
+	line-height: 2;
+	overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+	margin-top: 0;
+}
+
+.prose > :last-child {
+	margin-bottom: 0;
+}
+
+.prose p {
+	margin: 1.4em 0;
+}
+
+.prose h2 {
+	margin: 2.6em 0 0.9em;
+	padding-left: 14px;
+	border-left: 4px solid #3433c2;
+	font-size: 1.3rem;
+	font-weight: 800;
+	line-height: 1.5;
+}
+
+.prose h3 {
+	margin: 2.2em 0 0.7em;
+	font-size: 1.1rem;
+	font-weight: 800;
+	line-height: 1.6;
+}
+
+.prose h4 {
+	margin: 2em 0 0.6em;
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.prose a {
+	color: #3433c2;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.prose a:hover {
+	text-decoration-thickness: 2px;
+}
+
+.prose ul,
+.prose ol {
+	margin: 1.4em 0;
+	padding-left: 1.6em;
+}
+
+.prose li + li {
+	margin-top: 0.4em;
+}
+
+.prose blockquote {
+	margin: 1.8em 0;
+	padding: 4px 0 4px 20px;
+	border-left: 3px solid #cfc9f7;
+	color: #5a5d78;
+}
+
+.prose blockquote p {
+	margin: 0.6em 0;
+}
+
+.prose img {
+	max-width: 100%;
+	height: auto;
+	margin: 1.8em 0;
+	border-radius: 12px;
+}
+
+.prose hr {
+	margin: 2.4em 0;
+	border: 0;
+	border-top: 1px solid rgb(31 33 64 / 0.15);
+}
+
+.prose table {
+	width: 100%;
+	margin: 1.8em 0;
+	border-collapse: collapse;
+	font-size: 0.88rem;
+}
+
+.prose th,
+.prose td {
+	padding: 10px 12px;
+	border: 1px solid rgb(31 33 64 / 0.15);
+	text-align: left;
+}
+
+.prose th {
+	background: #f0effb;
+}
+
+.prose code {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #efeefb;
+	font-size: 0.88em;
+}
+
+.prose pre {
+	overflow-x: auto;
+	padding: 16px;
+	border-radius: 10px;
+	background: #1f2140;
+	color: #fff;
+	font-size: 0.85rem;
+	line-height: 1.7;
+}
+
+.prose pre code {
+	padding: 0;
+	background: none;
+	color: inherit;
+}

@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# 管理画面（/kanri）が書き込むデータ・アップロード画像・パスワード類は Git に含めない
+data/
+.env.*
+!.env.example

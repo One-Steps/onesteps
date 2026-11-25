@@ -1,0 +1,39 @@
+---
+interface Props {
+	name: string;
+	value?: string;
+	/** image=画像のみ選べる / file=資料ファイルのみ / all=どちらも */
+	kind?: 'image' | 'file' | 'all';
+	id?: string;
+	/** 画像を選んだときに、代替テキストの入力欄（CSS セレクタ）へ自動入力する */
+	altTarget?: string;
+	placeholder?: string;
+}
+
+const { name, value = '', kind = 'image', id = name, altTarget, placeholder } = Astro.props;
+const showPreview = kind !== 'file';
+const label = kind === 'file' ? 'ファイルを選ぶ・アップロード' : '画像を選ぶ・アップロード';
+---
+
+<div class:list={['media-field', `media-field--${kind}`]} data-media-field data-kind={kind} data-alt-target={altTarget}>
+	{
+		showPreview && (
+			<div class="media-field__preview" data-preview>
+				{value ? <img src={value} alt="" /> : <span>画像は未設定です</span>}
+			</div>
+		)
+	}
+	<div class="media-field__row">
+		<input
+			type="text"
+			{id}
+			{name}
+			{value}
+			placeholder={placeholder ?? (kind === 'file' ? 'ファイルを選ぶか、https:// から始まる URL を入力' : '右のボタンから選ぶか、https:// から始まる URL を入力')}
+			autocomplete="off"
+			data-input
+		/>
+		<button class="btn btn--sm" type="button" data-pick>{label}</button>
+		<button class="btn btn--sm btn--danger" type="button" data-clear>クリア</button>
+	</div>
+</div>

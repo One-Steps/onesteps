@@ -7,8 +7,9 @@ export const GET: APIRoute = ({ site }) => {
 		});
 	}
 
-	const sitemap = new URL('sitemap-index.xml', site);
-	const body = [`User-agent: *`, `Allow: /`, ``, `Sitemap: ${sitemap.href}`, ``].join('\n');
+	const sitemap = new URL('sitemap.xml', site);
+	// 管理画面は検索に出さない
+	const body = [`User-agent: *`, `Allow: /`, `Disallow: /kanri`, ``, `Sitemap: ${sitemap.href}`, ``].join('\n');
 
 	return new Response(body, {
 		headers: { 'Content-Type': 'text/plain; charset=utf-8' },

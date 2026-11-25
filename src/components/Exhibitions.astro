@@ -1,0 +1,173 @@
+---
+import ExhibitionCard from './ExhibitionCard.astro';
+import { getPublicExhibitions } from '../lib/cms/exhibitions';
+
+const { upcoming } = await getPublicExhibitions();
+// トップには出展予定だけを最大3件載せる。これまでの出展は一覧ページ（/exhibitions）で見られる。
+const upcomingShown = upcoming.slice(0, 3);
+---
+
+<section class="exh" id="exhibitions" aria-labelledby="exhibitions-heading">
+	<div class="inner">
+		<div class="head">
+			<div>
+				<h2 class="head__title" id="exhibitions-heading">Exhibitions</h2>
+				<p class="head__ja">出展情報</p>
+			</div>
+			<a class="more" href="/exhibitions">
+				<span>出展情報の一覧</span>
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+			</a>
+		</div>
+
+		<div class="block">
+			<h3 class="block__title"><span>出展予定</span><small>Upcoming</small></h3>
+			{
+				upcomingShown.length === 0 ? (
+					<p class="empty">現在、公開中の出展予定はありません。決まり次第こちらでお知らせします。</p>
+				) : (
+					<ul class="cards">
+						{upcomingShown.map((item) => <li><ExhibitionCard {item} /></li>)}
+					</ul>
+				)
+			}
+		</div>
+
+	</div>
+</section>
+
+<style>
+	.exh {
+		position: relative;
+		padding: 112px 24px 64px;
+		background: linear-gradient(180deg, #ebe9fc 0%, var(--color-surface) 45%);
+	}
+
+	.inner {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.head__title {
+		margin: 0;
+		font-size: clamp(2.6rem, 6vw, 4.6rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.01em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.head__ja {
+		margin: 8px 0 0;
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.more {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 22px;
+		height: 52px;
+		padding: 0 22px 0 28px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.6);
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.more svg {
+		transition: transform 0.3s;
+	}
+
+	.more:hover {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		border-color: transparent;
+		color: #fff;
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.more:hover svg {
+		transform: translateX(4px);
+	}
+
+	.block {
+		margin-top: 56px;
+	}
+
+	.block__title {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin: 0 0 24px;
+		padding-bottom: 10px;
+		border-bottom: 1px solid rgb(31 33 64 / 0.2);
+		font-size: 1.05rem;
+		font-weight: 800;
+	}
+
+	.block__title small {
+		color: var(--color-primary);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 32px 28px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.empty {
+		margin: 0;
+		padding: 28px 24px;
+		border-radius: 14px;
+		background: rgb(255 255 255 / 0.65);
+		color: var(--color-gray);
+		font-size: 0.85rem;
+		line-height: 1.8;
+	}
+
+	@media (max-width: 860px) {
+		.exh {
+			padding: 72px 20px 40px;
+		}
+
+		.head {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.block {
+			margin-top: 44px;
+		}
+
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+		}
+	}
+</style>

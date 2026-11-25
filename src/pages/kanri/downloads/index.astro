@@ -1,0 +1,99 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { listDownloads, moveDownload, setDownloadStatus } from '../../../lib/cms/downloads';
+import { withFlash } from '../../../lib/cms/flash';
+import type { DownloadStatus } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	const id = String(form.get('id') ?? '');
+	if (intent === 'up' || intent === 'down') {
+		await moveDownload(id, intent);
+		return Astro.redirect(withFlash('/kanri/downloads', 'moved'), 303);
+	}
+	if (intent === 'published' || intent === 'draft') {
+		await setDownloadStatus(id, intent);
+		return Astro.redirect(withFlash('/kanri/downloads', 'saved'), 303);
+	}
+	return Astro.redirect('/kanri/downloads', 303);
+}
+
+const items = await listDownloads();
+const statusLabel: Record<DownloadStatus, string> = { published: '公開中', draft: '非公開', comingSoon: '近日公開予定' };
+const statusClass: Record<DownloadStatus, string> = { published: 'live', draft: 'draft', comingSoon: 'soon' };
+---
+
+<Admin title="資料ダウンロード" active="downloads" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '資料ダウンロード' }]}>
+	<a slot="actions" class="btn btn--primary" href="/kanri/downloads/new">＋ 資料を追加</a>
+
+	<p class="notice">
+		ここで並べた順番が、サイトの「資料ダウンロード」の並びになります。「近日公開予定」の枠は、まだ資料がないときのお知らせ用です。
+	</p>
+
+	<section class="card">
+		<div class="card__head">
+			<h2 class="card__title">資料一覧（{items.length}件）</h2>
+			<a class="btn btn--sm" href="/#download" target="_blank" rel="noopener">サイトで見る</a>
+		</div>
+		{
+			items.length === 0 ? (
+				<p class="empty">資料がありません。右上のボタンから追加できます。</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>順番</th>
+								<th>画像</th>
+								<th>タイトル</th>
+								<th>状態</th>
+								<th>ダウンロード先</th>
+								<th><span class="sr-only">操作</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{items.map((d, i) => (
+								<tr>
+									<td>
+										<span class="reorder">
+											<form method="post">
+												<input type="hidden" name="id" value={d.id} />
+												<button class="btn btn--sm btn--icon" type="submit" name="intent" value="up" disabled={i === 0} aria-label="上へ">↑</button>
+												<button class="btn btn--sm btn--icon" type="submit" name="intent" value="down" disabled={i === items.length - 1} aria-label="下へ">↓</button>
+											</form>
+										</span>
+									</td>
+									<td>{d.image ? <img class="thumb" src={d.image} alt="" loading="lazy" /> : <span class="thumb" aria-hidden="true" />}</td>
+									<td>
+										<a class="table__title" href={`/kanri/downloads/${d.id}`}>{d.title || '（近日公開予定の枠）'}</a>
+										{d.description && <span class="table__sub">{d.description}</span>}
+									</td>
+									<td><span class={`badge badge--${statusClass[d.status]}`}>{statusLabel[d.status]}</span></td>
+									<td class="table__sub">
+										{d.href ? <a href={d.href} target="_blank" rel="noopener"><code class="url">{d.href.length > 42 ? `${d.href.slice(0, 42)}…` : d.href}</code></a> : '—'}
+									</td>
+									<td>
+										<div class="table__actions">
+											{d.status !== 'comingSoon' && (
+												<form method="post" class="inline-form">
+													<input type="hidden" name="id" value={d.id} />
+													<button class="btn btn--sm" type="submit" name="intent" value={d.status === 'published' ? 'draft' : 'published'}>
+														{d.status === 'published' ? '非公開にする' : '公開にする'}
+													</button>
+												</form>
+											)}
+											<a class="btn btn--sm" href={`/kanri/downloads/${d.id}`}>編集</a>
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+	</section>
+</Admin>

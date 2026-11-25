@@ -1,0 +1,95 @@
+---
+import { formatExhibitionPeriod, type Exhibition } from '../lib/cms/types';
+
+interface Props {
+	item: Exhibition;
+}
+
+const { item } = Astro.props;
+const Tag = item.url ? 'a' : 'div';
+const external = /^https?:\/\//.test(item.url);
+const place = [item.venue, item.booth && `ブース ${item.booth}`].filter(Boolean).join(' ／ ');
+---
+
+<Tag
+	class="row"
+	href={item.url || undefined}
+	target={item.url && external ? '_blank' : undefined}
+	rel={item.url && external ? 'noopener noreferrer' : undefined}
+>
+	<time class="date" datetime={item.startDate}>{formatExhibitionPeriod(item)}</time>
+	<div class="main">
+		<p class="name">{item.name}</p>
+		{place && <p class="place">{place}</p>}
+	</div>
+	{
+		item.url && (
+			<span class="arrow" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+			</span>
+		)
+	}
+</Tag>
+
+<style>
+	.row {
+		display: grid;
+		grid-template-columns: 250px minmax(0, 1fr) auto;
+		gap: 8px 28px;
+		align-items: center;
+		padding: 20px 4px;
+	}
+
+	.date {
+		color: #5a5d63;
+		font-size: 0.82rem;
+		letter-spacing: 0.02em;
+	}
+
+	.name {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 700;
+		line-height: 1.7;
+		transition: color 0.2s;
+	}
+
+	.place {
+		margin: 2px 0 0;
+		color: #6b6e86;
+		font-size: 0.78rem;
+	}
+
+	.arrow {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border: 1px solid rgb(52 51 194 / 0.3);
+		border-radius: 50%;
+		color: var(--color-primary);
+		transition:
+			background 0.25s,
+			color 0.25s;
+	}
+
+	a.row:hover .name {
+		color: var(--color-primary);
+	}
+
+	a.row:hover .arrow {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	@media (max-width: 720px) {
+		.row {
+			grid-template-columns: minmax(0, 1fr) auto;
+			padding: 18px 0;
+		}
+
+		.date {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

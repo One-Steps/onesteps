@@ -1,0 +1,75 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Field from '../../components/admin/Field.astro';
+import {
+	MIN_PASSWORD_LENGTH,
+	SESSION_COOKIE,
+	SESSION_SECONDS,
+	changePassword,
+	createSession,
+	isUsingInitialPassword,
+	verifyPassword,
+} from '../../lib/cms/auth';
+import { withFlash } from '../../lib/cms/flash';
+
+export const prerender = false;
+
+let errors: { current?: string; next?: string; confirm?: string } = {};
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const current = String(form.get('current') ?? '');
+	const next = String(form.get('next') ?? '');
+	const confirm = String(form.get('confirm') ?? '');
+
+	if (!(await verifyPassword(current))) {
+		errors.current = '現在のパスワードが違います。';
+		await new Promise((resolve) => setTimeout(resolve, 800));
+	}
+	if (next.length < MIN_PASSWORD_LENGTH) errors.next = `新しいパスワードは${MIN_PASSWORD_LENGTH}文字以上にしてください。`;
+	else if (next === current) errors.next = '現在と同じパスワードは使えません。';
+	if (next !== confirm) errors.confirm = '確認用のパスワードが一致しません。';
+
+	if (Object.keys(errors).length === 0) {
+		await changePassword(next);
+		// パスワードを変えると以前のログインはすべて無効になるため、今のブラウザだけ入り直す
+		const proto = Astro.request.headers.get('x-forwarded-proto') ?? Astro.url.protocol.replace(':', '');
+		Astro.cookies.set(SESSION_COOKIE, await createSession(), {
+			httpOnly: true,
+			sameSite: 'strict',
+			secure: proto === 'https',
+			path: '/',
+			maxAge: SESSION_SECONDS,
+		});
+		return Astro.redirect(withFlash('/kanri/account', 'password'), 303);
+	}
+	Astro.response.status = 422;
+}
+
+const initial = await isUsingInitialPassword();
+---
+
+<Admin title="アカウント" active="account" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'アカウント' }]}>
+	{initial && <p class="notice">現在は初期パスワード（サーバーの設定）のままです。安全のため、ご自身のパスワードに変更してください。</p>}
+
+	<form method="post" class="card" novalidate>
+		<div class="card__head">
+			<div>
+				<h2 class="card__title">パスワードの変更</h2>
+				<p class="card__hint">変更すると、他のブラウザでのログインはすべて解除されます。</p>
+			</div>
+		</div>
+		<div class="card__body form-grid" style="max-width:520px">
+			<Field label="現在のパスワード" id="current" required error={errors.current}>
+				<input id="current" type="password" name="current" autocomplete="current-password" required />
+			</Field>
+			<Field label="新しいパスワード" id="next" required error={errors.next} hint={`${MIN_PASSWORD_LENGTH}文字以上。英数字と記号を組み合わせると安全です。`}>
+				<input id="next" type="password" name="next" autocomplete="new-password" required minlength={MIN_PASSWORD_LENGTH} />
+			</Field>
+			<Field label="新しいパスワード（確認）" id="confirm" required error={errors.confirm}>
+				<input id="confirm" type="password" name="confirm" autocomplete="new-password" required />
+			</Field>
+			<div class="form-actions"><button class="btn btn--primary" type="submit">パスワードを変更する</button></div>
+		</div>
+	</form>
+</Admin>

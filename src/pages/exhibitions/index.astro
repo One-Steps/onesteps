@@ -1,0 +1,197 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ExhibitionCard from '../../components/ExhibitionCard.astro';
+import ExhibitionRow from '../../components/ExhibitionRow.astro';
+import Footer from '../../components/Footer.astro';
+import { getPublicExhibitions } from '../../lib/cms/exhibitions';
+
+export const prerender = false;
+
+const { upcoming, past } = await getPublicExhibitions();
+
+// これまでの出展を、年ごとにまとめる（新しい年が上）
+const byYear = new Map<string, typeof past>();
+for (const item of past) {
+	const year = item.startDate.slice(0, 4);
+	byYear.set(year, [...(byYear.get(year) ?? []), item]);
+}
+const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
+---
+
+<Base title="出展情報" description="One StepSの展示会の出展予定と、これまでの出展情報です。">
+	<PageHeader />
+	<main class="archive">
+		<section class="hero">
+			<div class="hero__inner">
+				<h1 class="hero__title">EXHIBITIONS</h1>
+				<p class="hero__lead">One StepSの展示会の出展予定と、これまでの出展情報です。</p>
+				<div class="hero__line" aria-hidden="true"></div>
+			</div>
+		</section>
+
+		<div class="body">
+			<section aria-labelledby="upcoming-title">
+				<h2 class="block__title" id="upcoming-title"><span>出展予定</span><small>Upcoming</small></h2>
+				{
+					upcoming.length === 0 ? (
+						<p class="empty">現在、公開中の出展予定はありません。決まり次第こちらでお知らせします。</p>
+					) : (
+						<ul class="cards">
+							{upcoming.map((item) => <li><ExhibitionCard {item} /></li>)}
+						</ul>
+					)
+				}
+			</section>
+
+			<section aria-labelledby="past-title">
+				<h2 class="block__title" id="past-title"><span>これまでの出展</span><small>Past</small></h2>
+				{
+					years.length === 0 ? (
+						<p class="empty">まだ掲載している出展情報はありません。</p>
+					) : (
+						years.map((year) => (
+							<div class="year">
+								<h3 class="year__title">{year}</h3>
+								<ul class="rows">
+									{byYear.get(year)?.map((item) => <li><ExhibitionRow {item} /></li>)}
+								</ul>
+							</div>
+						))
+					)
+				}
+			</section>
+		</div>
+	</main>
+	<Footer />
+</Base>
+
+<style>
+	.hero {
+		padding: 56px 24px 0;
+		background: linear-gradient(135deg, #e9e8f8 0%, #f3f4fb 60%);
+	}
+
+	.hero__inner {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.hero__title {
+		margin: 0;
+		width: fit-content;
+		font-size: clamp(2.6rem, 8vw, 5rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.04em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.hero__lead {
+		margin: 16px 0 0;
+		color: #3d4060;
+		font-size: 0.8rem;
+	}
+
+	.hero__line {
+		position: relative;
+		height: 1px;
+		margin-top: 28px;
+		background: rgb(31 33 64 / 0.18);
+	}
+
+	.hero__line::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: -1px;
+		width: 56px;
+		height: 3px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #3433c2, #b79bf7);
+	}
+
+	.body {
+		display: grid;
+		gap: 72px;
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 72px 24px 120px;
+	}
+
+	.block__title {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin: 0 0 28px;
+		padding-bottom: 10px;
+		border-bottom: 1px solid rgb(31 33 64 / 0.2);
+		font-size: 1.15rem;
+		font-weight: 800;
+	}
+
+	.block__title small {
+		color: var(--color-primary);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 36px 28px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.year + .year {
+		margin-top: 36px;
+	}
+
+	.year__title {
+		margin: 0 0 4px;
+		color: var(--color-primary);
+		font-size: 1.4rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+	}
+
+	.rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.rows li {
+		border-bottom: 1px solid rgb(31 33 64 / 0.12);
+	}
+
+	.empty {
+		margin: 0;
+		padding: 40px 0;
+		color: var(--color-gray);
+		font-size: 0.9rem;
+	}
+
+	@media (max-width: 860px) {
+		.hero {
+			padding: 40px 20px 0;
+		}
+
+		.body {
+			gap: 56px;
+			padding: 48px 20px 80px;
+		}
+
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

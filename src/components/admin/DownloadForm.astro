@@ -1,0 +1,96 @@
+---
+import Field from './Field.astro';
+import MediaField from './MediaField.astro';
+import type { DownloadErrors, DownloadInput } from '../../lib/cms/downloads';
+
+interface Props {
+	values: DownloadInput;
+	errors?: DownloadErrors;
+	editing?: boolean;
+	action: string;
+}
+
+const { values, errors = {}, editing = false, action } = Astro.props;
+---
+
+<form method="post" {action} class="editor-layout" data-guard novalidate>
+	<div class="editor-main">
+		<section class="card">
+			<div class="card__body form-grid">
+				<Field label="資料のタイトル" id="title" required={values.status !== 'comingSoon'} error={errors.title} counter={{ id: 'title', max: 120 }}>
+					<input id="title" type="text" name="title" value={values.title} maxlength="120" autocomplete="off" />
+				</Field>
+				<Field label="説明" id="description" hint="タイトルの下に添える短い説明です（任意）。" error={errors.description} counter={{ id: 'description', max: 200 }}>
+					<textarea id="description" name="description" rows="3" maxlength="200">{values.description}</textarea>
+				</Field>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head">
+				<div>
+					<h2 class="card__title">ダウンロード先</h2>
+					<p class="card__hint">PDF などをアップロードするか、申込フォームなどの URL を入力します。</p>
+				</div>
+			</div>
+			<div class="card__body">
+				<Field label="ファイルまたは URL" id="href" error={errors.href}>
+					<MediaField name="href" value={values.href} kind="file" />
+				</Field>
+			</div>
+		</section>
+	</div>
+
+	<div class="editor-side">
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">表示設定</h2></div>
+			<div class="card__body form-grid">
+				<Field label="状態" id="status">
+					<div class="choice" role="radiogroup" aria-label="状態">
+						<label>
+							<input type="radio" name="status" value="published" checked={values.status === 'published'} />
+							<span class="choice__title">公開</span>
+							<span class="choice__note">サイトに表示</span>
+						</label>
+						<label>
+							<input type="radio" name="status" value="draft" checked={values.status === 'draft'} />
+							<span class="choice__title">非公開</span>
+							<span class="choice__note">サイトに出さない</span>
+						</label>
+						<label>
+							<input type="radio" name="status" value="comingSoon" checked={values.status === 'comingSoon'} />
+							<span class="choice__title">近日公開予定</span>
+							<span class="choice__note">準備中の枠として表示</span>
+						</label>
+					</div>
+				</Field>
+				<div class="form-actions">
+					<button class="btn btn--primary" type="submit" name="intent" value="save" data-save>{editing ? '保存する' : '追加する'}</button>
+					{
+						editing && (
+							<>
+								<span class="form-actions__spacer" />
+								<button
+									class="btn btn--sm btn--danger"
+									type="submit"
+									name="intent"
+									value="delete"
+									formnovalidate
+									data-confirm="この資料を削除します。元に戻せません。よろしいですか？">削除</button>
+							</>
+						)
+					}
+				</div>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">サムネイル画像</h2></div>
+			<div class="card__body">
+				<Field label="画像" id="image" error={errors.image} hint="設定すると、カードのアイコンの代わりに表示されます（任意）。">
+					<MediaField name="image" value={values.image} kind="image" />
+				</Field>
+			</div>
+		</section>
+	</div>
+</form>

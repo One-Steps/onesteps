@@ -1,17 +1,22 @@
 ---
-import { downloads } from '../config/downloads';
+import { getPublicDownloads } from '../lib/cms/downloads';
+import { getSettings } from '../lib/cms/settings';
+
+const [downloads, settings] = await Promise.all([getPublicDownloads(), getSettings()]);
+/** 外部サイトやアップロードした資料は、新しいタブで開く。 */
+const opensInNewTab = (href: string) => /^https?:\/\//.test(href) || href.startsWith('/uploads/');
 ---
 
 <section class="download" id="download" aria-labelledby="download-heading">
 	<div class="inner">
 		<h2 class="title" id="download-heading">Download</h2>
 		<p class="sub">資料ダウンロード</p>
-		<p class="lead">AI活用の進め方やサービスの概要をまとめた資料です。ぜひご活用ください。</p>
+		{settings.downloadLead && <p class="lead">{settings.downloadLead}</p>}
 
 		<ul class="grid">
 			{
 				downloads.map((item) =>
-					item.comingSoon ? (
+					item.status === 'comingSoon' ? (
 						<li class="card card--soon">
 							<div class="card__main">
 								<span class="card__icon" aria-hidden="true">
@@ -24,12 +29,22 @@ import { downloads } from '../config/downloads';
 					) : (
 						<li class="card">
 							<div class="card__main">
-								<span class="card__icon" aria-hidden="true">
-									<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
-								</span>
+								{item.image ? (
+									<img class="card__thumb" src={item.image} alt="" loading="lazy" decoding="async" />
+								) : (
+									<span class="card__icon" aria-hidden="true">
+										<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
+									</span>
+								)}
 								<h3 class="card__title">{item.title}</h3>
+								{item.description && <p class="card__desc">{item.description}</p>}
 							</div>
-							<a class="btn" href={item.href}>
+							<a
+								class="btn"
+								href={item.href}
+								target={opensInNewTab(item.href) ? '_blank' : undefined}
+								rel={opensInNewTab(item.href) ? 'noopener noreferrer' : undefined}
+							>
 								<span>ダウンロード</span>
 								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"></path></svg>
 							</a>
@@ -140,11 +155,26 @@ import { downloads } from '../config/downloads';
 		color: var(--color-primary);
 	}
 
+	.card__thumb {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border-radius: 10px;
+		background: #ecebfc;
+	}
+
 	.card__title {
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 700;
 		line-height: 1.7;
+	}
+
+	.card__desc {
+		margin: -8px 0 0;
+		color: #6b6e86;
+		font-size: 0.78rem;
+		line-height: 1.8;
 	}
 
 	.btn {

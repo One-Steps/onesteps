@@ -1,0 +1,52 @@
+---
+interface Props {
+	name: string;
+	value?: string;
+	id?: string;
+}
+
+const { name, value = '', id = name } = Astro.props;
+
+const tools: ({ action: string; label: string; title: string } | 'sep')[] = [
+	{ action: 'h2', label: 'H2', title: '大見出し' },
+	{ action: 'h3', label: 'H3', title: '小見出し' },
+	'sep',
+	{ action: 'bold', label: 'B', title: '太字' },
+	{ action: 'italic', label: 'I', title: '斜体' },
+	{ action: 'link', label: 'リンク', title: 'リンクを挿入' },
+	'sep',
+	{ action: 'ul', label: '• 箇条書き', title: '箇条書き' },
+	{ action: 'ol', label: '1. 番号', title: '番号付きリスト' },
+	{ action: 'quote', label: '❝ 引用', title: '引用' },
+	{ action: 'hr', label: '— 区切り', title: '区切り線' },
+	'sep',
+	{ action: 'image', label: '画像', title: '画像を挿入（アップロードも可）' },
+	{ action: 'file', label: '資料', title: 'PDF などへのリンクを挿入' },
+];
+---
+
+<div class="md" data-md>
+	<div class="md__toolbar">
+		{
+			tools.map((tool) =>
+				tool === 'sep' ? (
+					<span class="md__sep" aria-hidden="true" />
+				) : (
+					<button class="md__tool" type="button" data-md-action={tool.action} title={tool.title}>
+						{tool.label}
+					</button>
+				),
+			)
+		}
+		<div class="md__tabs" role="tablist" aria-label="表示の切り替え">
+			<button class="md__tab" type="button" role="tab" aria-selected="true" data-md-tab="edit">編集</button>
+			<button class="md__tab" type="button" role="tab" aria-selected="false" data-md-tab="preview">プレビュー</button>
+		</div>
+	</div>
+	<textarea {id} {name} rows="18" maxlength="100000" placeholder="本文を入力します。画像はここにドラッグ＆ドロップ、または貼り付けでも追加できます。">{value}</textarea>
+	<div class="md__preview prose" data-md-preview hidden></div>
+</div>
+
+<script>
+	import '../../scripts/md-editor';
+</script>

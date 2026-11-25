@@ -1,0 +1,135 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listAllPosts } from '../../lib/cms/news';
+import { getCategories, labelOf } from '../../lib/cms/categories';
+import { listDownloads } from '../../lib/cms/downloads';
+import { listExhibitions } from '../../lib/cms/exhibitions';
+import { listMedia } from '../../lib/cms/media';
+import { countNewInquiries } from '../../lib/cms/inquiries';
+import { isUsingInitialPassword } from '../../lib/cms/auth';
+import { DATA_DIR } from '../../lib/cms/paths';
+import { exhibitionPhase, formatBytes, formatNewsDate, postState, todayJst } from '../../lib/cms/types';
+
+export const prerender = false;
+
+const [posts, categories, downloads, media, initialPassword, newInquiries, exhibitions] = await Promise.all([
+	listAllPosts(),
+	getCategories(),
+	listDownloads(),
+	listMedia(),
+	isUsingInitialPassword(),
+	countNewInquiries(),
+	listExhibitions(),
+]);
+
+const today = todayJst();
+const count = { live: 0, scheduled: 0, draft: 0 };
+for (const p of posts) count[postState(p, today)]++;
+const recent = [...posts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 6);
+const upcomingExhibitions = exhibitions.filter((e) => e.status === 'published' && exhibitionPhase(e, today) !== 'past').length;
+const mediaBytes = media.reduce((sum, m) => sum + m.size, 0);
+const stateLabel = { live: '公開中', scheduled: '予約中', draft: '下書き' } as const;
+---
+
+<Admin title="ダッシュボード" active="dashboard" crumbs={[{ label: 'ホーム' }]}>
+	<a slot="actions" class="btn btn--primary" href="/kanri/news/new">＋ お知らせを書く</a>
+
+	{
+		initialPassword && (
+			<p class="notice">
+				現在は初期パスワードのままです。<a href="/kanri/account"><strong>アカウント</strong></a>から、ご自身のパスワードに変更してください。
+			</p>
+		)
+	}
+
+	<section class="stats" aria-label="現在の状況">
+		<a class="stat" href="/kanri/inquiries?status=new">
+			<span class="stat__label">未対応のお問い合わせ</span>
+			<span class="stat__value">{newInquiries}</span>
+			<span class="stat__note">{newInquiries > 0 ? '対応をお願いします' : '新しい問い合わせはありません'}</span>
+		</a>
+		<a class="stat" href="/kanri/news?status=live">
+			<span class="stat__label">公開中のお知らせ</span>
+			<span class="stat__value">{count.live}</span>
+			<span class="stat__note">サイトに表示されています</span>
+		</a>
+		<a class="stat" href="/kanri/news?status=scheduled">
+			<span class="stat__label">予約中</span>
+			<span class="stat__value">{count.scheduled}</span>
+			<span class="stat__note">日付になると自動で公開</span>
+		</a>
+		<a class="stat" href="/kanri/news?status=draft">
+			<span class="stat__label">下書き</span>
+			<span class="stat__value">{count.draft}</span>
+			<span class="stat__note">サイトには表示されません</span>
+		</a>
+		<a class="stat" href="/kanri/exhibitions?phase=upcoming">
+			<span class="stat__label">出展予定の展示会</span>
+			<span class="stat__value">{upcomingExhibitions}</span>
+			<span class="stat__note">公開中（全{exhibitions.length}件）</span>
+		</a>
+		<a class="stat" href="/kanri/downloads">
+			<span class="stat__label">ダウンロード資料</span>
+			<span class="stat__value">{downloads.filter((d) => d.status === 'published').length}</span>
+			<span class="stat__note">公開中（全{downloads.length}件）</span>
+		</a>
+		<a class="stat" href="/kanri/media">
+			<span class="stat__label">メディア</span>
+			<span class="stat__value">{media.length}</span>
+			<span class="stat__note">合計 {formatBytes(mediaBytes)}</span>
+		</a>
+	</section>
+
+	<div class="dash-grid">
+		<section class="card">
+			<div class="card__head">
+				<h2 class="card__title">最近更新したお知らせ</h2>
+				<a class="btn btn--sm" href="/kanri/news">すべて見る</a>
+			</div>
+			{
+				recent.length === 0 ? (
+					<p class="empty">まだお知らせがありません。</p>
+				) : (
+					<ul class="list-plain">
+						{recent.map((p) => (
+							<li>
+								<div class="list-plain__main">
+									<a class="list-plain__title" href={`/kanri/news/${p.slug}`}>{p.title}</a>
+									<span class="table__sub">{formatNewsDate(p.date)}・{labelOf(categories, p.category)}</span>
+								</div>
+								<span class={`badge badge--${postState(p, today)}`}>{stateLabel[postState(p, today)]}</span>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</section>
+
+		<div class="editor-main">
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">よく使う操作</h2></div>
+				<div class="card__body quick">
+					<a class="btn" href="/kanri/news/new">お知らせを書く</a>
+					<a class="btn" href="/kanri/exhibitions/new">展示会を追加する</a>
+					<a class="btn" href="/kanri/downloads/new">資料を追加する</a>
+					<a class="btn" href="/kanri/media">画像・ファイルをアップロード</a>
+					<a class="btn" href="/kanri/settings">ページの文章を変更する</a>
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">サイトの情報</h2></div>
+				<div class="card__body">
+					<dl class="meta-list">
+						<dt>カテゴリ</dt>
+						<dd>{categories.length}件（<a href="/kanri/categories">管理</a>）</dd>
+						<dt>データ保存先</dt>
+						<dd><code class="url">{DATA_DIR}</code></dd>
+						<dt>バックアップ</dt>
+						<dd><a href="/kanri/export.json">内容を書き出す（JSON）</a></dd>
+					</dl>
+				</div>
+			</section>
+		</div>
+	</div>
+</Admin>

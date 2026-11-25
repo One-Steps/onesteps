@@ -1,0 +1,52 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import ExhibitionForm from '../../../components/admin/ExhibitionForm.astro';
+import {
+	deleteExhibitions,
+	getExhibition,
+	parseExhibitionForm,
+	saveExhibition,
+	type ExhibitionErrors,
+	type ExhibitionInput,
+} from '../../../lib/cms/exhibitions';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+const item = await getExhibition(id);
+if (!item) return Astro.redirect(withFlash('/kanri/exhibitions', 'missing'), 303);
+
+let values: ExhibitionInput = {
+	name: item.name,
+	startDate: item.startDate,
+	endDate: item.endDate,
+	venue: item.venue,
+	booth: item.booth,
+	description: item.description,
+	image: item.image,
+	url: item.url,
+	status: item.status,
+};
+let errors: ExhibitionErrors = {};
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	if (String(form.get('intent') ?? '') === 'delete') {
+		await deleteExhibitions([id]);
+		return Astro.redirect(withFlash('/kanri/exhibitions', 'deleted', 1), 303);
+	}
+	values = parseExhibitionForm(form);
+	const result = await saveExhibition(values, id);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/exhibitions/${id}`, 'saved'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="展示会を編集" active="exhibitions" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '展示会', href: '/kanri/exhibitions' }, { label: item.name }]}>
+	<a slot="actions" class="btn" href="/#exhibitions" target="_blank" rel="noopener">サイトで見る</a>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<ExhibitionForm {values} {errors} editing action={`/kanri/exhibitions/${id}`} />
+</Admin>

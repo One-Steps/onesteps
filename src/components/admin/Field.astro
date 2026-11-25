@@ -1,0 +1,25 @@
+---
+interface Props {
+	label: string;
+	/** 入力欄の id（ラベルと結びつける） */
+	id?: string;
+	required?: boolean;
+	hint?: string;
+	error?: string;
+	/** 文字数の表示（入力欄の id と上限） */
+	counter?: { id: string; max: number };
+}
+
+const { label, id, required = false, hint, error, counter } = Astro.props;
+---
+
+<div class:list={['field', { 'field--invalid': Boolean(error) }]}>
+	<label class="field__label" for={id}>
+		{label}
+		{required && <span class="field__req">必須</span>}
+		{counter && <span class="field__counter" data-counter={counter.id} data-max={counter.max}></span>}
+	</label>
+	<slot />
+	{hint && <p class="field__hint">{hint}</p>}
+	{error && <p class="field__error" role="alert">{error}</p>}
+</div>

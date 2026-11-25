@@ -1,0 +1,130 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Field from '../../components/admin/Field.astro';
+import { addCategory, deleteCategory, getCategories, moveCategory, renameCategory } from '../../lib/cms/categories';
+import { listAllPosts } from '../../lib/cms/news';
+import { withFlash } from '../../lib/cms/flash';
+
+export const prerender = false;
+
+let error = '';
+let draft = { slug: '', label: '' };
+let rowError: { slug: string; message: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	const slug = String(form.get('slug') ?? '');
+	const label = String(form.get('label') ?? '');
+
+	if (intent === 'add') {
+		draft = { slug, label };
+		const result = await addCategory(slug, label);
+		if (result.ok) return Astro.redirect(withFlash('/kanri/categories', 'created'), 303);
+		error = result.error;
+		Astro.response.status = 422;
+	} else if (intent === 'rename') {
+		const result = await renameCategory(slug, label);
+		if (result.ok) return Astro.redirect(withFlash('/kanri/categories', 'saved'), 303);
+		rowError = { slug, message: result.error };
+		Astro.response.status = 422;
+	} else if (intent === 'up' || intent === 'down') {
+		await moveCategory(slug, intent);
+		return Astro.redirect(withFlash('/kanri/categories', 'moved'), 303);
+	} else if (intent === 'delete') {
+		const result = await deleteCategory(slug, await listAllPosts());
+		if (result.ok) return Astro.redirect(withFlash('/kanri/categories', 'deleted', 1), 303);
+		rowError = { slug, message: result.error };
+		Astro.response.status = 422;
+	}
+}
+
+const [categories, posts] = await Promise.all([getCategories(), listAllPosts()]);
+const usage = (slug: string) => posts.filter((p) => p.category === slug).length;
+---
+
+<Admin title="カテゴリ" active="categories" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'カテゴリ' }]}>
+	<section class="card">
+		<div class="card__head">
+			<div>
+				<h2 class="card__title">カテゴリを追加</h2>
+				<p class="card__hint">お知らせ一覧の絞り込みに表示されます。並び順は下の一覧で変えられます。</p>
+			</div>
+		</div>
+		<form class="card__body form-grid" method="post">
+			<input type="hidden" name="intent" value="add" />
+			{error && <p class="flash flash--error" role="alert">{error}</p>}
+			<div class="form-row">
+				<Field label="カテゴリ名" id="new-label" required hint="サイトに表示される名前です。例：セミナー">
+					<input id="new-label" type="text" name="label" value={draft.label} maxlength="30" required autocomplete="off" />
+				</Field>
+				<Field label="スラッグ" id="new-slug" required hint="URL に使う半角英小文字・数字・ハイフン。例：seminar（/news/category/seminar）">
+					<input id="new-slug" type="text" name="slug" value={draft.slug} maxlength="40" required autocomplete="off" pattern="[a-z0-9][a-z0-9\-]*" />
+				</Field>
+			</div>
+			<div class="form-actions"><button class="btn btn--primary" type="submit">追加する</button></div>
+		</form>
+	</section>
+
+	<section class="card">
+		<div class="card__head"><h2 class="card__title">カテゴリ一覧（{categories.length}件）</h2></div>
+		{
+			categories.length === 0 ? (
+				<p class="empty">カテゴリがありません。上のフォームから追加してください。</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>順番</th>
+								<th>カテゴリ名</th>
+								<th>スラッグ</th>
+								<th>記事数</th>
+								<th><span class="sr-only">操作</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{categories.map((c, i) => (
+								<tr>
+									<td>
+										<span class="reorder">
+											<form method="post">
+												<input type="hidden" name="slug" value={c.slug} />
+												<button class="btn btn--sm btn--icon" type="submit" name="intent" value="up" disabled={i === 0} aria-label={`${c.label}を上へ`}>↑</button>
+												<button class="btn btn--sm btn--icon" type="submit" name="intent" value="down" disabled={i === categories.length - 1} aria-label={`${c.label}を下へ`}>↓</button>
+											</form>
+										</span>
+									</td>
+									<td>
+										<form method="post" class="form-actions">
+											<input type="hidden" name="slug" value={c.slug} />
+											<input type="text" name="label" value={c.label} maxlength="30" required aria-label={`${c.label}の名前`} style="max-width:260px" />
+											<button class="btn btn--sm" type="submit" name="intent" value="rename">名前を変更</button>
+										</form>
+										{rowError?.slug === c.slug && <p class="field__error" role="alert">{rowError.message}</p>}
+									</td>
+									<td><code class="url">{c.slug}</code></td>
+									<td>{usage(c.slug)}件</td>
+									<td>
+										<div class="table__actions">
+											<a class="btn btn--sm" href={`/news/category/${c.slug}`} target="_blank" rel="noopener">表示</a>
+											<form method="post" class="inline-form">
+												<input type="hidden" name="slug" value={c.slug} />
+												<button
+													class="btn btn--sm btn--danger"
+													type="submit"
+													name="intent"
+													value="delete"
+													data-confirm={`カテゴリ「${c.label}」を削除します。よろしいですか？`}>削除</button>
+											</form>
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+	</section>
+</Admin>

@@ -1,0 +1,116 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Field from '../../../components/admin/Field.astro';
+import { deleteMedia, findUsage, getMedia, updateMedia } from '../../../lib/cms/media';
+import { listAllPosts } from '../../../lib/cms/news';
+import { listDownloads } from '../../../lib/cms/downloads';
+import { withFlash } from '../../../lib/cms/flash';
+import { formatBytes } from '../../../lib/cms/types';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+const media = await getMedia(id);
+if (!media) return Astro.redirect(withFlash('/kanri/media', 'missing'), 303);
+
+const [posts, downloads] = await Promise.all([listAllPosts(), listDownloads()]);
+const usage = findUsage(media, posts, downloads);
+let error = '';
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	if (intent === 'delete') {
+		if (usage.length > 0) {
+			error = '使用中のため削除できません。先に、使っている箇所から外してください。';
+			Astro.response.status = 409;
+		} else {
+			await deleteMedia(id);
+			return Astro.redirect(withFlash('/kanri/media', 'deleted', 1), 303);
+		}
+	} else {
+		await updateMedia(id, { alt: String(form.get('alt') ?? '').trim(), name: String(form.get('name') ?? '').trim() });
+		return Astro.redirect(withFlash(`/kanri/media/${id}`, 'saved'), 303);
+	}
+}
+
+const absoluteUrl = new URL(media.url, Astro.url).href;
+const created = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(new Date(media.createdAt));
+---
+
+<Admin title={media.name} active="media" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'メディア', href: '/kanri/media' }, { label: media.name }]}>
+	{error && <p class="flash flash--error" role="alert">{error}</p>}
+
+	<div class="detail-layout">
+		<section class="card">
+			{
+				media.kind === 'image' ? (
+					<div class="detail-preview"><img src={media.url} alt={media.alt || media.name} /></div>
+				) : (
+					<div class="detail-preview">
+						<a class="btn btn--primary" href={media.url} target="_blank" rel="noopener">ファイルを開く</a>
+					</div>
+				)
+			}
+		</section>
+
+		<div class="editor-main">
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">情報</h2></div>
+				<form class="card__body form-grid" method="post">
+					<Field label="ファイル名（管理用）" id="name">
+						<input id="name" type="text" name="name" value={media.name} maxlength="200" />
+					</Field>
+					{
+						media.kind === 'image' && (
+							<Field label="代替テキスト" id="alt" hint="画像の内容を短く書きます。画像を選ぶとき自動で入力されます。">
+								<input id="alt" type="text" name="alt" value={media.alt} maxlength="120" />
+							</Field>
+						)
+					}
+					<div class="form-actions">
+						<button class="btn btn--primary" type="submit" name="intent" value="save">保存する</button>
+					</div>
+				</form>
+			</section>
+
+			<section class="card">
+				<div class="card__head"><h2 class="card__title">詳細</h2></div>
+				<div class="card__body">
+					<dl class="meta-list">
+						<dt>URL</dt>
+						<dd>
+							<code class="url">{media.url}</code>
+							<button class="btn btn--sm" type="button" data-copy={absoluteUrl} style="margin-left:8px">URLをコピー</button>
+						</dd>
+						<dt>種類</dt>
+						<dd>{media.mime}</dd>
+						<dt>サイズ</dt>
+						<dd>{formatBytes(media.size)}{media.width > 0 && `（${media.width}×${media.height}px）`}</dd>
+						<dt>追加日時</dt>
+						<dd>{created}</dd>
+						<dt>使用箇所</dt>
+						<dd>
+							{usage.length === 0 ? <span class="muted">どこにも使われていません</span> : <ul class="list-plain" style="margin:0">{usage.map((u) => <li style="padding:2px 0;border:0">{u}</li>)}</ul>}
+						</dd>
+					</dl>
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="card__body">
+					<form method="post" class="form-actions">
+						<button
+							class="btn btn--danger"
+							type="submit"
+							name="intent"
+							value="delete"
+							disabled={usage.length > 0}
+							data-confirm="このファイルを削除します。元に戻せません。よろしいですか？">削除する</button>
+						{usage.length > 0 && <span class="field__hint">使用中のファイルは削除できません。</span>}
+					</form>
+				</div>
+			</section>
+		</div>
+	</div>
+</Admin>

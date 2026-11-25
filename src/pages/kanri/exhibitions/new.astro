@@ -1,0 +1,25 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import ExhibitionForm from '../../../components/admin/ExhibitionForm.astro';
+import { parseExhibitionForm, saveExhibition, type ExhibitionErrors, type ExhibitionInput } from '../../../lib/cms/exhibitions';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+let values: ExhibitionInput = { name: '', startDate: '', endDate: '', venue: '', booth: '', description: '', image: '', url: '', status: 'published' };
+let errors: ExhibitionErrors = {};
+
+if (Astro.request.method === 'POST') {
+	values = parseExhibitionForm(await Astro.request.formData());
+	const result = await saveExhibition(values, null);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/exhibitions/${result.id}`, 'created'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="展示会を追加" active="exhibitions" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '展示会', href: '/kanri/exhibitions' }, { label: '新規追加' }]}>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<ExhibitionForm {values} {errors} action="/kanri/exhibitions/new" />
+</Admin>

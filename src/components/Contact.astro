@@ -1,0 +1,626 @@
+---
+import { employeeSizes, inquiryTypes } from '../config/contact';
+
+/** フォームを JavaScript なしで送ったときの結果表示（?contact=sent / error） */
+const result = Astro.url.searchParams.get('contact');
+const sent = result === 'sent';
+const failed = result === 'error';
+
+const businessTypes = inquiryTypes.filter((t) => t.value !== 'partnership');
+const partnershipTypes = inquiryTypes.filter((t) => t.value === 'partnership');
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-heading">
+	<div class="inner">
+		<div class="side">
+			<h2 class="side__title" id="contact-heading">Contact</h2>
+			<p class="side__ja">お問い合わせ</p>
+			<p class="side__lead">
+				AI導入・研修・開発のご相談や、協業のご提案など、お気軽にお問い合わせください。<br />
+				内容を確認のうえ、担当者よりご連絡いたします。
+			</p>
+
+			<div class="refuse" role="note">
+				<p class="refuse__title">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>
+					営業のご連絡はお断りしております
+				</p>
+				<p class="refuse__text">
+					営業・セールス・広告掲載・各種サービスのご案内などを目的としたお問い合わせには、ご返信しておりません。あらかじめご了承ください。
+				</p>
+			</div>
+		</div>
+
+		<div class="panel">
+			<div class="done" id="contact-done" tabindex="-1" role="status" hidden={!sent}>
+				<span class="done__icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+				</span>
+				<p class="done__title">お問い合わせを受け付けました</p>
+				<p class="done__text">
+					お問い合わせありがとうございます。内容を確認のうえ、担当者よりご連絡いたします。<br />
+					なお、営業目的のご連絡には返信できない場合がございます。
+				</p>
+			</div>
+
+			<p class="alert" id="contact-alert" role="alert" hidden={!failed}>
+				送信できませんでした。入力内容をご確認のうえ、もう一度お試しください。
+			</p>
+
+			<form id="contact-form" method="post" action="/api/contact" hidden={sent}>
+				<div class="row row--2">
+					<div class="field" data-field="lastName">
+						<label for="c-lastName">姓 <span class="req">必須</span></label>
+						<input id="c-lastName" name="lastName" type="text" autocomplete="family-name" maxlength="50" required aria-describedby="c-lastName-err" placeholder="山田" />
+						<p class="err" id="c-lastName-err"></p>
+					</div>
+					<div class="field" data-field="firstName">
+						<label for="c-firstName">名 <span class="req">必須</span></label>
+						<input id="c-firstName" name="firstName" type="text" autocomplete="given-name" maxlength="50" required aria-describedby="c-firstName-err" placeholder="太郎" />
+						<p class="err" id="c-firstName-err"></p>
+					</div>
+				</div>
+
+				<div class="field" data-field="email">
+					<label for="c-email">メールアドレス <span class="req">必須</span></label>
+					<input id="c-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="c-email-err" placeholder="example@onesteps.jp" />
+					<p class="err" id="c-email-err"></p>
+				</div>
+
+				<div class="field" data-field="phone">
+					<label for="c-phone">電話番号 <span class="req">必須</span></label>
+					<input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required pattern="\d+(-\d+)*" aria-describedby="c-phone-hint c-phone-err" placeholder="03-1234-5678" />
+					<p class="hint" id="c-phone-hint">数字とハイフンのみ（すべて半角）で入力してください。</p>
+					<p class="err" id="c-phone-err"></p>
+				</div>
+
+				<div class="row row--2">
+					<div class="field" data-field="company">
+						<label for="c-company">会社名 <span class="req">必須</span></label>
+						<input id="c-company" name="company" type="text" autocomplete="organization" maxlength="100" required aria-describedby="c-company-err" placeholder="株式会社○○" />
+						<p class="err" id="c-company-err"></p>
+					</div>
+					<div class="field" data-field="department">
+						<label for="c-department">部署名 <span class="req">必須</span></label>
+						<input id="c-department" name="department" type="text" autocomplete="organization-title" maxlength="100" required aria-describedby="c-department-err" placeholder="○○部" />
+						<p class="err" id="c-department-err"></p>
+					</div>
+				</div>
+
+				<div class="field" data-field="employees">
+					<label for="c-employees">従業員数 <span class="req">必須</span></label>
+					<div class="select">
+						<select id="c-employees" name="employees" required aria-describedby="c-employees-err">
+							<option value="">選択してください</option>
+							{employeeSizes.map((o) => <option value={o.value}>{o.label}</option>)}
+						</select>
+					</div>
+					<p class="err" id="c-employees-err"></p>
+				</div>
+
+				<div class="field" data-field="type">
+					<label for="c-type">お問い合わせ内容 <span class="req">必須</span></label>
+					<div class="select">
+						<select id="c-type" name="type" required aria-describedby="c-type-err">
+							<option value="">選択してください</option>
+							<optgroup label="事業について">
+								{businessTypes.map((o) => <option value={o.value}>{o.label}</option>)}
+							</optgroup>
+							<optgroup label="協業について">
+								{partnershipTypes.map((o) => <option value={o.value}>{o.label}</option>)}
+							</optgroup>
+						</select>
+					</div>
+					<p class="err" id="c-type-err"></p>
+				</div>
+
+				<div class="field" data-field="message">
+					<label for="c-message">ご相談内容の詳細 <span class="opt">任意</span></label>
+					<textarea id="c-message" name="message" rows="6" maxlength="3000" aria-describedby="c-message-err" placeholder="現在の課題やご相談内容など、わかる範囲でご記入ください。"></textarea>
+					<p class="err" id="c-message-err"></p>
+				</div>
+
+				<!-- 自動投稿ボット対策の欄（人には見えません。入力しないでください） -->
+				<div class="hp" aria-hidden="true">
+					<label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+				</div>
+
+				<p class="caution">
+					<strong>営業目的のお問い合わせはお断りしております。</strong>お預かりした個人情報は、お問い合わせへの対応にのみ利用します。
+				</p>
+
+				<button class="submit" type="submit" id="contact-submit">
+					<span>送信する</span>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+				</button>
+			</form>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { validateContact, type ContactErrors, type ContactField, type ContactInput } from '../lib/contact';
+
+	const form = document.querySelector<HTMLFormElement>('#contact-form');
+	const done = document.querySelector<HTMLElement>('#contact-done');
+	const alertBox = document.querySelector<HTMLElement>('#contact-alert');
+	const submit = document.querySelector<HTMLButtonElement>('#contact-submit');
+
+	if (form && done && alertBox && submit) {
+		// ブラウザ標準の吹き出しではなく、各欄の下にメッセージを出す
+		form.noValidate = true;
+
+		const fields: ContactField[] = ['lastName', 'firstName', 'email', 'phone', 'company', 'department', 'employees', 'type', 'message'];
+		const touched = new Set<ContactField>();
+
+		const read = (): ContactInput => {
+			const data = new FormData(form);
+			const get = (name: string) => String(data.get(name) ?? '').trim();
+			return Object.fromEntries(fields.map((f) => [f, get(f)])) as unknown as ContactInput;
+		};
+
+		const render = (errors: ContactErrors, only?: ContactField[]) => {
+			for (const name of only ?? fields) {
+				const wrap = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
+				const control = form.elements.namedItem(name) as HTMLElement | null;
+				const out = wrap?.querySelector<HTMLElement>('.err');
+				if (!wrap || !control || !out) continue;
+				const message = errors[name] ?? '';
+				out.textContent = message;
+				wrap.classList.toggle('field--invalid', message !== '');
+				control.setAttribute('aria-invalid', message !== '' ? 'true' : 'false');
+			}
+		};
+
+		/** 全角の数字・ハイフンを半角に直す（電話番号） */
+		const phone = form.elements.namedItem('phone') as HTMLInputElement;
+		const normalizePhone = () => {
+			phone.value = phone.value
+				.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+				.replace(/[ー－−‐‑–—―ｰ]/g, '-')
+				.replace(/\s+/g, '');
+		};
+
+		for (const name of fields) {
+			const control = form.elements.namedItem(name) as HTMLInputElement | null;
+			if (!control) continue;
+			control.addEventListener('blur', () => {
+				if (name === 'phone') normalizePhone();
+				touched.add(name);
+				render(validateContact(read()), [name]);
+			});
+			const update = () => {
+				if (touched.has(name)) render(validateContact(read()), [name]);
+			};
+			control.addEventListener('input', update);
+			control.addEventListener('change', update);
+		}
+
+		const showAlert = (text: string) => {
+			alertBox.textContent = text;
+			alertBox.hidden = false;
+		};
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			alertBox.hidden = true;
+			normalizePhone();
+			for (const f of fields) touched.add(f);
+
+			const errors = validateContact(read());
+			render(errors);
+			const firstBad = fields.find((f) => errors[f]);
+			if (firstBad) {
+				(form.elements.namedItem(firstBad) as HTMLElement).focus();
+				return;
+			}
+
+			const label = submit.querySelector('span');
+			const original = label?.textContent ?? '';
+			submit.disabled = true;
+			if (label) label.textContent = '送信中…';
+
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST',
+					body: new FormData(form),
+					headers: { Accept: 'application/json' },
+				});
+				const body = (await response.json().catch(() => ({}))) as { ok?: boolean; errors?: ContactErrors; message?: string };
+
+				if (response.ok && body.ok) {
+					form.hidden = true;
+					done.hidden = false;
+					done.focus();
+					done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+					return;
+				}
+				if (response.status === 422 && body.errors) {
+					render(body.errors);
+					const bad = fields.find((f) => body.errors?.[f]);
+					if (bad) (form.elements.namedItem(bad) as HTMLElement).focus();
+					return;
+				}
+				showAlert(body.message ?? '送信できませんでした。時間をおいて、もう一度お試しください。');
+			} catch {
+				showAlert('通信に失敗しました。ネットワークをご確認のうえ、もう一度お試しください。');
+			} finally {
+				submit.disabled = false;
+				if (label) label.textContent = original;
+			}
+		});
+	}
+</script>
+
+<style>
+	.contact {
+		position: relative;
+		padding: 112px 24px 120px;
+		background: var(--color-surface);
+		scroll-margin-top: 72px;
+	}
+
+	.inner {
+		display: grid;
+		grid-template-columns: 340px minmax(0, 1fr);
+		gap: 64px;
+		max-width: 1040px;
+		margin: 0 auto;
+		align-items: start;
+	}
+
+	/* ---------- 左：見出しと注意書き ---------- */
+	.side {
+		position: sticky;
+		top: 96px;
+	}
+
+	.side__title {
+		margin: 0;
+		font-size: clamp(3rem, 6vw, 4.6rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.01em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.side__ja {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 10px 0 0;
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.side__ja::before {
+		content: '';
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-primary);
+	}
+
+	.side__lead {
+		margin: 28px 0 0;
+		color: #3d4060;
+		font-size: 0.85rem;
+		line-height: 1.9;
+	}
+
+	.refuse {
+		margin-top: 32px;
+		color: #8f2236;
+	}
+
+	.refuse__title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		font-size: 0.92rem;
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.refuse__title svg {
+		flex: none;
+	}
+
+	.refuse__text {
+		margin: 8px 0 0;
+		font-size: 0.78rem;
+		line-height: 1.85;
+	}
+
+	/* ---------- 右：フォーム ---------- */
+	.panel {
+		padding: 44px 44px 40px;
+		border-radius: 20px;
+		background: #fff;
+		box-shadow: 0 24px 48px -28px rgb(52 51 194 / 0.35);
+	}
+
+	form {
+		display: grid;
+		gap: 22px;
+	}
+
+	.row {
+		display: grid;
+		gap: 16px;
+	}
+
+	.row--2 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.field {
+		display: grid;
+		gap: 8px;
+		align-content: start;
+		min-width: 0;
+	}
+
+	label {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--color-text);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.req,
+	.opt {
+		padding: 1px 8px;
+		border-radius: 4px;
+		font-size: 0.68rem;
+		font-weight: 700;
+		line-height: 1.7;
+	}
+
+	.req {
+		background: #fdecef;
+		color: #c2273d;
+	}
+
+	.opt {
+		background: #eceef6;
+		color: #5a5d63;
+	}
+
+	input[type='text'],
+	input[type='email'],
+	input[type='tel'],
+	select,
+	textarea {
+		width: 100%;
+		min-height: 48px;
+		padding: 0 14px;
+		border: 1px solid #d5d3ee;
+		border-radius: 10px;
+		background: #fbfbff;
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.92rem;
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s,
+			background 0.2s;
+	}
+
+	textarea {
+		min-height: 160px;
+		padding: 12px 14px;
+		line-height: 1.8;
+		resize: vertical;
+	}
+
+	input::placeholder,
+	textarea::placeholder {
+		color: #a6a8bd;
+	}
+
+	input:focus,
+	select:focus,
+	textarea:focus {
+		outline: none;
+		border-color: var(--color-primary);
+		background: #fff;
+		box-shadow: 0 0 0 4px rgb(52 51 194 / 0.14);
+	}
+
+	.select {
+		position: relative;
+	}
+
+	.select select {
+		appearance: none;
+		-webkit-appearance: none;
+		padding-right: 44px;
+		cursor: pointer;
+	}
+
+	.select::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 18px;
+		width: 8px;
+		height: 8px;
+		border-right: 2px solid var(--color-primary);
+		border-bottom: 2px solid var(--color-primary);
+		transform: translateY(-70%) rotate(45deg);
+		pointer-events: none;
+	}
+
+	.hint {
+		margin: 0;
+		color: #6b6e86;
+		font-size: 0.75rem;
+		line-height: 1.6;
+	}
+
+	.err {
+		margin: 0;
+		color: #c2273d;
+		font-size: 0.78rem;
+		font-weight: 700;
+		line-height: 1.6;
+	}
+
+	.err:empty {
+		display: none;
+	}
+
+	.field--invalid input,
+	.field--invalid select,
+	.field--invalid textarea {
+		border-color: #d9445b;
+		background: #fff8f9;
+	}
+
+	.hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.caution {
+		margin: 4px 0 0;
+		padding: 14px 16px;
+		border-radius: 10px;
+		background: #f4f3fe;
+		color: #3d4060;
+		font-size: 0.78rem;
+		line-height: 1.85;
+	}
+
+	.caution strong {
+		color: #8f2236;
+	}
+
+	.submit {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		justify-self: center;
+		width: 100%;
+		max-width: 320px;
+		height: 56px;
+		border: 0;
+		border-radius: 999px;
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		color: #fff;
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 700;
+		cursor: pointer;
+		box-shadow: 0 14px 26px -12px rgb(52 51 194 / 0.6);
+		transition:
+			transform 0.25s,
+			box-shadow 0.25s,
+			opacity 0.25s;
+	}
+
+	.submit:hover:not(:disabled) {
+		transform: translateY(-2px);
+		box-shadow: 0 18px 30px -12px rgb(52 51 194 / 0.7);
+	}
+
+	.submit:disabled {
+		opacity: 0.6;
+		cursor: progress;
+	}
+
+	.submit:focus-visible {
+		outline: 3px solid rgb(52 51 194 / 0.35);
+		outline-offset: 3px;
+	}
+
+	.alert {
+		margin: 0 0 22px;
+		padding: 14px 16px;
+		border: 1px solid #f3bfc8;
+		border-radius: 10px;
+		background: #fff1f3;
+		color: #8f2236;
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.7;
+	}
+
+	.alert[hidden],
+	.done[hidden],
+	form[hidden] {
+		display: none;
+	}
+
+	/* ---------- 送信完了 ---------- */
+	.done {
+		display: grid;
+		justify-items: center;
+		gap: 14px;
+		padding: 48px 8px;
+		text-align: center;
+		outline: none;
+	}
+
+	.done__icon {
+		display: grid;
+		place-items: center;
+		width: 64px;
+		height: 64px;
+		border-radius: 50%;
+		background: linear-gradient(135deg, #3433c2, #7a63ee);
+		color: #fff;
+	}
+
+	.done__title {
+		margin: 8px 0 0;
+		font-size: 1.2rem;
+		font-weight: 800;
+	}
+
+	.done__text {
+		margin: 0;
+		color: #3d4060;
+		font-size: 0.86rem;
+		line-height: 1.95;
+	}
+
+	/* ---------- 画面が狭いとき ---------- */
+	@media (max-width: 900px) {
+		.contact {
+			padding: 80px 20px 88px;
+		}
+
+		.inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 36px;
+		}
+
+		.side {
+			position: static;
+		}
+
+		.panel {
+			padding: 32px 22px 28px;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.row--2 {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

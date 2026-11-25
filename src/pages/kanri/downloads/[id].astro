@@ -1,0 +1,47 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import DownloadForm from '../../../components/admin/DownloadForm.astro';
+import {
+	deleteDownload,
+	getDownload,
+	parseDownloadForm,
+	saveDownload,
+	type DownloadErrors,
+	type DownloadInput,
+} from '../../../lib/cms/downloads';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+const item = await getDownload(id);
+if (!item) return Astro.redirect(withFlash('/kanri/downloads', 'missing'), 303);
+
+let values: DownloadInput = {
+	title: item.title,
+	description: item.description,
+	image: item.image,
+	href: item.href,
+	status: item.status,
+};
+let errors: DownloadErrors = {};
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	if (String(form.get('intent') ?? '') === 'delete') {
+		await deleteDownload(id);
+		return Astro.redirect(withFlash('/kanri/downloads', 'deleted', 1), 303);
+	}
+	values = parseDownloadForm(form);
+	const result = await saveDownload(values, id);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/downloads/${id}`, 'saved'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="資料を編集" active="downloads" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '資料ダウンロード', href: '/kanri/downloads' }, { label: item.title || '近日公開予定の枠' }]}>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<DownloadForm {values} {errors} editing action={`/kanri/downloads/${id}`} />
+</Admin>
