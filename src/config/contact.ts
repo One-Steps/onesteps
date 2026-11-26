@@ -11,8 +11,24 @@ export interface Option {
  */
 export const inquiryTypes: Option[] = [
 	...services.map((s) => ({ value: s.id, label: s.title })),
+	{ value: 'verification-manufacturing', label: '貴社データでの検証のご依頼（製造業向け AIソリューション）' },
 	{ value: 'partnership', label: '協業・業務提携について' },
+	// 資料ダウンロードページ専用（お問い合わせフォームの選択肢には出さない）
+	{ value: 'document-manufacturing', label: '資料ダウンロード（製造業特化 AIソリューション）' },
 ];
+
+/** お問い合わせフォームのプルダウンに出す内容（グループ別）。 */
+export const inquiryGroups: { label: string; options: Option[] }[] = [
+	{ label: '事業について', options: inquiryTypes.filter((t) => services.some((s) => s.id === t.value)) },
+	{ label: '製造業向け AIソリューション', options: inquiryTypes.filter((t) => t.value === 'verification-manufacturing') },
+	{ label: '協業について', options: inquiryTypes.filter((t) => t.value === 'partnership') },
+];
+
+/** 製造業向け資料。ファイルを用意したら href に公開パスを入れる（例：'/docs/manufacturing.pdf'）。 */
+export const manufacturingDocument = {
+	title: '製造業特化 AIソリューション サービス資料',
+	href: '' as string,
+};
 
 /** 「従業員数」の選択肢 */
 export const employeeSizes: Option[] = [

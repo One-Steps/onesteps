@@ -1,0 +1,175 @@
+---
+/** 製造業LP「当社の特徴」セクション。文言の編集はここだけで済む。 */
+const strengths = [
+	{
+		no: '01',
+		title: 'AIは提案、判定はルール、確定は人。',
+		body: '読む・書く・段取りするのはAI。計算や条件の判定はルールで行い、確定は人が承認します。答えには根拠をあわせて表示し、操作と判断の履歴を記録します。',
+		// 人が確認して確定する（チェックの付いた書類）
+		icon: '<path d="M14 6h16l8 8v28a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M30 6v8h8"/><path d="m18 28 5 5 9-10"/>',
+	},
+	{
+		no: '02',
+		title: '業務への組み込み方から一緒に考える。',
+		body: 'AIをつくる前に、「どの業務に、どう組み込むか」を一緒に考えます。現地現物で業務を見て、任せる業務の選び方、AIと人の役割分担、小さく始める範囲まで整理します。導入後の定着まで、伴走します。',
+		// 現場から目的地までの道のり（ルートとピン）
+		icon: '<circle cx="14" cy="36" r="4"/><path d="M18 36h14a6 6 0 0 0 0-12H20a6 6 0 0 1 0-12h10"/><path d="M36 8a5 5 0 0 1 5 5c0 4-5 9-5 9s-5-5-5-9a5 5 0 0 1 5-5z"/><circle cx="36" cy="13" r="1.6"/>',
+	},
+	{
+		no: '03',
+		title: 'セキュリティを、最初から設計に入れる。',
+		body: '金融機関など、情報管理の厳しい業界でのAI開発の経験をもとに、お客様の環境に合わせて設計します。どの情報をAIに渡してよいか、誰が何を承認できるか、止められる・戻せる・記録が残る仕組みまで最初に決めます。',
+		// 鍵付きの盾
+		icon: '<path d="M24 5 9 11v12c0 10 6.5 17 15 20 8.5-3 15-10 15-20V11L24 5z"/><rect x="17" y="21" width="14" height="11" rx="2"/><path d="M20 21v-3a4 4 0 0 1 8 0v3"/>',
+	},
+];
+---
+
+<section class="strength" id="strength" aria-labelledby="strength-heading">
+	<p class="ghost" aria-hidden="true">STRENGTH</p>
+
+	<div class="container">
+		<header class="heading">
+			<h2 class="heading__ja" id="strength-heading">当社の特徴</h2>
+		</header>
+
+		<ol class="list">
+			{
+				strengths.map((s) => (
+					<li class="card">
+						<div class="card__icon" aria-hidden="true">
+							<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
+						</div>
+						<div class="card__body">
+							<p class="card__no">{s.no}</p>
+							<h3 class="card__title">{s.title}</h3>
+							<p class="card__text">{s.body}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.strength {
+		position: relative;
+		overflow: hidden;
+		padding: 104px 24px 120px;
+		background: var(--color-surface);
+	}
+
+	/* 背景の大きな英字 */
+	.ghost {
+		position: absolute;
+		top: 28px;
+		right: -2vw;
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(3rem, 13vw, 10rem);
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		line-height: 1;
+		opacity: 0.1;
+		white-space: nowrap;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.container {
+		position: relative;
+		max-width: 960px;
+		margin: 0 auto;
+	}
+
+	.heading {
+		margin-bottom: 48px;
+		text-align: center;
+	}
+
+	.heading__ja {
+		margin: clamp(32px, 6vw, 72px) 0 0;
+		color: var(--color-primary);
+		font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+		font-weight: 800;
+		letter-spacing: 0.04em;
+	}
+
+	.list {
+		display: grid;
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		display: grid;
+		grid-template-columns: 88px minmax(0, 1fr);
+		gap: 28px;
+		align-items: center;
+		padding: 32px 36px;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
+	}
+
+	.card__icon {
+		display: grid;
+		place-items: center;
+		width: 88px;
+		height: 88px;
+		border-radius: 50%;
+		background: var(--color-surface);
+		color: var(--color-primary);
+	}
+
+	.card__no {
+		margin: 0 0 6px;
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+	}
+
+	.card__title {
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.card__text {
+		margin: 12px 0 0;
+		font-size: 0.86rem;
+		line-height: 1.95;
+	}
+
+	@media (max-width: 720px) {
+		.strength {
+			padding: 72px 20px 80px;
+		}
+
+		.heading {
+			margin-bottom: 32px;
+		}
+
+		.card {
+			grid-template-columns: 1fr;
+			gap: 16px;
+			padding: 24px 22px 28px;
+		}
+
+		.card__icon {
+			width: 64px;
+			height: 64px;
+		}
+
+		.card__icon svg {
+			width: 34px;
+			height: 34px;
+		}
+	}
+</style>

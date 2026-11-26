@@ -1,0 +1,179 @@
+---
+import FormPage from '../../components/FormPage.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { manufacturingDocument } from '../../config/contact';
+
+// フォームの結果表示（?contact=）を読むため、リクエストのたびに作る
+export const prerender = false;
+
+const hasFile = manufacturingDocument.href !== '';
+const contents = ['図面AIエージェント', '工程管理AIエージェント', '生産計画・発注予測AIエージェント', 'オーダーメイド開発'];
+---
+
+<FormPage
+	title="資料ダウンロード｜製造業特化 AIソリューション"
+	description="製造業特化 AIソリューション by One StepS のサービス資料をご案内します。"
+	crumb="資料ダウンロード"
+>
+	<Fragment slot="left">
+		<p class="eyebrow">製造業特化 AIソリューション by One StepS</p>
+		<h1 class="title">資料ダウンロード</h1>
+		<p class="lead">
+			図面、工程、発注。製造現場の判断を支えるAIエージェントの概要をまとめた資料です。フォームにご入力のうえ、お申し込みください。
+		</p>
+
+		<div class="cover" role="img" aria-label={`${manufacturingDocument.title}（表紙は準備中）`}>
+			<div class="cover__sheet">
+				<span class="cover__brand">One StepS</span>
+				<span class="cover__title">{manufacturingDocument.title}</span>
+				<span class="cover__note">表紙画像 準備中</span>
+			</div>
+		</div>
+
+		<p class="contents-title">資料でご紹介する内容</p>
+		<ul class="contents">
+			{
+				contents.map((c) => (
+					<li>
+						<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m7.5 12.5 3 3 6-6.5"></path></svg>
+						<span>{c}</span>
+					</li>
+				))
+			}
+		</ul>
+
+		<p class="back"><a href="/ai-for-manufacturing">製造業特化 AIソリューションのページへ戻る</a></p>
+	</Fragment>
+
+	<ContactForm
+		fixedType="document-manufacturing"
+		showMessage={false}
+		submitLabel={hasFile ? '資料をダウンロードする' : '資料を申し込む'}
+		doneTitle={hasFile ? 'お申し込みありがとうございます' : '資料のお申し込みを受け付けました'}
+		doneText={
+			hasFile
+				? '下のボタンから資料をダウンロードできます。'
+				: 'お申し込みありがとうございます。担当者より、ご入力のメールアドレスへ資料をお送りします。'
+		}
+		doneHref={hasFile ? manufacturingDocument.href : undefined}
+		doneHrefLabel="資料をダウンロードする"
+		cautionStrong="営業目的のお申し込みはお断りしております。"
+		cautionText="お預かりした個人情報は、資料のご案内とご連絡にのみ利用します。"
+	/>
+</FormPage>
+
+<style>
+	.eyebrow {
+		margin: 0 0 14px;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.title {
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		font-weight: 800;
+		line-height: 1.3;
+	}
+
+	.lead {
+		margin: 22px 0 0;
+		font-size: 0.9rem;
+		line-height: 1.9;
+	}
+
+	/* 資料の表紙（画像ができるまでの仮の見た目） */
+	.cover {
+		display: grid;
+		place-items: center;
+		margin-top: 32px;
+		padding: 40px 24px;
+		border-radius: 16px;
+		background:
+			radial-gradient(60% 60% at 30% 20%, rgb(122 99 238 / 0.16), transparent 70%),
+			linear-gradient(135deg, #eceefc, #f8f8ff);
+	}
+
+	.cover__sheet {
+		display: grid;
+		gap: 10px;
+		align-content: center;
+		width: min(240px, 70%);
+		aspect-ratio: 1 / 1.414;
+		padding: 24px 20px;
+		border-radius: 6px;
+		background: #fff;
+		box-shadow: 0 24px 40px -20px rgb(52 51 194 / 0.45);
+	}
+
+	.cover__brand {
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+	}
+
+	.cover__title {
+		font-size: 1.05rem;
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.cover__note {
+		color: rgb(52 51 194 / 0.55);
+		font-size: 0.7rem;
+		font-weight: 700;
+	}
+
+	.contents-title {
+		margin: 32px 0 0;
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.contents {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+		margin: 14px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.contents li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 52px;
+		padding: 10px 16px;
+		border: 1px solid rgb(52 51 194 / 0.5);
+		border-radius: 8px;
+		font-size: 0.82rem;
+		line-height: 1.5;
+	}
+
+	.contents svg {
+		flex: none;
+		color: var(--color-primary);
+	}
+
+	.back {
+		margin: 28px 0 0;
+		font-size: 0.82rem;
+	}
+
+	.back a {
+		color: var(--color-primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 640px) {
+		.contents {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

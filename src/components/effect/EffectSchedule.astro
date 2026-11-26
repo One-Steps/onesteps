@@ -1,0 +1,47 @@
+---
+/** 工程管理AIエージェントのイメージ図：納期遅れ → 組み直し案 → 人が承認 */
+---
+
+<svg viewBox="0 0 360 260" role="img" aria-label="納期の遅れを受けて、日程と人員の組み直し案を作り、人が承認するイメージ図" xmlns="http://www.w3.org/2000/svg">
+	<!-- 時間軸 -->
+	<g stroke="#e4e6f6" stroke-width="1">
+		<path d="M76 30v140M122 30v140M168 30v140M214 30v140M260 30v140M306 30v140" />
+	</g>
+	<g font-size="10" font-weight="700" fill="#5a5d63">
+		<text x="20" y="64">受入</text>
+		<text x="20" y="100">組立</text>
+		<text x="20" y="136">出荷</text>
+	</g>
+
+	<!-- 元の日程 -->
+	<rect x="76" y="50" width="62" height="20" rx="5" fill="#dcdcf6" />
+	<rect x="138" y="86" width="92" height="20" rx="5" fill="#dcdcf6" />
+	<rect x="230" y="122" width="62" height="20" rx="5" fill="#dcdcf6" />
+
+	<!-- 遅れ -->
+	<rect x="138" y="50" width="34" height="20" rx="5" fill="#ffe3e3" stroke="#e5484d" stroke-dasharray="3 3" />
+	<text x="155" y="43" font-size="9.5" font-weight="700" fill="#e5484d" text-anchor="middle">遅れ</text>
+	<path d="M172 60h16l-4-4m4 4-4 4" fill="none" stroke="#e5484d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+
+	<!-- 影響 -->
+	<path d="M155 70v14m0 0-3-4m3 4 3-4" fill="none" stroke="#e5484d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+
+	<!-- 組み直し案 -->
+	<rect x="14" y="156" width="332" height="94" rx="12" fill="#f3f4fb" />
+	<text x="28" y="177" font-size="10.5" font-weight="800" fill="#3433c2">組み直し案</text>
+	<g fill="#3433c2">
+		<rect x="108" y="168" width="84" height="12" rx="4" />
+		<rect x="192" y="186" width="84" height="12" rx="4" opacity=".75" />
+		<rect x="248" y="204" width="56" height="12" rx="4" opacity=".55" />
+	</g>
+	<g fill="#8a8ddb">
+		<circle cx="38" cy="213" r="7" />
+		<circle cx="58" cy="213" r="7" opacity=".7" />
+		<circle cx="78" cy="213" r="7" opacity=".45" />
+	</g>
+	<text x="28" y="238" font-size="9.5" font-weight="700" fill="#5a5d63">休暇・スキルの範囲で配置</text>
+
+	<!-- 承認 -->
+	<rect x="236" y="224" width="96" height="20" rx="10" fill="#3433c2" />
+	<text x="284" y="238" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">確認して承認</text>
+</svg>

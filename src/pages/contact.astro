@@ -1,0 +1,146 @@
+---
+import FormPage from '../components/FormPage.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { clients } from '../config/clients';
+import { inquiryTypes } from '../config/contact';
+
+// ?type=verification-manufacturing のように、お問い合わせ内容をあらかじめ選んだ状態で開ける
+export const prerender = false;
+
+const requested = Astro.url.searchParams.get('type') ?? '';
+const defaultType = inquiryTypes.some((t) => t.value === requested && t.value !== 'document-manufacturing') ? requested : undefined;
+
+const logos = clients.slice(0, 8);
+const topics = [
+	'貴社データでの検証のご依頼',
+	'製造業向け AIソリューションのご相談',
+	'サービスに関するお問い合わせ',
+	'協業・業務提携について',
+];
+---
+
+<FormPage title="お問い合わせ" description="One StepSへのお問い合わせ・貴社データでの検証のご依頼はこちらから。" crumb="お問い合わせ">
+	<Fragment slot="left">
+		<h1 class="title">お問い合わせ</h1>
+		<p class="lead">内容を確認のうえ、担当者よりご連絡いたします。</p>
+		<p class="refuse">営業・セールス・広告掲載・各種サービスのご案内などを目的としたお問い合わせには、ご返信しておりません。</p>
+
+		<p class="logos-title">お取り組み企業（一部）</p>
+		<ul class="logos">
+			{
+				logos.map((c) => (
+					<li>
+						<img src={`/images/clients/${c.file}`} alt={c.name} width="540" height="180" loading="lazy" decoding="async" />
+					</li>
+				))
+			}
+		</ul>
+
+		<img class="photo" src="/images/business/ai-for-manufacturing.jpg" alt="" width="960" height="540" loading="lazy" decoding="async" />
+
+		<ul class="topics">
+			{
+				topics.map((t) => (
+					<li>
+						<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m7.5 12.5 3 3 6-6.5"></path></svg>
+						<span>{t}</span>
+					</li>
+				))
+			}
+		</ul>
+	</Fragment>
+
+	<ContactForm defaultType={defaultType} />
+</FormPage>
+
+<style>
+	.title {
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		font-weight: 800;
+		line-height: 1.3;
+	}
+
+	.lead {
+		margin: 22px 0 0;
+		font-size: 0.9rem;
+		line-height: 1.9;
+	}
+
+	.refuse {
+		margin: 8px 0 0;
+		color: var(--color-gray);
+		font-size: 0.78rem;
+		line-height: 1.85;
+	}
+
+	.logos-title {
+		margin: 36px 0 0;
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.logos {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 8px 20px;
+		margin: 14px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.logos img {
+		width: 100%;
+		height: 56px;
+		object-fit: contain;
+		mix-blend-mode: multiply;
+	}
+
+	.photo {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 7;
+		margin-top: 28px;
+		border-radius: 16px;
+		object-fit: cover;
+	}
+
+	.topics {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+		margin: 28px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.topics li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 52px;
+		padding: 10px 16px;
+		border: 1px solid rgb(52 51 194 / 0.5);
+		border-radius: 8px;
+		color: var(--color-text);
+		font-size: 0.82rem;
+		line-height: 1.5;
+	}
+
+	.topics svg {
+		flex: none;
+		color: var(--color-primary);
+	}
+
+	@media (max-width: 640px) {
+		.logos {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.topics {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

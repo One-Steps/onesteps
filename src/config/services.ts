@@ -3,6 +3,8 @@ export interface Service {
 	title: string;
 	/** 段落ごとに配列で持つ */
 	body: string[];
+	/** 詳細ページがあるとき、行全体がこのリンクになる */
+	href?: string;
 	/** ホバー時に表示する画像（public 配下のパス） */
 	image: string;
 	/** 'logo' は余白つきの白背景で全体を表示（contain） */
@@ -12,6 +14,7 @@ export interface Service {
 export const services: Service[] = [
 	{
 		id: 'ai-for-manufacturing',
+		href: '/ai-for-manufacturing',
 		image: '/images/business/ai-for-manufacturing.jpg',
 		title: '受入検査AI/図面読み取り部品抽出 AI for 製造',
 		body: [

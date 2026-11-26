@@ -15,6 +15,9 @@ export const GET: APIRoute = async ({ site }) => {
 	const entries: { path: string; lastmod?: string }[] = [
 		{ path: '/' },
 		{ path: '/about' },
+		{ path: '/ai-for-manufacturing' },
+		{ path: '/ai-for-manufacturing/download' },
+		{ path: '/contact' },
 		{ path: '/exhibitions' },
 		{ path: '/news', lastmod: posts[0]?.updatedAt },
 		...categories.map((c) => ({ path: `/news/category/${c.slug}` })),

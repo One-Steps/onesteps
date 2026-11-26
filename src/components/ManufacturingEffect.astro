@@ -1,0 +1,334 @@
+---
+import EffectDrawing from './effect/EffectDrawing.astro';
+import EffectSchedule from './effect/EffectSchedule.astro';
+import EffectOrder from './effect/EffectOrder.astro';
+
+/**
+ * 製造業LP「EFFECT（導入で期待できる効果）」セクション。文言の編集はここだけで済む。
+ * 各カード右上のイメージ図は src/components/effect/ にある SVG。
+ * 実際のデモ画面の画像に差し替えるときは、この部分のマークアップ（<figure class="visual">）を <img> に置き換える。
+ */
+const effects = [
+	{
+		id: 'effect-drawing',
+		visual: EffectDrawing,
+		no: '01',
+		agent: '図面AIエージェント',
+		headline: '図面まわりの手作業を、確認する仕事へ。',
+		problem: '図面から部品を拾って転記し、見積りにまとめる。図面のチェックは担当者の目と経験頼み。',
+		rows: [
+			{
+				label: '時間',
+				text: '図面から部品表や見積りへの転記・拾い出しが、手作業から「AIの結果を確認・修正する作業」に変わります。見積りの準備にかかる時間の短縮が期待できます。',
+			},
+			{
+				label: '品質・リスク',
+				text: '設計基準や過去の不具合に照らして確認する観点がそろい、見落としの低減が期待できます。改訂前後の違いを一覧にすれば、確認漏れや旧版での手配ミスの低減にもつながります。',
+			},
+			{
+				label: '属人性',
+				text: '図面の読み方や基準の使い方が、個人の経験から組織の仕組みへ。担当者による確認の差の縮小が期待できます。',
+			},
+		],
+	},
+	{
+		id: 'effect-schedule',
+		visual: EffectSchedule,
+		no: '02',
+		agent: '工程管理AIエージェント',
+		headline: '日程と人員の組み直しを、確認する仕事へ。',
+		problem:
+			'納期遅れや欠員のたびに、日程と人員を手で組み直す。誰をどの工程に回すかが、ベテランの頭の中にある。',
+		rows: [
+			{
+				label: '時間',
+				text: '納期変更の影響確認や、日程・人員の組み直しが、手作業から「AIの案を確認して承認する作業」に変わります。組み直しにかかる手間の削減が期待できます。',
+			},
+			{
+				label: '品質・リスク',
+				text: '遅れの影響を日付の上で早めに把握でき、組立・出荷の遅れにつながる見落としの低減が期待できます。出勤とスキルの範囲で案をつくるため、無理のある配置の低減にもつながります。',
+			},
+			{
+				label: '属人性',
+				text: '「誰をどの工程に回すか」が、ベテランの頭の中から見える形に。重要な工程を担当できる人の偏りも把握しやすくなり、属人化を見直す材料になります。',
+			},
+		],
+	},
+	{
+		id: 'effect-order',
+		visual: EffectOrder,
+		no: '03',
+		agent: '生産計画・発注予測AIエージェント',
+		headline: '発注判断を、勘から根拠へ。',
+		problem: '発注の判断が担当者の経験頼み。仕入先ごとの遅延のクセを見越した発注が、属人化している。',
+		rows: [
+			{
+				label: '時間',
+				text: '所要の計算や、発注の要否・時期の検討が、手作業から「根拠を確認して判断する作業」に変わります。発注業務にかかる手間の削減が期待できます。',
+			},
+			{
+				label: '品質・リスク',
+				text: '仕入先ごとの遅延傾向を見込んだ発注期限を示すことで、発注遅れによる欠品や、過剰在庫のリスクの低減が期待できます。',
+			},
+			{
+				label: '属人性',
+				text: '発注判断が、担当者の経験と記憶から、実績データと根拠にもとづく判断へ。担当者による判断の差の縮小が期待できます。',
+			},
+		],
+	},
+];
+---
+
+<section class="effect" id="effect" aria-labelledby="effect-heading">
+	<p class="ghost" aria-hidden="true">EFFECT</p>
+
+	<div class="container">
+		<header class="heading">
+			<h2 class="heading__ja" id="effect-heading">導入で期待できる効果</h2>
+		</header>
+
+		<ol class="list">
+			{
+				effects.map((e) => (
+					<li class="block" id={e.id}>
+						<div class="block__top">
+						<header class="block__head">
+							<p class="block__label">
+								<span class="block__no">{e.no}</span>
+								<span>{e.agent}　期待できる効果</span>
+							</p>
+							<h3 class="block__headline">{e.headline}</h3>
+							<p class="problem">
+								<span class="problem__tag">課題</span>
+								<span>{e.problem}</span>
+							</p>
+						</header>
+
+						<figure class="visual">
+							<div class="visual__frame">
+								<e.visual />
+							</div>
+							<figcaption>※ イメージ図</figcaption>
+						</figure>
+						</div>
+
+						<dl class="rows">
+							{e.rows.map((r) => (
+								<div class="rows__item">
+									<dt>{r.label}</dt>
+									<dd>{r.text}</dd>
+								</div>
+							))}
+						</dl>
+
+					</li>
+				))
+			}
+		</ol>
+
+		<p class="disclaimer">
+			上記は設計上の狙いにもとづく期待であり、実績や効果を保証するものではありません。実際の効果は、業務・データの状態・運用により異なります。導入前に評価の指標を決め、実データで測定します。AIの出力には誤りが含まれる場合があります。
+		</p>
+	</div>
+</section>
+
+<style>
+	.effect {
+		position: relative;
+		overflow: hidden;
+		padding: 104px 24px 112px;
+		background: #fff;
+	}
+
+	/* 背景の大きな英字（左寄せ） */
+	.ghost {
+		position: absolute;
+		top: 24px;
+		left: -1vw;
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(3rem, 13vw, 10rem);
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		line-height: 1;
+		opacity: 0.1;
+		white-space: nowrap;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.container {
+		position: relative;
+		max-width: 960px;
+		margin: 0 auto;
+	}
+
+	.heading {
+		margin-bottom: 48px;
+		text-align: center;
+	}
+
+	.heading__ja {
+		margin: clamp(32px, 6vw, 72px) 0 0;
+		color: var(--color-primary);
+		font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+		font-weight: 800;
+		letter-spacing: 0.04em;
+	}
+
+	.list {
+		display: grid;
+		gap: 28px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.block {
+		padding: 40px 44px 44px;
+		border-radius: 20px;
+		background: var(--color-surface);
+		scroll-margin-top: 24px;
+	}
+
+	.block__top {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 340px;
+		gap: 36px;
+		align-items: center;
+	}
+
+	.visual {
+		margin: 0;
+	}
+
+	.visual__frame {
+		padding: 10px;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 10px 28px -16px rgb(52 51 194 / 0.35);
+	}
+
+	.visual__frame :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.visual figcaption {
+		margin-top: 8px;
+		color: var(--color-gray);
+		font-size: 0.7rem;
+		text-align: right;
+	}
+
+	.block__label {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0;
+		color: var(--color-gray);
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.block__no {
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+	}
+
+	.block__headline {
+		margin: 14px 0 0;
+		font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.problem {
+		display: flex;
+		gap: 14px;
+		align-items: baseline;
+		margin: 22px 0 0;
+		padding: 16px 18px;
+		border-radius: 12px;
+		background: #fff;
+		font-size: 0.85rem;
+		line-height: 1.9;
+	}
+
+	.problem__tag {
+		flex: none;
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	/* 期待できる効果（時間／品質・リスク／属人性） */
+	.rows {
+		margin: 28px 0 0;
+	}
+
+	.rows__item {
+		display: grid;
+		grid-template-columns: 148px minmax(0, 1fr);
+		gap: 24px;
+		padding: 20px 0;
+		border-top: 1px solid rgb(52 51 194 / 0.16);
+	}
+
+	.rows__item:last-child {
+		border-bottom: 1px solid rgb(52 51 194 / 0.16);
+	}
+
+	.rows dt {
+		color: var(--color-primary);
+		font-size: 0.95rem;
+		font-weight: 800;
+		line-height: 1.8;
+	}
+
+	.rows dd {
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.95;
+	}
+
+	.disclaimer {
+		margin: 32px 0 0;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+		line-height: 1.9;
+	}
+
+	@media (max-width: 720px) {
+		.effect {
+			padding: 72px 20px 80px;
+		}
+
+		.heading {
+			margin-bottom: 32px;
+		}
+
+		.block {
+			padding: 28px 22px 32px;
+		}
+
+		.block__top {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+
+		.rows__item {
+			grid-template-columns: 1fr;
+			gap: 4px;
+			padding: 16px 0;
+		}
+	}
+</style>

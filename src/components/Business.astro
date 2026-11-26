@@ -37,27 +37,32 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 
 			<ul class="list">
 				{
-					services.map((s) => (
-						<li class="item" id={s.id}>
-							<div class:list={['item__thumb', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
-								<img src={s.image} alt="" loading="lazy" decoding="async" />
-							</div>
-							<div class="item__head">
-								<div class:list={['item__hover', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
-									<img src={s.image} alt="" loading="lazy" decoding="async" />
-								</div>
-								<span class="item__icon" aria-hidden="true">
-									<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-								</span>
-								<h3 class="item__title">{s.title}</h3>
-							</div>
-							<div class="item__body">
-								{s.body.map((p) => (
-									<p>{p}</p>
-								))}
-							</div>
-						</li>
-					))
+					services.map((s) => {
+						const Tag = s.href ? 'a' : 'div';
+						return (
+							<li class="item" id={s.id}>
+								<Tag class="item__inner" href={s.href}>
+									<div class:list={['item__thumb', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
+										<img src={s.image} alt="" loading="lazy" decoding="async" />
+									</div>
+									<div class="item__head">
+										<div class:list={['item__hover', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
+											<img src={s.image} alt="" loading="lazy" decoding="async" />
+										</div>
+										<span class="item__icon" aria-hidden="true">
+											<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+										</span>
+										<h3 class="item__title">{s.title}</h3>
+									</div>
+									<div class="item__body">
+										{s.body.map((p) => (
+											<p>{p}</p>
+										))}
+									</div>
+								</Tag>
+							</li>
+						);
+					})
 				}
 			</ul>
 		</div>
@@ -201,25 +206,39 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 	}
 
 	.item {
+		margin: 0 -24px;
+		border-bottom: 1px solid rgb(31 33 64 / 0.12);
+	}
+
+	.item__inner {
 		display: grid;
 		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.25fr);
 		gap: 32px;
 		align-items: center;
-		margin: 0 -24px;
 		padding: 40px 24px;
-		border-bottom: 1px solid rgb(31 33 64 / 0.12);
 		border-radius: 0;
+		color: inherit;
 		transition:
 			background-color 0.25s,
 			box-shadow 0.25s,
 			border-radius 0.25s;
 	}
 
-	.item:hover {
-		border-radius: 16px;
+	.item:hover,
+	.item:focus-within {
 		border-bottom-color: transparent;
+	}
+
+	.item:hover .item__inner,
+	.item:focus-within .item__inner {
+		border-radius: 16px;
 		background: #fff;
 		box-shadow: 0 8px 28px rgb(52 51 194 / 0.1);
+	}
+
+	a.item__inner:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 4px;
 	}
 
 	/* モバイル／タッチ端末用のサムネイル（PC ではホバー用のサムネイルを使う） */
@@ -317,7 +336,8 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 		transition: transform 0.25s;
 	}
 
-	.item:hover .item__icon {
+	.item:hover .item__icon,
+	.item:focus-within .item__icon {
 		transform: translateX(4px);
 	}
 
@@ -349,9 +369,12 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 		}
 
 		.item {
+			margin: 0 -16px;
+		}
+
+		.item__inner {
 			grid-template-columns: 1fr;
 			gap: 16px;
-			margin: 0 -16px;
 			padding: 28px 16px;
 		}
 	}

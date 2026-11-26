@@ -1,0 +1,51 @@
+---
+/** 図面AIエージェントのイメージ図：図面 → 部品表・見積り → 人が確認 */
+---
+
+<svg viewBox="0 0 360 260" role="img" aria-label="図面から部品表・見積りを作り、人が確認するイメージ図" xmlns="http://www.w3.org/2000/svg">
+	<!-- 図面 -->
+	<rect x="20" y="36" width="134" height="176" rx="8" fill="#f6f7fd" stroke="#c9cbee" />
+	<circle cx="66" cy="96" r="22" fill="none" stroke="#3433c2" stroke-width="2" />
+	<circle cx="66" cy="96" r="8" fill="none" stroke="#3433c2" stroke-width="1.5" />
+	<rect x="98" y="76" width="40" height="40" rx="3" fill="none" stroke="#3433c2" stroke-width="2" />
+	<path d="M36 150h104M36 145v10M140 145v10" stroke="#8a8ddb" stroke-width="1.5" fill="none" />
+	<path d="M36 172h70M36 184h92M36 196h52" stroke="#c9cbee" stroke-width="3" stroke-linecap="round" />
+	<g fill="#3433c2">
+		<circle cx="66" cy="62" r="8" />
+		<circle cx="118" cy="62" r="8" />
+		<circle cx="88" cy="140" r="8" />
+	</g>
+	<g fill="#fff" font-size="10" font-weight="700" text-anchor="middle">
+		<text x="66" y="65.5">1</text>
+		<text x="118" y="65.5">2</text>
+		<text x="88" y="143.5">3</text>
+	</g>
+	<text x="87" y="236" font-size="11" font-weight="700" fill="#5a5d63" text-anchor="middle">図面</text>
+
+	<!-- 矢印 -->
+	<path d="M160 124h28m-7-7 7 7-7 7" fill="none" stroke="#3433c2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+
+	<!-- 部品表・見積り -->
+	<rect x="194" y="36" width="146" height="176" rx="8" fill="#fff" stroke="#c9cbee" />
+	<path d="M194 44a8 8 0 0 1 8-8h130a8 8 0 0 1 8 8v16H194z" fill="#3433c2" />
+	<text x="267" y="53" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">部品表・見積り</text>
+
+	<g stroke-linecap="round">
+		<!-- 行1 -->
+		<path d="M206 82h54M206 91h34" stroke="#c9cbee" stroke-width="3" />
+		<path d="m314 84 4 4 8-9" fill="none" stroke="#2f9e6f" stroke-width="2.2" stroke-linejoin="round" />
+		<!-- 行2 -->
+		<path d="M206 114h60M206 123h40" stroke="#c9cbee" stroke-width="3" />
+		<path d="m314 116 4 4 8-9" fill="none" stroke="#2f9e6f" stroke-width="2.2" stroke-linejoin="round" />
+	</g>
+	<!-- 行3：要確認 -->
+	<rect x="200" y="136" width="134" height="30" rx="6" fill="#fff3d6" />
+	<path d="M206 146h50M206 155h32" stroke="#e8c36a" stroke-width="3" stroke-linecap="round" />
+	<rect x="282" y="144" width="46" height="16" rx="8" fill="#e8a317" />
+	<text x="305" y="155.5" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">要確認</text>
+	<!-- 行4 -->
+	<path d="M206 182h56M206 191h36" stroke="#c9cbee" stroke-width="3" stroke-linecap="round" />
+	<path d="m314 184 4 4 8-9" fill="none" stroke="#2f9e6f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+	<text x="267" y="236" font-size="11" font-weight="700" fill="#5a5d63" text-anchor="middle">AIが抽出し、人が確認</text>
+</svg>

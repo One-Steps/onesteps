@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from './PageHeader.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	/** パンくずの現在ページ名 */
+	crumb: string;
+	noindex?: boolean;
+}
+
+const { title, description, crumb, noindex = false } = Astro.props;
+---
+
+<Base title={title} description={description} noindex={noindex}>
+	<div class="shell">
+		<PageHeader />
+		<main class="page">
+			<nav class="crumb" aria-label="パンくずリスト">
+				<a href="/">ホーム</a>
+				<span aria-hidden="true">›</span>
+				<span aria-current="page">{crumb}</span>
+			</nav>
+
+			<div class="grid">
+				<div class="left">
+					<slot name="left" />
+				</div>
+				<div class="right">
+					<slot />
+				</div>
+			</div>
+		</main>
+	</div>
+	<Footer />
+</Base>
+
+<style>
+	.shell {
+		background: #fff;
+	}
+
+	.page {
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 8px 24px 112px;
+	}
+
+	.crumb {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+		margin-bottom: 36px;
+		color: var(--color-gray);
+		font-size: 0.78rem;
+	}
+
+	.crumb a {
+		color: inherit;
+	}
+
+	.crumb a:hover {
+		color: var(--color-primary);
+	}
+
+	.crumb [aria-current] {
+		color: var(--color-primary);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 460px;
+		gap: 56px;
+		align-items: start;
+	}
+
+	/* 右のフォームは、スクロールしても見える位置に残す */
+	.right {
+		position: sticky;
+		top: 24px;
+	}
+
+	@media (max-width: 960px) {
+		.page {
+			padding: 0 20px 80px;
+		}
+
+		.grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 36px;
+		}
+
+		.right {
+			position: static;
+		}
+	}
+</style>
