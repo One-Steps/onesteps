@@ -1,0 +1,409 @@
+---
+/**
+ * ガイドツアーの再生部品。撮影した画面の画像に、指す要素の枠と吹き出しを重ねて「次へ」で進める。
+ * サーバーでは全ステップの画像と文言を縦に並べて出す (JavaScript が動かなくても読める)。
+ * スクリプトが動いたら 1 ステップずつの表示に切り替える
+ */
+import type { TourJson } from '../../lib/tour/types';
+
+interface Props {
+	tour: TourJson;
+}
+
+const { tour } = Astro.props;
+const src = (image: string) => `/tours/${tour.slug}/${image}`;
+const total = tour.steps.length;
+const { width, height } = tour.viewport;
+---
+
+<div class="tour" data-tour-player data-tour={JSON.stringify(tour)}>
+	<ol class="tour__static">
+		{
+			tour.steps.map((s, i) => (
+				<li class="tour__static-step">
+					<img src={src(s.image)} alt="" width={width} height={height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+					<p>
+						<span class="tour__count">{i + 1} / {total}</span>
+						{s.body}
+					</p>
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="tour__stage" hidden>
+		<div class="tour__frame">
+			<img class="tour__img" src={src(tour.steps[0]!.image)} alt="" width={width} height={height} decoding="async" />
+			<div class="tour__ring" aria-hidden="true"></div>
+			<div class="tour__bubble" role="group" aria-live="polite">
+				<p class="tour__body"></p>
+				<div class="tour__nav">
+					<button type="button" class="tour__prev" aria-label="前のステップ">＜</button>
+					<span class="tour__count" aria-hidden="true"></span>
+					<button type="button" class="tour__next">次へ ＞</button>
+				</div>
+			</div>
+
+			{
+				tour.intro && (
+					<div class="tour__modal tour__intro" role="dialog" aria-labelledby="tour-intro-heading" hidden>
+						<h3 id="tour-intro-heading">{tour.intro.heading}</h3>
+						<p>{tour.intro.body}</p>
+						<button type="button" class="tour__btn tour__btn--solid tour__start">はじめる</button>
+					</div>
+				)
+			}
+
+			<div class="tour__modal tour__outro" role="dialog" aria-labelledby="tour-outro-heading" hidden>
+				<h3 id="tour-outro-heading">{tour.outro.heading}</h3>
+				<p>{tour.outro.body}</p>
+				<div class="tour__ctas">
+					{tour.outro.ctas.map((c) => <a class="tour__btn tour__btn--solid" href={c.href}>{c.label}</a>)}
+				</div>
+				<div class="tour__outro-nav">
+					<button type="button" class="tour__back" aria-label="前のステップ">＜</button>
+					<button type="button" class="tour__btn tour__restart">最初に戻る</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { parseStepHash, stepHash } from '../../lib/tour/hash';
+	import { placeBubble } from '../../lib/tour/placement';
+	import type { TourJson } from '../../lib/tour/types';
+
+	/** この幅より狭いときは、吹き出しを画像の下に置く */
+	const NARROW = '(max-width: 767px)';
+
+	function setup(root: HTMLElement) {
+		const tour = JSON.parse(root.dataset.tour ?? '') as TourJson;
+		const total = tour.steps.length;
+		const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+		const stage = $<HTMLElement>('.tour__stage');
+		const img = $<HTMLImageElement>('.tour__img');
+		const ring = $<HTMLElement>('.tour__ring');
+		const bubble = $<HTMLElement>('.tour__bubble');
+		const body = $<HTMLElement>('.tour__body');
+		const count = $<HTMLElement>('.tour__nav .tour__count');
+		const prev = $<HTMLButtonElement>('.tour__prev');
+		const intro = root.querySelector<HTMLElement>('.tour__intro');
+		const outro = $<HTMLElement>('.tour__outro');
+		const narrow = window.matchMedia(NARROW);
+		const src = (i: number) => `/tours/${tour.slug}/${tour.steps[i]!.image}`;
+
+		// -1: 最初の説明、0..total-1: ステップ、total: 最後
+		const fromHash = location.hash ? parseStepHash(location.hash, total) : null;
+		let index = fromHash !== null && location.hash === stepHash(fromHash) ? fromHash : intro ? -1 : 0;
+
+		function place() {
+			const step = tour.steps[index];
+			if (!step) return;
+			const scale = img.clientWidth / tour.viewport.width;
+			const t = step.target && {
+				x: step.target.x * scale,
+				y: step.target.y * scale,
+				width: step.target.width * scale,
+				height: step.target.height * scale,
+			};
+			ring.hidden = !t;
+			if (t) Object.assign(ring.style, { left: `${t.x}px`, top: `${t.y}px`, width: `${t.width}px`, height: `${t.height}px` });
+
+			bubble.classList.toggle('is-below', narrow.matches);
+			if (narrow.matches) {
+				bubble.style.left = bubble.style.top = '';
+				bubble.dataset.side = 'none';
+				return;
+			}
+			const frame = { width: img.clientWidth, height: img.clientHeight };
+			const p = placeBubble(t, { width: bubble.offsetWidth, height: bubble.offsetHeight }, frame);
+			bubble.style.left = `${p.x}px`;
+			bubble.style.top = `${p.y}px`;
+			bubble.dataset.side = p.side;
+			// 矢印は指す要素の中心に向ける (吹き出しの端からは 16px 以上離す)
+			if (t && (p.side === 'top' || p.side === 'bottom')) {
+				const a = t.x + t.width / 2 - p.x;
+				bubble.style.setProperty('--arrow', `${Math.max(16, Math.min(a, bubble.offsetWidth - 16))}px`);
+			} else if (t) {
+				const a = t.y + t.height / 2 - p.y;
+				bubble.style.setProperty('--arrow', `${Math.max(16, Math.min(a, bubble.offsetHeight - 16))}px`);
+			}
+		}
+
+		function render() {
+			const inStep = index >= 0 && index < total;
+			if (intro) intro.hidden = index !== -1;
+			outro.hidden = index !== total;
+			bubble.hidden = !inStep;
+			ring.hidden = !inStep;
+			const shown = Math.max(0, Math.min(index, total - 1));
+			if (img.getAttribute('src') !== src(shown)) img.src = src(shown);
+			if (shown + 1 < total) new Image().src = src(shown + 1);
+			if (inStep) {
+				body.textContent = tour.steps[index]!.body;
+				count.textContent = `${index + 1} / ${total}`;
+				prev.hidden = index === 0;
+				history.replaceState(null, '', stepHash(index));
+				if (img.complete) place();
+			}
+		}
+
+		const go = (i: number) => {
+			index = Math.max(intro ? -1 : 0, Math.min(i, total));
+			render();
+		};
+
+		img.addEventListener('load', () => place());
+		window.addEventListener('resize', () => place());
+		narrow.addEventListener('change', () => place());
+		$<HTMLButtonElement>('.tour__next').addEventListener('click', () => go(index + 1));
+		prev.addEventListener('click', () => go(index - 1));
+		intro?.querySelector('.tour__start')?.addEventListener('click', () => go(0));
+		$<HTMLButtonElement>('.tour__back').addEventListener('click', () => go(total - 1));
+		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => go(intro ? -1 : 0));
+		document.addEventListener('keydown', (e) => {
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
+			if (e.key === 'ArrowRight') go(index + 1);
+			else if (e.key === 'ArrowLeft') go(index - 1);
+		});
+
+		$<HTMLElement>('.tour__static').hidden = true;
+		stage.hidden = false;
+		render();
+	}
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-tour-player]')) setup(root);
+</script>
+
+<style>
+	.tour {
+		--tour-accent: var(--color-primary);
+		font-family: var(--font-sans);
+	}
+
+	/* ---------- JavaScript が無いときの縦並び ---------- */
+	.tour__static {
+		display: grid;
+		gap: 32px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tour__static img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid #dfe1ee;
+		border-radius: 12px;
+	}
+	.tour__static p {
+		margin: 12px 0 0;
+		line-height: 1.7;
+	}
+	.tour__static .tour__count {
+		margin-right: 12px;
+		color: var(--tour-accent);
+		font-weight: 700;
+	}
+
+	/* ---------- 1 ステップずつの表示 ---------- */
+	.tour__frame {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid #dfe1ee;
+		border-radius: 12px;
+		background: #fff;
+		box-shadow: 0 12px 40px -24px rgb(52 51 194 / 0.45);
+	}
+	.tour__img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.tour__ring {
+		position: absolute;
+		border: 3px solid var(--tour-accent);
+		border-radius: 6px;
+		box-shadow: 0 0 0 4px rgb(52 51 194 / 0.18);
+		pointer-events: none;
+	}
+	.tour__ring[hidden],
+	.tour__bubble[hidden],
+	.tour__modal[hidden] {
+		display: none;
+	}
+
+	.tour__bubble {
+		--arrow: 50%;
+		position: absolute;
+		z-index: 2;
+		width: min(340px, calc(100% - 24px));
+		padding: 16px 18px 12px;
+		border-radius: 14px;
+		background: #23252e;
+		color: #fff;
+		box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+	}
+	.tour__bubble::before {
+		position: absolute;
+		width: 14px;
+		height: 14px;
+		background: inherit;
+		content: '';
+		transform: rotate(45deg);
+	}
+	.tour__bubble[data-side='bottom']::before {
+		top: -7px;
+		left: calc(var(--arrow) - 7px);
+	}
+	.tour__bubble[data-side='top']::before {
+		bottom: -7px;
+		left: calc(var(--arrow) - 7px);
+	}
+	.tour__bubble[data-side='right']::before {
+		top: calc(var(--arrow) - 7px);
+		left: -7px;
+	}
+	.tour__bubble[data-side='left']::before {
+		top: calc(var(--arrow) - 7px);
+		right: -7px;
+	}
+	.tour__bubble[data-side='center']::before,
+	.tour__bubble[data-side='none']::before {
+		display: none;
+	}
+	.tour__body {
+		margin: 0;
+		font-size: 0.95rem;
+		line-height: 1.7;
+	}
+	.tour__nav {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 12px;
+	}
+	.tour__nav .tour__count {
+		margin-right: auto;
+		color: rgb(255 255 255 / 0.75);
+		font-size: 0.85rem;
+	}
+	.tour__nav button,
+	.tour__back {
+		border: 0;
+		border-radius: 8px;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.tour__prev {
+		order: -1;
+		padding: 6px 10px;
+		background: rgb(255 255 255 / 0.12);
+		color: #fff;
+	}
+	.tour__prev[hidden] {
+		display: none;
+	}
+	.tour__next {
+		padding: 8px 16px;
+		background: var(--tour-accent);
+		color: #fff;
+	}
+	.tour__next:hover {
+		background: var(--color-primary-dark);
+	}
+
+	/* 狭い画面: 吹き出しは画像の下 (枠は画像の上に残す) */
+	.tour__bubble.is-below {
+		position: static;
+		width: auto;
+		border-radius: 0;
+	}
+
+	/* ---------- 最初と最後のモーダル ---------- */
+	.tour__modal {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 16px;
+		padding: 24px;
+		background: rgb(31 33 64 / 0.55);
+		text-align: center;
+	}
+	.tour__modal > * {
+		max-width: 560px;
+	}
+	.tour__modal h3,
+	.tour__modal p {
+		margin: 0;
+		color: #fff;
+	}
+	.tour__modal h3 {
+		font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+		line-height: 1.5;
+	}
+	.tour__modal p {
+		line-height: 1.8;
+	}
+	.tour__ctas {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+	}
+	.tour__btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 12px 24px;
+		border: 1px solid rgb(255 255 255 / 0.7);
+		border-radius: 999px;
+		background: transparent;
+		color: #fff;
+		font: inherit;
+		font-weight: 700;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.tour__btn--solid {
+		border-color: var(--tour-accent);
+		background: var(--tour-accent);
+	}
+	.tour__btn--solid:hover {
+		background: var(--color-primary-dark);
+	}
+	.tour__outro-nav {
+		display: flex;
+		gap: 12px;
+	}
+	.tour__back {
+		padding: 10px 16px;
+		background: rgb(255 255 255 / 0.15);
+		color: #fff;
+	}
+
+	/* 狭い画面では、最初と最後の説明も画像に重ねず下に出す (画像が小さく文字が収まらないため) */
+	@media (max-width: 767px) {
+		.tour__modal {
+			position: static;
+			background: #23252e;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.tour__ring,
+		.tour__bubble {
+			transition:
+				left 0.2s ease,
+				top 0.2s ease,
+				width 0.2s ease,
+				height 0.2s ease;
+		}
+	}
+</style>
