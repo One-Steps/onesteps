@@ -13,6 +13,9 @@ if (!from) {
 	process.exit(1);
 }
 
+// サイト内のパスだけ (src/lib/tour/validate.ts の isInternalHref と同じ規則)
+const INTERNAL_HREF = /^\/(?![\/\\])[^\s\\\x00-\x1f]*$/;
+
 const fail = (message) => {
 	console.error(`取り込めません: ${message}`);
 	process.exit(1);
@@ -22,7 +25,7 @@ const tour = JSON.parse(await readFile(resolve(from, 'tour.json'), 'utf8'));
 if (tour.version !== 1) fail(`対応していない形式の版です: ${tour.version}`);
 if (typeof tour.slug !== 'string' || !/^[a-z0-9-]+$/.test(tour.slug)) fail(`slug が正しくありません: ${tour.slug}`);
 for (const c of tour.outro?.ctas ?? []) {
-	if (typeof c.href !== 'string' || !c.href.startsWith('/') || c.href.startsWith('//')) fail(`最後のボタンの行き先がサイト内ではありません: ${c.href}`);
+	if (typeof c.href !== 'string' || !INTERNAL_HREF.test(c.href)) fail(`最後のボタンの行き先がサイト内ではありません: ${c.href}`);
 }
 for (const s of tour.steps ?? []) {
 	if (!/^\d{2}\.webp$/.test(s.image ?? '')) fail(`画像の名前が正しくありません: ${s.image}`);

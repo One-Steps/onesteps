@@ -1,8 +1,12 @@
 import type { TourJson } from './types';
 
-/** サイト内のパスだけを許す (外部 URL や // で始まるプロトコル相対 URL、javascript: を通さない) */
+/**
+ * サイト内のパスだけを許す (外部 URL、// で始まるプロトコル相対 URL、javascript: を通さない)。
+ * ブラウザは \ を / と読み、タブや改行を捨てるので、/\evil や /<タブ>/evil も外部サイトへの抜け道として拒否する
+ */
+const INTERNAL_HREF = /^\/(?![\/\\])[^\s\\\x00-\x1f]*$/;
 export function isInternalHref(href: string): boolean {
-	return href.startsWith('/') && !href.startsWith('//');
+	return INTERNAL_HREF.test(href);
 }
 
 const IMAGE_NAME = /^\d{2}\.webp$/;

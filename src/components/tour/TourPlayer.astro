@@ -149,7 +149,8 @@ const { width, height } = tour.viewport;
 				count.textContent = `${index + 1} / ${total}`;
 				prev.hidden = index === 0;
 				history.replaceState(null, '', stepHash(index));
-				if (img.complete) place();
+				// 画像には width / height 属性があるので、読み込み前でも表示の大きさは決まっている。読み込みを待たずに置く
+				place();
 			}
 		}
 
