@@ -23,6 +23,8 @@ interface Solution {
 	features: Feature[];
 	notes?: string[];
 	cta: { label: string; href: string };
+	/** 主ボタンの横に出す控えめな 2 つ目のボタン（任意） */
+	secondaryCta?: { label: string; href: string };
 	/** CTA の下に出す注記 */
 	caption?: string;
 	image?: string;
@@ -59,7 +61,8 @@ const solutions: Solution[] = [
 			'お客様の図面・基準・単価データに合わせて、個別に構築します。',
 			'AIの読み取りには誤りが含まれる場合があるため、人が確認・修正することを前提に設計します。',
 		],
-		cta: { label: 'ご相談・デモのご依頼', href: '/contact' },
+		cta: { label: 'デモ画面を見る', href: '/demos/floor-heating-planner' },
+		secondaryCta: { label: 'ご相談・デモのご依頼', href: '/contact' },
 	},
 	{
 		id: 'schedule-agent',
@@ -165,10 +168,15 @@ const solutions: Solution[] = [
 								</div>
 							)}
 
-							<a class="cta" href={s.cta.href}>
-								<span>{s.cta.label}</span>
-								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-							</a>
+							<div class="cta-group">
+								<a class="cta" href={s.cta.href}>
+									<span>{s.cta.label}</span>
+									<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+								</a>
+								{s.secondaryCta && (
+									<a class="cta-sub" href={s.secondaryCta.href}>{s.secondaryCta.label}</a>
+								)}
+							</div>
 
 							{s.caption && <p class="caption">{s.caption}</p>}
 						</div>
@@ -363,12 +371,27 @@ const solutions: Solution[] = [
 	}
 
 	/* ボタン */
+	.cta-group {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 24px;
+		margin-top: 30px;
+	}
+
+	.cta-sub {
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
 	.cta {
 		display: inline-flex;
 		align-items: center;
 		gap: 14px;
 		height: 52px;
-		margin-top: 30px;
 		padding: 0 22px 0 28px;
 		border: 1.5px solid var(--color-primary);
 		border-radius: 999px;
