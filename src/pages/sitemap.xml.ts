@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getNewsYears, getPublicPosts } from '../lib/cms/news';
 import { getCategories } from '../lib/cms/categories';
+import { demos } from '../config/demos';
 
 export const prerender = false;
 
@@ -18,6 +19,8 @@ export const GET: APIRoute = async ({ site }) => {
 		{ path: '/ai-for-manufacturing' },
 		{ path: '/ai-for-manufacturing/download' },
 		{ path: '/contact' },
+		{ path: '/demos' },
+		...demos.map((d) => ({ path: `/demos/${d.slug}` })),
 		{ path: '/exhibitions' },
 		{ path: '/news', lastmod: posts[0]?.updatedAt },
 		...categories.map((c) => ({ path: `/news/category/${c.slug}` })),

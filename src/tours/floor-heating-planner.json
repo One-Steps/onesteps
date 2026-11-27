@@ -1,0 +1,133 @@
+{
+	"version": 1,
+	"slug": "floor-heating-planner",
+	"title": "図面から床暖房の割付と概算見積り",
+	"viewport": {
+		"width": 1440,
+		"height": 900
+	},
+	"intro": {
+		"heading": "図面から床暖房の割付と概算見積り",
+		"body": "図面 PDF から敷設範囲を読み取り、マットの割付と概算見積りまでを出すデモです。AI が読み、人が確かめ、計算は決まったルールで行います。"
+	},
+	"outro": {
+		"heading": "御社の図面業務に合わせて、つくります",
+		"body": "読み取る図面、社内の基準、単価表に合わせて、同じ仕組みを個別に開発します。",
+		"ctas": [
+			{
+				"label": "自社の図面業務で相談する",
+				"href": "/contact?type=ai-for-construction"
+			}
+		]
+	},
+	"steps": [
+		{
+			"id": "select-drawing",
+			"image": "01.webp",
+			"target": {
+				"x": 1094,
+				"y": 510,
+				"width": 113,
+				"height": 35
+			},
+			"body": "スキャンした画像だけの図面も読めます。サンプルの図面を選びます。",
+			"action": "click"
+		},
+		{
+			"id": "run-ai",
+			"image": "02.webp",
+			"target": {
+				"x": 979,
+				"y": 275,
+				"width": 138,
+				"height": 43
+			},
+			"body": "AI が図面から部屋の名前と形を読み取ります。",
+			"action": "click"
+		},
+		{
+			"id": "ai-notes",
+			"image": "03.webp",
+			"target": {
+				"x": 979,
+				"y": 407,
+				"width": 400,
+				"height": 286
+			},
+			"body": "寸法線が無いところなど、推定した箇所は理由を添えて示します。人が確かめるべき点が分かります。",
+			"action": "look"
+		},
+		{
+			"id": "add-area",
+			"image": "04.webp",
+			"target": {
+				"x": 61,
+				"y": 277,
+				"width": 96,
+				"height": 31
+			},
+			"body": "床暖房を敷く範囲は、図面の上で描いたり頂点を動かしたりして直せます。",
+			"action": "click"
+		},
+		{
+			"id": "area-drawn",
+			"image": "05.webp",
+			"target": {
+				"x": 1230,
+				"y": 213,
+				"width": 149,
+				"height": 43
+			},
+			"body": "範囲を決めたら、計画を作ります。",
+			"action": "click"
+		},
+		{
+			"id": "plan-options",
+			"image": "06.webp",
+			"target": {
+				"x": 979,
+				"y": 275,
+				"width": 400,
+				"height": 214
+			},
+			"body": "マットの置き方を複数の基準で計算し、敷設率・枚数・金額で見比べられます。",
+			"action": "look"
+		},
+		{
+			"id": "mat-layout",
+			"image": "07.webp",
+			"target": {
+				"x": 62,
+				"y": 145,
+				"width": 888,
+				"height": 610
+			},
+			"body": "どのマットをどこに置くか、温水の系統まで図にします。",
+			"action": "look"
+		},
+		{
+			"id": "bom",
+			"image": "08.webp",
+			"target": {
+				"x": 629,
+				"y": 109,
+				"width": 750,
+				"height": 681
+			},
+			"body": "必要な部材と数量、金額をまとめます。根拠のない価格は「仮」と分けて表示します。",
+			"action": "look"
+		},
+		{
+			"id": "maker",
+			"image": "09.webp",
+			"target": {
+				"x": 979,
+				"y": 435,
+				"width": 400,
+				"height": 30
+			},
+			"body": "メーカーや機種を変えると、マット・部材・金額が組み直されます。",
+			"action": "input"
+		}
+	]
+}

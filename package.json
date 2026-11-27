@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "tour:import": "node scripts/import-tour.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",

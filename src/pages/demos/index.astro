@@ -1,0 +1,237 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Footer from '../../components/Footer.astro';
+import { demos } from '../../config/demos';
+
+export const prerender = true;
+
+// 業種タグでの絞り込みは、デモが 2 件以上になってから出す
+const tags = [...new Set(demos.flatMap((d) => d.tags))];
+const showFilter = demos.length >= 2 && tags.length >= 2;
+---
+
+<Base title="デモギャラリー" description="One StepSが業務に合わせてつくったAIの画面を、ガイドに沿ってご覧いただけます。">
+	<PageHeader />
+	<main>
+		<section class="hero">
+			<div class="hero__inner">
+				<h1 class="hero__title">DEMO GALLERY</h1>
+				<p class="hero__lead">デモギャラリー ／ 業務に合わせてつくったAIの画面を、ガイドに沿ってご覧いただけます。</p>
+				<div class="hero__line" aria-hidden="true"></div>
+			</div>
+		</section>
+
+		<div class="body">
+			{
+				showFilter && (
+					<div class="filter" role="group" aria-label="業種で絞り込む">
+						<button type="button" class="filter__btn is-active" data-tag="">すべて</button>
+						{tags.map((t) => <button type="button" class="filter__btn" data-tag={t}>{t}</button>)}
+					</div>
+				)
+			}
+
+			<ul class="cards">
+				{
+					demos.map((d) => (
+						<li data-tags={d.tags.join(',')}>
+							<a class="card" href={`/demos/${d.slug}`}>
+								<img class="card__img" src={d.thumbnail} alt="" width="1440" height="900" loading="lazy" decoding="async" />
+								<div class="card__body">
+									<ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>
+									<h2 class="card__title">{d.title}</h2>
+									<p class="card__summary">{d.summary}</p>
+									<span class="card__more">ガイドを見る →</span>
+								</div>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+
+			<p class="note">※ デモの画面・データ・メーカー名・価格はすべて架空です。</p>
+		</div>
+	</main>
+	<Footer />
+</Base>
+
+<script>
+	const buttons = document.querySelectorAll<HTMLButtonElement>('.filter__btn');
+	for (const b of buttons) {
+		b.addEventListener('click', () => {
+			const tag = b.dataset.tag ?? '';
+			for (const x of buttons) x.classList.toggle('is-active', x === b);
+			for (const li of document.querySelectorAll<HTMLElement>('.cards > li')) {
+				li.hidden = tag !== '' && !(li.dataset.tags ?? '').split(',').includes(tag);
+			}
+		});
+	}
+</script>
+
+<style>
+	.hero {
+		padding: 56px 24px 0;
+		background: linear-gradient(135deg, #e9e8f8 0%, #f3f4fb 60%);
+	}
+	.hero__inner {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+	.hero__title {
+		margin: 0;
+		width: fit-content;
+		font-size: clamp(2.6rem, 8vw, 5rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.04em;
+		background: linear-gradient(100deg, #2a29a3 0%, #3433c2 45%, #8f77f2 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+	}
+	.hero__lead {
+		margin: 16px 0 0;
+		color: #3d4060;
+		font-size: 0.85rem;
+	}
+	.hero__line {
+		position: relative;
+		height: 1px;
+		margin-top: 28px;
+		background: rgb(31 33 64 / 0.18);
+	}
+	.hero__line::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: -1px;
+		width: 56px;
+		height: 3px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #3433c2, #b79bf7);
+	}
+
+	.body {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 56px 24px 120px;
+	}
+
+	.filter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 32px;
+	}
+	.filter__btn {
+		padding: 8px 18px;
+		border: 1px solid rgb(31 33 64 / 0.2);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
+	.filter__btn.is-active {
+		border-color: var(--color-primary);
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 32px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cards > li[hidden] {
+		display: none;
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow: hidden;
+		border: 1px solid #dfe1ee;
+		border-radius: 16px;
+		background: #fff;
+		color: inherit;
+		text-decoration: none;
+		transition: box-shadow 0.2s ease, transform 0.2s ease;
+	}
+	.card:hover {
+		box-shadow: 0 16px 40px -24px rgb(52 51 194 / 0.5);
+		transform: translateY(-2px);
+	}
+	.card__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-bottom: 1px solid #dfe1ee;
+	}
+	.card__body {
+		display: grid;
+		gap: 10px;
+		padding: 20px 22px 24px;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tags li {
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--color-surface);
+		color: var(--color-primary);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.card__title {
+		margin: 0;
+		font-size: 1.1rem;
+		line-height: 1.5;
+	}
+	.card__summary {
+		margin: 0;
+		color: var(--color-gray);
+		font-size: 0.88rem;
+		line-height: 1.8;
+	}
+	.card__more {
+		color: var(--color-primary);
+		font-size: 0.88rem;
+		font-weight: 700;
+	}
+
+	.note {
+		margin: 40px 0 0;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+	}
+
+	@media (max-width: 860px) {
+		.hero {
+			padding: 40px 20px 0;
+		}
+		.body {
+			padding: 40px 20px 80px;
+		}
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.card {
+			transition: none;
+		}
+	}
+</style>
