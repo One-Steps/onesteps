@@ -47,22 +47,26 @@ const { width, height } = tour.viewport;
 			{
 				tour.intro && (
 					<div class="tour__modal tour__intro" role="dialog" aria-labelledby="tour-intro-heading" hidden>
-						<h3 id="tour-intro-heading">{tour.intro.heading}</h3>
-						<p>{tour.intro.body}</p>
-						<button type="button" class="tour__btn tour__btn--solid tour__start">はじめる</button>
+						<div class="tour__card">
+							<h3 id="tour-intro-heading">{tour.intro.heading}</h3>
+							<p>{tour.intro.body}</p>
+							<button type="button" class="tour__btn tour__btn--solid tour__start">はじめる</button>
+						</div>
 					</div>
 				)
 			}
 
 			<div class="tour__modal tour__outro" role="dialog" aria-labelledby="tour-outro-heading" hidden>
-				<h3 id="tour-outro-heading">{tour.outro.heading}</h3>
-				<p>{tour.outro.body}</p>
-				<div class="tour__ctas">
-					{tour.outro.ctas.map((c) => <a class="tour__btn tour__btn--solid" href={c.href}>{c.label}</a>)}
-				</div>
-				<div class="tour__outro-nav">
-					<button type="button" class="tour__back" aria-label="前のステップ">＜</button>
-					<button type="button" class="tour__btn tour__restart">最初に戻る</button>
+				<div class="tour__card">
+					<h3 id="tour-outro-heading">{tour.outro.heading}</h3>
+					<p>{tour.outro.body}</p>
+					<div class="tour__ctas">
+						{tour.outro.ctas.map((c) => <a class="tour__btn tour__btn--solid" href={c.href}>{c.label}</a>)}
+					</div>
+					<div class="tour__outro-nav">
+						<button type="button" class="tour__back" aria-label="前のステップ">＜</button>
+						<button type="button" class="tour__btn tour__restart">最初に戻る</button>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -184,6 +188,10 @@ const { width, height } = tour.viewport;
 	}
 
 	/* ---------- JavaScript が無いときの縦並び ---------- */
+	.tour__static[hidden],
+	.tour__stage[hidden] {
+		display: none;
+	}
 	.tour__static {
 		display: grid;
 		gap: 32px;
@@ -331,18 +339,25 @@ const { width, height } = tour.viewport;
 		display: grid;
 		place-content: center;
 		justify-items: center;
-		gap: 16px;
 		padding: 24px;
-		background: rgb(31 33 64 / 0.55);
+		background: rgb(31 33 64 / 0.62);
+		backdrop-filter: blur(2px);
 		text-align: center;
 	}
-	.tour__modal > * {
+	.tour__card {
+		display: grid;
+		justify-items: center;
+		gap: 16px;
 		max-width: 560px;
+		padding: 36px 40px 32px;
+		border-radius: 20px;
+		background: #fff;
+		box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
 	}
 	.tour__modal h3,
 	.tour__modal p {
 		margin: 0;
-		color: #fff;
+		color: var(--color-text);
 	}
 	.tour__modal h3 {
 		font-size: clamp(1.2rem, 2.6vw, 1.7rem);
@@ -362,18 +377,18 @@ const { width, height } = tour.viewport;
 		align-items: center;
 		justify-content: center;
 		padding: 12px 24px;
-		border: 1px solid rgb(255 255 255 / 0.7);
+		border: 1px solid var(--tour-accent);
 		border-radius: 999px;
-		background: transparent;
-		color: #fff;
+		background: #fff;
+		color: var(--tour-accent);
 		font: inherit;
 		font-weight: 700;
 		text-decoration: none;
 		cursor: pointer;
 	}
 	.tour__btn--solid {
-		border-color: var(--tour-accent);
 		background: var(--tour-accent);
+		color: #fff;
 	}
 	.tour__btn--solid:hover {
 		background: var(--color-primary-dark);
@@ -384,15 +399,23 @@ const { width, height } = tour.viewport;
 	}
 	.tour__back {
 		padding: 10px 16px;
-		background: rgb(255 255 255 / 0.15);
-		color: #fff;
+		background: var(--color-surface);
+		color: var(--tour-accent);
 	}
 
 	/* 狭い画面では、最初と最後の説明も画像に重ねず下に出す (画像が小さく文字が収まらないため) */
 	@media (max-width: 767px) {
 		.tour__modal {
 			position: static;
-			background: #23252e;
+			padding: 0;
+			background: none;
+			backdrop-filter: none;
+		}
+		.tour__card {
+			max-width: none;
+			padding: 24px 20px;
+			border-radius: 0;
+			box-shadow: none;
 		}
 	}
 
