@@ -98,7 +98,8 @@
 				"height": 31
 			},
 			"body": "床暖房を敷く範囲は、図面の上で描いたり頂点を動かしたりして直せます。",
-			"action": "click"
+			"action": "click",
+			"clip": "04.mp4"
 		},
 		{
 			"id": "area-drawn",
