@@ -16,7 +16,7 @@ const total = tour.steps.length;
 const { width, height } = tour.viewport;
 ---
 
-<div class="tour" data-tour-player data-tour={JSON.stringify(tour)}>
+<div class="tour" data-tour-player data-tour={JSON.stringify(tour)} style={`--tour-ratio: ${width / height}`}>
 	<ol class="tour__static">
 		{
 			tour.steps.map((s, i) => (
@@ -154,9 +154,18 @@ const { width, height } = tour.viewport;
 			}
 		}
 
+		/** 画面の写しが窓からはみ出していたら、全体が見える位置までスクロールする */
+		function reveal() {
+			const r = stage.getBoundingClientRect();
+			if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			stage.scrollIntoView({ block: r.height <= window.innerHeight ? 'center' : 'start', behavior: reduce ? 'auto' : 'smooth' });
+		}
+
 		const go = (i: number) => {
 			index = Math.max(intro ? -1 : 0, Math.min(i, total));
 			render();
+			reveal();
 		};
 
 		img.addEventListener('load', () => place());
@@ -177,6 +186,8 @@ const { width, height } = tour.viewport;
 		$<HTMLElement>('.tour__static').hidden = true;
 		stage.hidden = false;
 		render();
+		// ステップを指した URL (#step-3 など) で開いたときは、写しの全体を見せる
+		if (fromHash !== null) reveal();
 	}
 
 	for (const root of document.querySelectorAll<HTMLElement>('[data-tour-player]')) setup(root);
@@ -220,6 +231,9 @@ const { width, height } = tour.viewport;
 	/* ---------- 1 ステップずつの表示 ---------- */
 	.tour__frame {
 		position: relative;
+		/* 写しの全体が窓の高さに収まる幅まで縮める (上下に 16px ずつ余白) */
+		max-width: calc((100svh - 32px) * var(--tour-ratio));
+		margin-inline: auto;
 		overflow: hidden;
 		border: 1px solid #dfe1ee;
 		border-radius: 12px;

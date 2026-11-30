@@ -187,7 +187,7 @@ const solutions: Solution[] = [
 
 						<div class="row__media">
 							{s.image ? (
-								<img src={s.image} alt={s.imageAlt ?? s.title} loading="lazy" decoding="async" />
+								<img src={s.image} alt={s.imageAlt ?? s.title} width="1440" height="900" loading="lazy" decoding="async" />
 							) : (
 								<div class="placeholder" role="img" aria-label={`${s.title}のデモ画面（準備中）`}>
 									<span>画像・デモ画面 準備中</span>
@@ -434,12 +434,17 @@ const solutions: Solution[] = [
 	.placeholder {
 		display: block;
 		width: 100%;
-		aspect-ratio: 4 / 3;
 		border-radius: 16px;
 	}
 
+	/* デモの画面は切り落とさず、全体を見せる (画像の縦横比のまま) */
 	.row__media img {
-		object-fit: cover;
+		height: auto;
+		border: 1px solid #dfe1ee;
+	}
+
+	.placeholder {
+		aspect-ratio: 4 / 3;
 	}
 
 	/* 画像を入れるまでの仮の枠 */
