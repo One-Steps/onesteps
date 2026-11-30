@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { phaseIndexOf, phaseStarts, validatePhases, type FlowPhase } from './phases';
+import { flowHint, phaseIndexOf, phaseStarts, validatePhases, type FlowPhase } from './phases';
 import type { TourJson } from './types';
 
 const tour = (): TourJson => ({
@@ -53,5 +53,15 @@ describe('phaseStarts / phaseIndexOf', () => {
 	test('ステップの属する段階。はじめに・おわりには -1', () => {
 		const got = [-1, 0, 1, 2, 3, 4, 5].map((i) => phaseIndexOf(phases(), tour(), i));
 		expect(got).toEqual([-1, 0, 0, 1, 1, 2, -1]);
+	});
+});
+
+describe('flowHint', () => {
+	test('はじめには、これから順に体験することを伝える', () => {
+		expect(flowHint(4, 'intro')).toBe('この 4 つの段階を順に体験します。段階を押すと、そこから見られます。');
+	});
+
+	test('おわりには、見直せることを伝える (「体験します」と言わない)', () => {
+		expect(flowHint(4, 'outro')).toBe('段階を押すと、そこから見直せます。');
 	});
 });

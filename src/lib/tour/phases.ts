@@ -63,3 +63,8 @@ export function phaseIndexOf(phases: FlowPhase[], tour: TourJson, stepIndex: num
 	});
 	return found;
 }
+
+/** はじめに・おわりにで、帯の下の行に出す帯の使い方 */
+export function flowHint(count: number, where: 'intro' | 'outro'): string {
+	return where === 'intro' ? `この ${count} つの段階を順に体験します。段階を押すと、そこから見られます。` : '段階を押すと、そこから見直せます。';
+}

@@ -141,14 +141,13 @@ const groups = flow
 	import { createController, focusTarget, isPressable, type View } from '../../lib/tour/flow';
 	import { parseStepHash, stepHash } from '../../lib/tour/hash';
 	import { placeBubble } from '../../lib/tour/placement';
-	import { phaseIndexOf, ROLE_LABELS, type FlowPhase } from '../../lib/tour/phases';
+	import { flowHint, phaseIndexOf, ROLE_LABELS, type FlowPhase } from '../../lib/tour/phases';
 	import type { TourJson } from '../../lib/tour/types';
 
 	/** この幅より狭いときは、吹き出しを画像の下に置く */
 	const NARROW = '(max-width: 767px)';
 	/** 押せる場所の最小の大きさ (px)。枠が小さいときは中心に合わせて広げる */
 	const MIN_HIT = 44;
-	const flowHint = (n: number) => `この ${n} つの段階を順に体験します。段階を押すと、そこから見られます。`;
 	const HINTS = { click: '枠の中を押すと進みます', input: '枠の中を押すと入力します' } as const;
 
 	function setup(root: HTMLElement) {
@@ -294,7 +293,7 @@ const groups = flow
 			name.hidden = role.hidden = !phase;
 			if (!phase) {
 				// はじめに・おわりに: どの段階も強調せず、帯の使い方だけを出す
-				usually.textContent = flowHint(flow.length);
+				usually.textContent = flowHint(flow.length, index < 0 ? 'intro' : 'outro');
 				return;
 			}
 			name.textContent = `${current + 1}. ${phase.label}`;
@@ -424,7 +423,8 @@ const groups = flow
 	.tour__flow {
 		box-sizing: border-box;
 		max-width: calc((100svh - 32px - var(--tour-flow-h)) * var(--tour-ratio));
-		height: calc(var(--tour-flow-h) - 12px);
+		/* 文字を大きくする設定で中身が増えても写しに重ならないよう、高さは最小値で確保する */
+		min-height: calc(var(--tour-flow-h) - 12px);
 		margin: 0 auto 12px;
 	}
 	.tour__phases {
@@ -540,9 +540,6 @@ const groups = flow
 		.tour.has-flow {
 			/* 写しの幅を決める計算にだけ使う (帯の高さは中身なり) */
 			--tour-flow-h: 120px;
-		}
-		.tour__flow {
-			height: auto;
 		}
 		.tour__phase {
 			justify-content: center;
