@@ -37,6 +37,14 @@ export const demos: Demo[] = [
 		thumbnail: '/tours/slab-tile-layout/09.webp',
 		inquiryType: 'ai-for-construction',
 	},
+	{
+		slug: 'procurement-agent',
+		title: '仕入先とのやり取りを進める調達エージェント',
+		summary: '納期の確認メールから返信の読み取り、納期の更新、生産計画の組み直しまでを AI が段取りし、人は例外だけを承認します。',
+		tags: ['製造業'],
+		thumbnail: '/tours/procurement-agent/06.webp',
+		inquiryType: 'ai-for-manufacturing',
+	},
 ];
 
 const tours = import.meta.glob<TourJson>('../tours/*.json', { eager: true, import: 'default' });
