@@ -1,43 +1,99 @@
-# Astro Starter Kit: Minimal
+# One StepS コーポレートサイト
+
+One StepS のコーポレートサイトと LP です。Astro 7 のサーバー実行 (`@astrojs/node`) で動き、管理画面 (`/kanri`) からお知らせ・資料・出展情報を編集できます。
+デモギャラリー (`/demos`) では、各デモの画面を写したガイドツアー (画面の写し + 吹き出し + 「次へ」) を見られます。
+
+## 自分の PC で動かす
+
+Node.js 22.23.4 以上が必要です。
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci                     # package-lock.json どおりの版で入れる
+cp .env.example .env       # ADMIN_PASSWORD に管理画面のパスワード (10 文字以上) を入れる
+npm run dev                # http://localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- `ADMIN_PASSWORD` が空でもサイトは動きます。管理画面にログインできないだけです。
+- お知らせ・資料・アップロード画像は `data/` に保存されます (git 管理外)。最初は空なので、お知らせなどは管理画面から足して確かめてください。
+- お問い合わせを送ると、管理画面の「お問い合わせ」に残ります。メールでも通知するのは `.env` で Resend を設定したときだけです (未設定ならメールは出ません)。
+- URL の末尾に `/` を付けると 404 になります (`trailingSlash: 'never'`)。`/demos` のように開いてください。
 
-## 🚀 Project Structure
+本番と同じ形で確かめるときは、`npm run build` → `node dist/server/entry.mjs` (または `npm run preview`) で起動します。
 
-Inside of your Astro project, you'll see the following folders and files:
+## 動作確認のポイント
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+| ページ | 確かめること |
+| --- | --- |
+| `/` | トップページ。フッターの「デモギャラリー」から `/demos` へ行ける |
+| `/ai-for-manufacturing` | 製造業LP。SOLUTION の 01 (図面AI)・02 (工程管理AI) の「デモ画面を見る」がツアーへ、画像はデモの画面。03・04 の画像はまだ「準備中」 |
+| `/demos` | デモギャラリー。業種タグ (建設・設備 / 製造業) で絞り込める |
+| `/demos/floor-heating-planner` | 床暖房の割付と概算見積り (9 ステップ) |
+| `/demos/slab-tile-layout` | 大判タイルの割付と数量 (10 ステップ) |
+| `/demos/procurement-agent` | 調達エージェント (10 ステップ) |
+| `/contact` | お問い合わせ。ツアーの最後の「相談する」から来ると、お問い合わせの内容が選ばれた状態になる |
+| `/kanri` | 管理画面 (`ADMIN_PASSWORD` でログイン) |
+
+ツアーのページで確かめること:
+- 「はじめる」→「次へ」/「＜」で進む・戻る。キーボードの ← → でも動く
+- 吹き出しとハイライトの位置が、画面の写しの指す場所に合っている
+- スマートフォンの幅では、吹き出しが画像の下に出る
+- JavaScript を切ると、全ステップが縦に並んで読める
+- 最後の画面の「相談する」で `/contact` に行く
+
+```sh
+npm test        # 単体テスト (ツアーの形式の検証・吹き出しの位置・ギャラリーの設定)
+npm run build   # ビルド。取り込んだツアーの形式もここで検証する
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## デモとガイドツアーの仕組み
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+ツアーはサイトの中では静止画です。デモのアプリをサイトから呼ぶことはないので、サイトを動かすだけで全部のツアーを見られます。
+ツアーは各デモのリポジトリで Playwright が台本どおりに操作して撮影し (`tour/out/<slug>/` に `tour.json` と WebP を書き出す)、それをこのリポジトリに取り込みます。
 
-Any static assets, like images, can be placed in the `public/` directory.
+```
+デモのリポジトリ                         このリポジトリ
+tour/src/<slug>.tour.ts (台本)
+  └ npm run tour:capture ──→ tour/out/<slug>/ ──→ npm run tour:import ──→ src/tours/<slug>.json
+                                                                             public/tours/<slug>/*.webp
+                                                                             src/config/demos.ts に 1 件足す
+```
 
-## 🧞 Commands
+| ギャラリーの slug | デモのリポジトリ | 中身 |
+| --- | --- | --- |
+| `floor-heating-planner` | `demo-floor-heating-planner` | 匿名化した受託案件のデモ。メーカー・品番・価格・図面はすべて架空 |
+| `slab-tile-layout` | `demo-slab-tile-layout` | 匿名化した受託案件のデモ。図面はプログラムで描いた架空図面 |
+| `procurement-agent` | `ai-shiire` | One StepS の自社デモ。データは最初から架空 |
 
-All commands are run from the root of the project, from a terminal:
+各デモの動かし方とツアーの撮り方は、それぞれの README の「ガイドツアーの撮り方」にあります。デモのリポジトリは、このリポジトリと同じフォルダに並べて置く前提です (`../demo-floor-heating-planner` など)。
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+### ツアーを撮り直して取り込む
 
-## 👀 Want to learn more?
+```sh
+# 1. デモのリポジトリで撮影する (手順は各 README)
+# 2. このリポジトリで取り込む
+npm run tour:import -- ../demo-slab-tile-layout/tour/out/slab-tile-layout
+npm test && npm run build
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+新しいデモを足すときは、取り込んだあと `src/config/demos.ts` に 1 件足します (タイトル・一行説明・業種タグ・カード画像・お問い合わせの種類)。
+
+### 守っていること
+
+- **撮影で AI の API を呼ばない**: どのデモも、記録した AI の結果を再生するモードで撮ります。各デモの撮影スクリプトは、再生モードでないと始まりません。
+- **実名を写さない**: 匿名化したデモは、元の社名・品番・物件名などの禁止語の一覧と、画面の文字・入力欄・画像の代替テキストを照合し、1 語でもあれば撮影を止めます。禁止語の一覧は実名の一覧なので git に入れていません。撮り直す人は担当者から受け取ってください (置き場所は各デモの README)。
+- **画像の中の文字は照合できない**: 撮った画像は、人が目で確かめてから取り込みます。
+- **サイト内の行き先だけ**: ツアーのボタンの行き先はサイト内のパスに限っています (取り込みとビルドで検証)。
+
+## 構成
+
+```
+src/pages/demos/          デモギャラリー (index) とツアーのページ ([slug])
+src/components/tour/      ツアーの再生部品 (TourPlayer.astro)
+src/lib/tour/             ツアーの形式 (types)・検証 (validate)・吹き出しの位置 (placement)
+src/config/demos.ts       ギャラリーに載せるデモの一覧
+src/tours/                取り込んだ tour.json
+public/tours/             取り込んだ画面の写し (WebP)
+scripts/import-tour.mjs   ツアーの取り込み
+src/components/ManufacturingSolution.astro  製造業LP の SOLUTION (画像は public/images/manufacturing/)
+src/pages/kanri/          管理画面
+```
