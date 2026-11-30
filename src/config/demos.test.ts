@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { inquiryTypes } from './contact';
-import { demos, getTour } from './demos';
+import { demos, demosForSolution, getTour, MANUFACTURING_SOLUTION_IDS } from './demos';
 import { isInternalHref } from '../lib/tour/validate';
 
 describe('demos', () => {
@@ -25,5 +25,15 @@ describe('demos', () => {
 		const d = demos.find((x) => x.slug === 'floor-heating-planner');
 		expect(d).toMatchObject({ tags: ['建設・設備'], inquiryType: 'ai-for-construction' });
 		expect(d?.documentHref).toBeUndefined();
+	});
+
+	test('製造業LPのソリューションの id は、LP にあるものだけ', () => {
+		for (const d of demos) for (const id of d.solutions ?? []) expect(MANUFACTURING_SOLUTION_IDS, d.slug).toContain(id);
+	});
+
+	test('ソリューションごとに、関係するデモを demos.ts の並び順で引ける', () => {
+		expect(demosForSolution('drawing-agent').map((d) => d.slug)).toEqual(['floor-heating-planner', 'large-tile-layout']);
+		expect(demosForSolution('schedule-agent').map((d) => d.slug)).toEqual(['procurement-agent']);
+		expect(demosForSolution('order-agent')).toEqual([]);
 	});
 });

@@ -4,14 +4,17 @@
  * 画像・デモ画面は `image` にパスを入れるだけで差し替わる（未設定のときは仮の枠を表示）。
  *   例）image: '/images/manufacturing/drawing.jpg'
  * デモ画面ページができたら、cta.href をそのページに変える。
+ * 「関連するデモ」は src/config/demos.ts の solutions から自動で並ぶ (デモ側に、このソリューションの id を書く)。
  */
+import { demosForSolution, type ManufacturingSolutionId } from '../config/demos';
+
 interface Feature {
 	label?: string;
 	text: string;
 }
 
 interface Solution {
-	id: string;
+	id: ManufacturingSolutionId;
 	no: string;
 	en: string;
 	title: string;
@@ -183,6 +186,23 @@ const solutions: Solution[] = [
 							</div>
 
 							{s.caption && <p class="caption">{s.caption}</p>}
+
+							{/* このソリューションの実例のデモ (src/config/demos.ts の solutions で決まる) */}
+							{demosForSolution(s.id).length > 0 && (
+								<div class="related">
+									<p class="related__label">関連するデモ</p>
+									<ul class="related__list">
+										{demosForSolution(s.id).map((d) => (
+											<li>
+												<a href={`/demos/${d.slug}`}>
+													<img src={d.thumbnail} alt="" width="1440" height="900" loading="lazy" decoding="async" />
+													<span>{d.title}</span>
+												</a>
+											</li>
+										))}
+									</ul>
+								</div>
+							)}
 						</div>
 
 						<div class="row__media">
@@ -427,6 +447,51 @@ const solutions: Solution[] = [
 		margin: 14px 0 0;
 		color: var(--color-gray);
 		font-size: 0.75rem;
+	}
+
+	/* ---------- 関連するデモ ---------- */
+	.related {
+		margin-top: 28px;
+		padding-top: 20px;
+		border-top: 1px solid rgb(31 33 64 / 0.1);
+	}
+	.related__label {
+		margin: 0 0 12px;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+	.related__list {
+		display: grid;
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.related__list a {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 8px 12px 8px 8px;
+		border: 1px solid #dfe1ee;
+		border-radius: 12px;
+		background: #fff;
+		color: var(--color-text);
+		font-size: 0.88rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.related__list a:hover {
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+	}
+	.related__list img {
+		flex: none;
+		width: 96px;
+		height: auto;
+		border-radius: 6px;
+		border: 1px solid #dfe1ee;
 	}
 
 	/* ---------- 画像 ---------- */

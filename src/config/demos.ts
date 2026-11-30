@@ -18,7 +18,16 @@ export type Demo = {
 	inquiryType: string;
 	/** 資料ダウンロードの行き先。無ければ出さない */
 	documentHref?: string;
+	/**
+	 * 製造業LP (ManufacturingSolution) のどのソリューションの実例か。そのソリューションの下に「関連するデモ」として出る。
+	 * 当てはまらなければ省略してよい (トップページと製造業LPのデモ一覧、ヘッダーの「デモ」からは必ず見える)
+	 */
+	solutions?: ManufacturingSolutionId[];
 };
+
+/** 製造業LP のソリューションの id (src/components/ManufacturingSolution.astro の id と同じ) */
+export const MANUFACTURING_SOLUTION_IDS = ['drawing-agent', 'schedule-agent', 'order-agent', 'custom-development'] as const;
+export type ManufacturingSolutionId = (typeof MANUFACTURING_SOLUTION_IDS)[number];
 
 export const demos: Demo[] = [
 	{
@@ -28,6 +37,7 @@ export const demos: Demo[] = [
 		tags: ['建設・設備'],
 		thumbnail: '/tours/floor-heating-planner/06.webp',
 		inquiryType: 'ai-for-construction',
+		solutions: ['drawing-agent'],
 	},
 	{
 		slug: 'large-tile-layout',
@@ -36,6 +46,7 @@ export const demos: Demo[] = [
 		tags: ['建設・設備'],
 		thumbnail: '/tours/large-tile-layout/09.webp',
 		inquiryType: 'ai-for-construction',
+		solutions: ['drawing-agent'],
 	},
 	{
 		slug: 'procurement-agent',
@@ -44,8 +55,14 @@ export const demos: Demo[] = [
 		tags: ['製造業'],
 		thumbnail: '/tours/procurement-agent/06.webp',
 		inquiryType: 'ai-for-manufacturing',
+		solutions: ['schedule-agent'],
 	},
 ];
+
+/** 製造業LP のソリューションに関係するデモ (demos の並び順) */
+export function demosForSolution(id: ManufacturingSolutionId): Demo[] {
+	return demos.filter((d) => d.solutions?.includes(id));
+}
 
 const tours = import.meta.glob<TourJson>('../tours/*.json', { eager: true, import: 'default' });
 

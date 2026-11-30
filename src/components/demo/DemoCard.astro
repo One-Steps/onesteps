@@ -1,0 +1,93 @@
+---
+/**
+ * デモ 1 件のカード (画面の写し・業種タグ・タイトル・一行説明)。
+ * デモギャラリーと、トップページ・製造業LP のデモ一覧で同じものを使う
+ */
+import type { Demo } from '../../config/demos';
+
+interface Props {
+	demo: Demo;
+	/** カードのタイトルの見出しの段 (置く場所の見出しの構造に合わせる) */
+	headingLevel?: 2 | 3;
+}
+
+const { demo, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<a class="card" href={`/demos/${demo.slug}`}>
+	<img class="card__img" src={demo.thumbnail} alt="" width="1440" height="900" loading="lazy" decoding="async" />
+	<div class="card__body">
+		<ul class="tags">{demo.tags.map((t) => <li>{t}</li>)}</ul>
+		<Heading class="card__title">{demo.title}</Heading>
+		<p class="card__summary">{demo.summary}</p>
+		<span class="card__more">ガイドを見る →</span>
+	</div>
+</a>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow: hidden;
+		border: 1px solid #dfe1ee;
+		border-radius: 16px;
+		background: #fff;
+		color: inherit;
+		text-decoration: none;
+		transition: box-shadow 0.2s ease, transform 0.2s ease;
+	}
+	.card:hover {
+		box-shadow: 0 16px 40px -24px rgb(52 51 194 / 0.5);
+		transform: translateY(-2px);
+	}
+	.card__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-bottom: 1px solid #dfe1ee;
+	}
+	.card__body {
+		display: grid;
+		gap: 10px;
+		padding: 20px 22px 24px;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tags li {
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--color-surface);
+		color: var(--color-primary);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.card__title {
+		margin: 0;
+		font-size: 1.1rem;
+		line-height: 1.5;
+	}
+	.card__summary {
+		margin: 0;
+		color: var(--color-gray);
+		font-size: 0.88rem;
+		line-height: 1.8;
+	}
+	.card__more {
+		color: var(--color-primary);
+		font-size: 0.88rem;
+		font-weight: 700;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.card {
+			transition: none;
+		}
+	}
+</style>
