@@ -1,5 +1,7 @@
 import type { TourJson } from '../lib/tour/types';
 import { validateTour } from '../lib/tour/validate';
+import { validatePhases, type FlowPhase } from '../lib/tour/phases';
+import { tourFlows } from './tour-flows';
 
 /**
  * デモギャラリーに並べるデモ。ツアー (src/tours/<slug>.json と public/tours/<slug>/) を取り込んだものだけ載せる。
@@ -71,4 +73,10 @@ export function getTour(slug: string): TourJson {
 	const data = tours[`../tours/${slug}.json`];
 	if (!data) throw new Error(`ツアーが取り込まれていません: src/tours/${slug}.json`);
 	return validateTour(data);
+}
+
+/** デモの業務の流れ (段階)。定義が無ければ null。ツアーと照らして確かめて返す */
+export function getFlow(slug: string): FlowPhase[] | null {
+	const phases = tourFlows[slug];
+	return phases ? validatePhases(phases, getTour(slug)) : null;
 }

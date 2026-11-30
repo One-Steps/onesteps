@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { inquiryTypes } from './contact';
-import { demos, demosForSolution, getTour, MANUFACTURING_SOLUTION_IDS } from './demos';
+import { demos, demosForSolution, getFlow, getTour, MANUFACTURING_SOLUTION_IDS } from './demos';
 import { isInternalHref } from '../lib/tour/validate';
 
 describe('demos', () => {
@@ -35,5 +35,17 @@ describe('demos', () => {
 		expect(demosForSolution('drawing-agent').map((d) => d.slug)).toEqual(['floor-heating-planner', 'large-tile-layout']);
 		expect(demosForSolution('schedule-agent').map((d) => d.slug)).toEqual(['procurement-agent']);
 		expect(demosForSolution('order-agent')).toEqual([]);
+	});
+
+	test('どのデモにも、正しい業務の流れ (3〜5 段階) がある', () => {
+		for (const d of demos) {
+			const flow = getFlow(d.slug);
+			expect(flow?.length, d.slug).toBeGreaterThanOrEqual(3);
+			expect(flow?.length, d.slug).toBeLessThanOrEqual(5);
+		}
+	});
+
+	test('流れの定義が無いデモは null', () => {
+		expect(getFlow('no-such')).toBeNull();
 	});
 });
