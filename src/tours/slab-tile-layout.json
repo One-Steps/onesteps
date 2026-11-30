@@ -1,0 +1,145 @@
+{
+	"version": 1,
+	"slug": "slab-tile-layout",
+	"title": "展開図から大判タイルの割付と数量",
+	"viewport": {
+		"width": 1440,
+		"height": 900
+	},
+	"intro": {
+		"heading": "展開図から大判タイルの割付と数量",
+		"body": "内装の展開図 PDF から、タイルを張る壁と開口を AI が読み取り、人が確かめて直したうえで、割付・数量・加工寸法と 3D の完成イメージまでを出すデモです。"
+	},
+	"outro": {
+		"heading": "御社の図面業務に合わせて、つくります",
+		"body": "読み取る図面、社内の施工基準、扱う商品と単価に合わせて、同じ仕組みを個別に開発します。",
+		"ctas": [
+			{
+				"label": "自社の図面業務で相談する",
+				"href": "/contact?type=ai-for-construction"
+			}
+		]
+	},
+	"steps": [
+		{
+			"id": "select-drawing",
+			"image": "01.webp",
+			"target": {
+				"x": 501,
+				"y": 237,
+				"width": 437,
+				"height": 249
+			},
+			"body": "タイルを張る壁の展開図を選びます。ここでは LDK のキッチン壁の図面を使います。",
+			"action": "click"
+		},
+		{
+			"id": "run-ai",
+			"image": "02.webp",
+			"target": {
+				"x": 61,
+				"y": 250,
+				"width": 142,
+				"height": 43
+			},
+			"body": "AI が図面から、タイルを張る壁の範囲・寸法と、窓などの開口を読み取ります。",
+			"action": "click"
+		},
+		{
+			"id": "accuracy",
+			"image": "03.webp",
+			"target": {
+				"x": 45,
+				"y": 810,
+				"width": 1350,
+				"height": 33
+			},
+			"body": "正解との差を示します。キッチン背面は、AI がカウンターの上だけを張る範囲と読み、高さが 850mm ずれました。",
+			"action": "look"
+		},
+		{
+			"id": "review",
+			"image": "04.webp",
+			"target": {
+				"x": 1210,
+				"y": 434,
+				"width": 169,
+				"height": 31
+			},
+			"body": "読み違いは、図面に重ねた枠を見ながら人が数値で直します。張る範囲の高さ・窓の位置・吊戸棚の 3 点を直します。",
+			"action": "input"
+		},
+		{
+			"id": "review-fixed",
+			"image": "05.webp",
+			"target": {
+				"x": 45,
+				"y": 810,
+				"width": 1350,
+				"height": 33
+			},
+			"body": "直すと、正解との差がなくなりました。AI が下書きし、人が確かめた値で先へ進みます。",
+			"action": "look"
+		},
+		{
+			"id": "room",
+			"image": "06.webp",
+			"target": {
+				"x": 993,
+				"y": 355,
+				"width": 386,
+				"height": 190
+			},
+			"body": "読み取った壁と設備で部屋を組みます。キッチンや冷蔵庫は、図面の位置から自動で並びます。",
+			"action": "look"
+		},
+		{
+			"id": "compare",
+			"image": "07.webp",
+			"target": {
+				"x": 44,
+				"y": 163,
+				"width": 1352,
+				"height": 576
+			},
+			"body": "壁ごとに、見栄え・切り物の最小幅・開口との揃いを考えた割付の候補を並べます。候補を選ぶと割付図と枚数が変わります。",
+			"action": "look"
+		},
+		{
+			"id": "export",
+			"image": "08.webp",
+			"target": {
+				"x": 44,
+				"y": 237,
+				"width": 1352,
+				"height": 150
+			},
+			"body": "選んだ割付から、数量・金額と 1 枚ずつの加工寸法をまとめ、CSV・DXF・PDF で書き出します。",
+			"action": "look"
+		},
+		{
+			"id": "view",
+			"image": "09.webp",
+			"target": {
+				"x": 45,
+				"y": 171,
+				"width": 1054,
+				"height": 558
+			},
+			"body": "張り上がりを 3D で確かめられます。設備も図面の位置に置かれます。",
+			"action": "look"
+		},
+		{
+			"id": "switch-tile",
+			"image": "10.webp",
+			"target": {
+				"x": 1054,
+				"y": 322,
+				"width": 160,
+				"height": 43
+			},
+			"body": "品番を切り替えると、色や柄を見比べられます。割付と数量は同じ条件で計算し直します。",
+			"action": "input"
+		}
+	]
+}

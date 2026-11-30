@@ -29,6 +29,14 @@ export const demos: Demo[] = [
 		thumbnail: '/tours/floor-heating-planner/06.webp',
 		inquiryType: 'ai-for-construction',
 	},
+	{
+		slug: 'slab-tile-layout',
+		title: '展開図から大判タイルの割付と数量',
+		summary: '展開図 PDF からタイルを張る壁と開口を読み取り、人が確かめて直したうえで、割付・数量・加工寸法と 3D の完成イメージまでを出します。',
+		tags: ['建設・設備'],
+		thumbnail: '/tours/slab-tile-layout/09.webp',
+		inquiryType: 'ai-for-construction',
+	},
 ];
 
 const tours = import.meta.glob<TourJson>('../tours/*.json', { eager: true, import: 'default' });
