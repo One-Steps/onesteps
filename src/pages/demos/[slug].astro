@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Footer from '../../components/Footer.astro';
 import TourPlayer from '../../components/tour/TourPlayer.astro';
-import { demos, getTour, type Demo } from '../../config/demos';
+import { demos, getFlow, getTour, type Demo } from '../../config/demos';
 
 export const prerender = true;
 
@@ -17,6 +17,7 @@ interface Props {
 
 const { demo } = Astro.props;
 const tour = getTour(demo.slug);
+const flow = getFlow(demo.slug);
 const others = demos.filter((d) => d.slug !== demo.slug).slice(0, 3);
 ---
 
@@ -37,7 +38,7 @@ const others = demos.filter((d) => d.slug !== demo.slug).slice(0, 3);
 			<p>{demo.summary}</p>
 		</header>
 
-		<TourPlayer tour={tour} />
+		<TourPlayer tour={tour} flow={flow} />
 		<p class="note">※ デモの画面・データ・メーカー名・価格はすべて架空です。AI の結果は、あらかじめ保存したものを再生しています。</p>
 
 		<section class="cta" aria-labelledby="cta-heading">

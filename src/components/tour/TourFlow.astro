@@ -1,0 +1,93 @@
+---
+/**
+ * ツアーの業務の流れの表示。
+ * - variant="intro": はじめにの画面で「この順に体験します」として段階を縦に並べる (番号・名前・誰がやるか)
+ * - variant="heading": JavaScript が無いときの縦並びで、段階ごとの見出しにする (番号・名前・誰がやるか・ふだんは〜)
+ * 誰がやるかの印 (.tour-role) の見た目は、帯と共通にするため再生部品 (TourPlayer) に置く
+ */
+import { ROLE_LABELS, type FlowPhase } from '../../lib/tour/phases';
+
+type Props = { variant: 'intro'; phases: FlowPhase[] } | { variant: 'heading'; phase: FlowPhase; index: number };
+
+const props = Astro.props;
+---
+
+{
+	props.variant === 'intro' ? (
+		<section class="flow">
+			<h4 class="flow__heading">この順に体験します</h4>
+			<ol class="flow__list">
+				{props.phases.map((p, i) => (
+					<li>
+						<span class="flow__num" aria-hidden="true">{i + 1}</span>
+						<span class="flow__label">{p.label}</span>
+						<span class="tour-role" data-role={p.role}>{ROLE_LABELS[p.role]}</span>
+					</li>
+				))}
+			</ol>
+		</section>
+	) : (
+		<header class="flow-head">
+			<h3>
+				<span class="flow__num" aria-hidden="true">{props.index + 1}</span>
+				{props.phase.label}
+				<span class="tour-role" data-role={props.phase.role}>{ROLE_LABELS[props.phase.role]}</span>
+			</h3>
+			<p>ふだんは{props.phase.usually}</p>
+		</header>
+	)
+}
+
+<style>
+	.flow {
+		width: 100%;
+		text-align: left;
+	}
+	.flow__heading {
+		margin: 0 0 8px;
+		color: var(--color-primary);
+		font-size: 0.95rem;
+		font-weight: 700;
+	}
+	.flow__list {
+		display: grid;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.flow__list li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		color: var(--color-text);
+		font-weight: 700;
+	}
+	.flow__num {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		width: 1.6em;
+		height: 1.6em;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+	.flow-head h3 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		font-size: 1.1rem;
+	}
+	.flow-head p {
+		margin: 6px 0 0;
+		color: var(--color-gray);
+		font-size: 0.9rem;
+	}
+
+</style>

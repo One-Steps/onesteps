@@ -7,39 +7,83 @@
  */
 import type { TourJson } from '../../lib/tour/types';
 import TourSummary from './TourSummary.astro';
+import TourFlow from './TourFlow.astro';
+import { phaseStarts, ROLE_LABELS, type FlowPhase } from '../../lib/tour/phases';
 
 interface Props {
 	tour: TourJson;
+	/** 業務の流れ (段階)。無ければ帯もはじめにの一覧も出さない */
+	flow?: FlowPhase[] | null;
 }
 
-const { tour } = Astro.props;
+const { tour, flow = null } = Astro.props;
 const src = (image: string) => `/tours/${tour.slug}/${image}`;
 const total = tour.steps.length;
 const { width, height } = tour.viewport;
 const problems = tour.intro?.problems ?? [];
 const { results = [], alsoFor = [] } = tour.outro;
+const starts = flow ? phaseStarts(flow, tour) : [];
+/** 縦並びでの段階ごとのステップ (流れが無ければ全部を 1 つに) */
+const groups = flow
+	? flow.map((phase, i) => ({ phase, index: i, from: starts[i]!, steps: tour.steps.slice(starts[i], starts[i + 1] ?? tour.steps.length) }))
+	: [{ phase: null, index: 0, from: 0, steps: tour.steps }];
 ---
 
-<div class="tour" data-tour-player data-tour={JSON.stringify(tour)} style={`--tour-ratio: ${width / height}`}>
+<div
+	class:list={['tour', { 'has-flow': flow }]}
+	data-tour-player
+	data-tour={JSON.stringify(tour)}
+	data-flow={flow ? JSON.stringify(flow) : undefined}
+	style={`--tour-ratio: ${width / height}`}
+>
 	<div class="tour__static">
 		{problems.length > 0 && <TourSummary problems={problems} level={3} />}
-		<ol class="tour__static-steps">
-			{
-				tour.steps.map((s, i) => (
-					<li class="tour__static-step">
-						<img src={src(s.image)} alt="" width={width} height={height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-						<p>
-							<span class="tour__count">{i + 1} / {total}</span>
-							{s.body}
-						</p>
-					</li>
-				))
-			}
-		</ol>
+		{
+			groups.map((g) => (
+				<div class="tour__static-group">
+					{g.phase && <TourFlow variant="heading" phase={g.phase} index={g.index} />}
+					<ol class="tour__static-steps" start={g.from + 1}>
+						{g.steps.map((s, j) => {
+							const i = g.from + j;
+							return (
+								<li class="tour__static-step">
+									<img src={src(s.image)} alt="" width={width} height={height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+									<p>
+										<span class="tour__count">{i + 1} / {total}</span>
+										{s.body}
+									</p>
+								</li>
+							);
+						})}
+					</ol>
+				</div>
+			))
+		}
 		{(results.length > 0 || alsoFor.length > 0) && <TourSummary results={results} alsoFor={alsoFor} level={3} />}
 	</div>
 
 	<div class="tour__stage" hidden>
+		{
+			flow && (
+				<nav class="tour__flow" aria-label="業務の流れ">
+					<ol class="tour__phases">
+						{flow.map((p, i) => (
+							<li>
+								<button type="button" class="tour__phase" data-start={starts[i]} aria-label={`${i + 1}. ${p.label} (${ROLE_LABELS[p.role]})`}>
+									<span class="tour__phase-num" aria-hidden="true">{i + 1}</span>
+									<span class="tour__phase-label" aria-hidden="true">{p.label}</span>
+								</button>
+							</li>
+						))}
+					</ol>
+					<p class="tour__phase-detail" hidden>
+						<span class="tour__phase-name"></span>
+						<span class="tour-role"></span>
+						<span class="tour__phase-usually"></span>
+					</p>
+				</nav>
+			)
+		}
 		<div class="tour__frame">
 			<img class="tour__img" src={src(tour.steps[0]!.image)} alt="" width={width} height={height} decoding="async" />
 			<div class="tour__ring" aria-hidden="true"></div>
@@ -68,6 +112,7 @@ const { results = [], alsoFor = [] } = tour.outro;
 							<h3 id="tour-intro-heading">{tour.intro.heading}</h3>
 							<p>{tour.intro.body}</p>
 							<TourSummary problems={problems} />
+							{flow && <TourFlow variant="intro" phases={flow} />}
 							<button type="button" class="tour__btn tour__btn--solid tour__start">{problems.length > 0 ? '体験をはじめる' : 'はじめる'}</button>
 						</div>
 					</div>
@@ -96,6 +141,7 @@ const { results = [], alsoFor = [] } = tour.outro;
 	import { createController, focusTarget, isPressable, type View } from '../../lib/tour/flow';
 	import { parseStepHash, stepHash } from '../../lib/tour/hash';
 	import { placeBubble } from '../../lib/tour/placement';
+	import { phaseIndexOf, ROLE_LABELS, type FlowPhase } from '../../lib/tour/phases';
 	import type { TourJson } from '../../lib/tour/types';
 
 	/** この幅より狭いときは、吹き出しを画像の下に置く */
@@ -123,6 +169,9 @@ const { results = [], alsoFor = [] } = tour.outro;
 		const skip = $<HTMLButtonElement>('.tour__skip');
 		const intro = root.querySelector<HTMLElement>('.tour__intro');
 		const outro = $<HTMLElement>('.tour__outro');
+		const flow = root.dataset.flow ? (JSON.parse(root.dataset.flow) as FlowPhase[]) : null;
+		const phaseButtons = [...root.querySelectorAll<HTMLButtonElement>('.tour__phase')];
+		const phaseDetail = root.querySelector<HTMLElement>('.tour__phase-detail');
 		const narrow = window.matchMedia(NARROW);
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const src = (i: number) => `/tours/${tour.slug}/${tour.steps[i]!.image}`;
@@ -211,6 +260,7 @@ const { results = [], alsoFor = [] } = tour.outro;
 			if (img.getAttribute('src') !== src(shown)) img.src = src(shown);
 			showClip(transition?.kind === 'clip' ? transition.src : inStep ? clipSrc(index) : null, transition?.kind === 'clip', src(shown));
 			if (shown + 1 < total) new Image().src = src(shown + 1);
+			renderFlow(index, busy);
 			if (inStep && !busy) {
 				const step = tour.steps[index]!;
 				body.textContent = step.body;
@@ -224,6 +274,26 @@ const { results = [], alsoFor = [] } = tour.outro;
 				place();
 			}
 			restoreFocus(view);
+		}
+
+		/** 流れの帯: いまの段階を強調し、ふだんはどうしているかを出す。はじめに・おわりには強調しない。演出の間は押せない */
+		function renderFlow(index: number, busy: boolean) {
+			if (!flow || !phaseDetail) return;
+			const current = phaseIndexOf(flow, tour, index);
+			phaseButtons.forEach((b, i) => {
+				if (i === current) b.setAttribute('aria-current', 'step');
+				else b.removeAttribute('aria-current');
+				b.classList.toggle('is-done', current >= 0 && i < current);
+				b.disabled = busy;
+			});
+			const phase = flow[current];
+			phaseDetail.hidden = !phase;
+			if (!phase) return;
+			phaseDetail.querySelector('.tour__phase-name')!.textContent = `${current + 1}. ${phase.label}`;
+			const role = phaseDetail.querySelector<HTMLElement>('.tour-role')!;
+			role.textContent = ROLE_LABELS[phase.role];
+			role.dataset.role = phase.role;
+			phaseDetail.querySelector('.tour__phase-usually')!.textContent = `ふだんは${phase.usually}`;
 		}
 
 		/** ツアーの中のボタンで操作していたら、押したボタンが隠れても次の画面のボタンへフォーカスを戻す (keepFocus は render で覚える) */
@@ -273,6 +343,7 @@ const { results = [], alsoFor = [] } = tour.outro;
 		// どの動画のイベントかを渡す (先読みの失敗や、前に流した動画のイベントが遅れて届いても、別の演出を切らない)
 		video.addEventListener('ended', () => ctrl.finishTransition(video.getAttribute('src') ?? ''));
 		video.addEventListener('error', () => ctrl.finishTransition(video.getAttribute('src') ?? ''));
+		for (const b of phaseButtons) b.addEventListener('click', () => ctrl.goTo(Number(b.dataset.start)));
 		intro?.querySelector('.tour__start')?.addEventListener('click', () => ctrl.goTo(0));
 		$<HTMLButtonElement>('.tour__back').addEventListener('click', () => ctrl.goTo(total - 1));
 		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => ctrl.goTo(intro ? -1 : 0));
@@ -296,7 +367,12 @@ const { results = [], alsoFor = [] } = tour.outro;
 <style>
 	.tour {
 		--tour-accent: var(--color-primary);
+		/* 写しの上の流れの帯の高さ (帯と写しを合わせて窓の高さに収めるため) */
+		--tour-flow-h: 0px;
 		font-family: var(--font-sans);
+	}
+	.tour.has-flow {
+		--tour-flow-h: 92px;
 	}
 
 	/* ---------- JavaScript が無いときの縦並び ---------- */
@@ -332,11 +408,159 @@ const { results = [], alsoFor = [] } = tour.outro;
 		font-weight: 700;
 	}
 
+	.tour__static-group {
+		display: grid;
+		gap: 20px;
+	}
+
+	/* ---------- 流れの帯 ---------- */
+	.tour__flow {
+		box-sizing: border-box;
+		max-width: calc((100svh - 32px - var(--tour-flow-h)) * var(--tour-ratio));
+		height: calc(var(--tour-flow-h) - 12px);
+		margin: 0 auto 12px;
+	}
+	.tour__phases {
+		display: flex;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tour__phases li {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.tour__phase {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		padding: 8px 12px;
+		border: 1px solid #dfe1ee;
+		border-radius: 10px;
+		background: #fff;
+		color: var(--color-gray);
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 700;
+		text-align: left;
+		cursor: pointer;
+	}
+	.tour__phase:hover:not(:disabled) {
+		border-color: var(--tour-accent);
+	}
+	.tour__phase:disabled {
+		cursor: default;
+	}
+	.tour__phase:focus-visible {
+		outline: 3px solid var(--color-primary-dark);
+		outline-offset: 2px;
+	}
+	.tour__phase.is-done {
+		color: var(--color-text);
+	}
+	.tour__phase[aria-current='step'] {
+		border-color: var(--tour-accent);
+		background: var(--tour-accent);
+		color: #fff;
+	}
+	.tour__phase-num {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		width: 1.6em;
+		height: 1.6em;
+		border-radius: 50%;
+		background: var(--color-surface);
+		color: var(--tour-accent);
+		font-size: 0.8rem;
+	}
+	.tour__phase[aria-current='step'] .tour__phase-num {
+		background: #fff;
+	}
+	.tour__phase-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tour__phase-detail {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 8px 0 0;
+		overflow: hidden;
+		color: var(--color-text);
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+	.tour__phase-detail[hidden] {
+		display: none;
+	}
+	.tour__phase-name {
+		display: none;
+		font-weight: 700;
+	}
+	.tour__phase-usually {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* 誰がやるかの印 (はじめにの一覧・縦並びの見出し (TourFlow) と共通) */
+	:global(.tour-role) {
+		display: inline-block;
+		flex: none;
+		padding: 1px 8px;
+		border-radius: 999px;
+		background: #e9e8f8;
+		color: var(--color-primary);
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1.6;
+		white-space: nowrap;
+	}
+	:global(.tour-role[data-role='human']) {
+		background: #fdf0dc;
+		color: #8a4b00;
+	}
+	:global(.tour-role[data-role='ai-then-human']) {
+		background: #e3f3ec;
+		color: #1d6b4a;
+	}
+
+	/* 狭い画面: 帯は番号の丸だけを一列に並べ、いまの段階の名前は下の行に出す */
+	@media (max-width: 767px) {
+		.tour.has-flow {
+			/* 写しの幅を決める計算にだけ使う (帯の高さは中身なり) */
+			--tour-flow-h: 120px;
+		}
+		.tour__flow {
+			height: auto;
+		}
+		.tour__phase {
+			justify-content: center;
+			padding: 6px;
+		}
+		.tour__phase-label {
+			display: none;
+		}
+		.tour__phase-detail {
+			flex-wrap: wrap;
+			white-space: normal;
+		}
+		.tour__phase-name {
+			display: inline;
+		}
+		.tour__phase-usually {
+			flex-basis: 100%;
+		}
+	}
+
 	/* ---------- 1 ステップずつの表示 ---------- */
 	.tour__frame {
 		position: relative;
 		/* 写しの全体が窓の高さに収まる幅まで縮める (上下に 16px ずつ余白) */
-		max-width: calc((100svh - 32px) * var(--tour-ratio));
+		max-width: calc((100svh - 32px - var(--tour-flow-h)) * var(--tour-ratio));
 		margin-inline: auto;
 		overflow: hidden;
 		border: 1px solid #dfe1ee;
