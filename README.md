@@ -28,7 +28,7 @@ npm run dev                # http://localhost:4321
 | `/ai-for-manufacturing` | 製造業LP。SOLUTION の 01 (図面AI)・02 (工程管理AI) の「デモ画面を見る」がツアーへ、画像はデモの画面。03・04 の画像はまだ「準備中」 |
 | `/demos` | デモギャラリー。業種タグ (建設・設備 / 製造業) で絞り込める |
 | `/demos/floor-heating-planner` | 床暖房の割付と概算見積り (9 ステップ) |
-| `/demos/slab-tile-layout` | 大判タイルの割付と数量 (10 ステップ) |
+| `/demos/large-tile-layout` | 大判タイルの割付と数量 (10 ステップ) |
 | `/demos/procurement-agent` | 調達エージェント (10 ステップ) |
 | `/contact` | お問い合わせ。ツアーの最後の「相談する」から来ると、お問い合わせの内容が選ばれた状態になる |
 | `/kanri` | 管理画面 (`ADMIN_PASSWORD` でログイン) |
@@ -61,7 +61,7 @@ tour/src/<slug>.tour.ts (台本)
 | ギャラリーの slug | デモのリポジトリ | 中身 |
 | --- | --- | --- |
 | `floor-heating-planner` | `demo-floor-heating-planner` | 匿名化した受託案件のデモ。メーカー・品番・価格・図面はすべて架空 |
-| `slab-tile-layout` | `demo-slab-tile-layout` | 匿名化した受託案件のデモ。図面はプログラムで描いた架空図面 |
+| `large-tile-layout` | `demo-large-tile-layout` | 匿名化した受託案件のデモ。図面はプログラムで描いた架空図面 |
 | `procurement-agent` | `ai-shiire` | One StepS の自社デモ。データは最初から架空 |
 
 各デモの動かし方とツアーの撮り方は、それぞれの README の「ガイドツアーの撮り方」にあります。デモのリポジトリは、このリポジトリと同じフォルダに並べて置く前提です (`../demo-floor-heating-planner` など)。
@@ -71,7 +71,7 @@ tour/src/<slug>.tour.ts (台本)
 ```sh
 # 1. デモのリポジトリで撮影する (手順は各 README)
 # 2. このリポジトリで取り込む
-npm run tour:import -- ../demo-slab-tile-layout/tour/out/slab-tile-layout
+npm run tour:import -- ../demo-large-tile-layout/tour/out/large-tile-layout
 npm test && npm run build
 ```
 

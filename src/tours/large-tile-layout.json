@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"slug": "slab-tile-layout",
+	"slug": "large-tile-layout",
 	"title": "展開図から大判タイルの割付と数量",
 	"viewport": {
 		"width": 1440,
