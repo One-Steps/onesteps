@@ -1,6 +1,7 @@
 /**
  * ガイドツアーの形式 (tour.json, version 2。version 1 も読める)。
- * 正本はデモ側 (demo-floor-heating-planner の tour/src/format.ts)。ここはその写しなので、形式を変えるときは両方を直す
+ * 正本はデモ側 (demo-floor-heating-planner の tour/src/format.ts。タイル割付・調達エージェントのデモも同じファイルを持つ)。
+ * ここはその写しなので、形式を変えるときは全部を直す。取り込み前の確認 (scripts/import-tour-check.mjs) にも上限の写しがある
  */
 
 export type Rect = { x: number; y: number; width: number; height: number };

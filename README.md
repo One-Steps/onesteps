@@ -50,14 +50,26 @@ npm run build   # ビルド。取り込んだツアーの形式もここで検�
 
 ## デモとガイドツアーの仕組み
 
-ツアーはサイトの中では静止画です。デモのアプリをサイトから呼ぶことはないので、サイトを動かすだけで全部のツアーを見られます。
-ツアーは各デモのリポジトリで Playwright が台本どおりに操作して撮影し (`tour/out/<slug>/` に `tour.json` と WebP を書き出す)、それをこのリポジトリに取り込みます。
+ツアーはサイトの中では、画面の写し (WebP) と短いつなぎの動画 (mp4) だけです。デモのアプリをサイトから呼ぶことはないので、サイトを動かすだけで全部のツアーを見られます。AI の API などの従量課金のものは、撮影でも表示でも呼びません。
+ツアーは各デモのリポジトリで Playwright が台本どおりに操作して撮影し (`tour/out/<slug>/` に `tour.json`・WebP・mp4 を書き出す)、それをこのリポジトリに取り込みます。
+
+見る人は、枠を押して (または「次へ」で) 進みます。`tour.json` (形式 version 2。version 1 も表示できる) には次の項目を書けます。どれも省略でき、文言はデモ側の台本に書きます。
+
+| 項目 | 画面での見え方 | 上限 |
+| --- | --- | --- |
+| `intro.problems` | 最初の画面の「こんな困りごとはありませんか」 | 4 件・各 40 字 |
+| `steps[].working` | 押したあとの「AI が…しています」の演出 | 文言 30 字・500〜3000ms |
+| `steps[].clip` | 押したあと、次の画面に移るまでのつなぎの動画 (`NN.mp4`、ステップの画像と同じ番号) | 8 秒・1.5MB・音声なし |
+| `outro.results` | 最後の画面の「このデモで変わったこと」(これまで → AI と人で)。**数字は使わない** | 3 件・各 20 字 |
+| `outro.alsoFor` | 最後の画面の「ほかにも、こんな業務に使えます」 | 4 件・各 30 字 |
+
+ツアー 1 本の画像と動画は合わせて 8MB までです。進み方 (押す・演出・動画・連打や読み込めない動画の扱い) は `src/lib/tour/flow.ts` にあります。
 
 ```
 デモのリポジトリ                         このリポジトリ
 tour/src/<slug>.tour.ts (台本)
   └ npm run tour:capture ──→ tour/out/<slug>/ ──→ npm run tour:import ──→ src/tours/<slug>.json
-                                                                             public/tours/<slug>/*.webp
+                                                                             public/tours/<slug>/*.webp, *.mp4
                                                                              src/config/demos.ts に 1 件足す
 ```
 
@@ -78,6 +90,8 @@ npm run tour:import -- ../demo-large-tile-layout/tour/out/large-tile-layout
 npm test && npm run build
 ```
 
+取り込みには `ffprobe` (ffmpeg に入っている) が要ります。動画に音声トラックが無いことを確かめるためで、無いと取り込めません。大きさの上限を超えたときも止まります。
+
 新しいデモを足すときは、取り込んだあと `src/config/demos.ts` に 1 件足します (タイトル・一行説明・業種タグ・カード画像・お問い合わせの種類)。
 足したデモは、次の場所に自動で並びます。デモに気づいてもらえるよう、どれかから漏れていないかを画面で確かめてください。
 
@@ -89,19 +103,19 @@ npm test && npm run build
 
 - **撮影で AI の API を呼ばない**: どのデモも、記録した AI の結果を再生するモードで撮ります。各デモの撮影スクリプトは、再生モードでないと始まりません。
 - **実名を写さない**: 匿名化したデモは、元の社名・品番・物件名などの禁止語の一覧と、画面の文字・入力欄・画像の代替テキストを照合し、1 語でもあれば撮影を止めます。禁止語の一覧は実名の一覧なので git に入れていません。撮り直す人は担当者から受け取ってください (置き場所は各デモの README)。
-- **画像の中の文字は照合できない**: 撮った画像は、人が目で確かめてから取り込みます。
+- **画像の中の文字は照合できない**: 撮った画像と動画は、人が目で確かめてから取り込みます。
 - **サイト内の行き先だけ**: ツアーのボタンの行き先はサイト内のパスに限っています (取り込みとビルドで検証)。
 
 ## 構成
 
 ```
 src/pages/demos/          デモギャラリー (index) とツアーのページ ([slug])
-src/components/tour/      ツアーの再生部品 (TourPlayer.astro)
-src/lib/tour/             ツアーの形式 (types)・検証 (validate)・吹き出しの位置 (placement)
+src/components/tour/      ツアーの再生部品 (TourPlayer.astro)・困りごと / 変わったこと / ほかの業務 (TourSummary.astro)
+src/lib/tour/             ツアーの形式 (types)・検証 (validate)・進み方 (flow)・吹き出しの位置 (placement)
 src/config/demos.ts       ギャラリーに載せるデモの一覧
 src/tours/                取り込んだ tour.json
 public/tours/             取り込んだ画面の写し (WebP)
-scripts/import-tour.mjs   ツアーの取り込み
+scripts/import-tour.mjs   ツアーの取り込み (確かめる中身は import-tour-check.mjs)
 src/components/ManufacturingSolution.astro  製造業LP の SOLUTION (画像は public/images/manufacturing/)
 src/pages/kanri/          管理画面
 ```
