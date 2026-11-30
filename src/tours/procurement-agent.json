@@ -26,7 +26,7 @@
 			"image": "01.webp",
 			"target": {
 				"x": 236,
-				"y": 315,
+				"y": 514,
 				"width": 580,
 				"height": 271
 			},
@@ -74,7 +74,7 @@
 			"image": "05.webp",
 			"target": {
 				"x": 754,
-				"y": 358,
+				"y": 554,
 				"width": 646,
 				"height": 184
 			},
@@ -110,7 +110,7 @@
 			"image": "08.webp",
 			"target": {
 				"x": 780,
-				"y": 162,
+				"y": 228,
 				"width": 632,
 				"height": 577
 			},

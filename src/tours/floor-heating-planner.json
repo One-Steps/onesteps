@@ -26,7 +26,7 @@
 			"image": "01.webp",
 			"target": {
 				"x": 1094,
-				"y": 510,
+				"y": 659,
 				"width": 113,
 				"height": 35
 			},
@@ -50,7 +50,7 @@
 			"image": "03.webp",
 			"target": {
 				"x": 979,
-				"y": 407,
+				"y": 507,
 				"width": 400,
 				"height": 286
 			},
@@ -98,7 +98,7 @@
 			"image": "07.webp",
 			"target": {
 				"x": 62,
-				"y": 145,
+				"y": 194,
 				"width": 888,
 				"height": 610
 			},
@@ -110,7 +110,7 @@
 			"image": "08.webp",
 			"target": {
 				"x": 629,
-				"y": 109,
+				"y": 123,
 				"width": 750,
 				"height": 681
 			},
@@ -122,7 +122,7 @@
 			"image": "09.webp",
 			"target": {
 				"x": 979,
-				"y": 435,
+				"y": 774,
 				"width": 400,
 				"height": 30
 			},

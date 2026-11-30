@@ -62,7 +62,7 @@
 			"image": "04.webp",
 			"target": {
 				"x": 1210,
-				"y": 434,
+				"y": 521,
 				"width": 169,
 				"height": 31
 			},
@@ -86,7 +86,7 @@
 			"image": "06.webp",
 			"target": {
 				"x": 993,
-				"y": 355,
+				"y": 614,
 				"width": 386,
 				"height": 190
 			},
@@ -98,7 +98,7 @@
 			"image": "07.webp",
 			"target": {
 				"x": 44,
-				"y": 163,
+				"y": 229,
 				"width": 1352,
 				"height": 576
 			},
@@ -122,7 +122,7 @@
 			"image": "09.webp",
 			"target": {
 				"x": 45,
-				"y": 171,
+				"y": 246,
 				"width": 1054,
 				"height": 558
 			},
