@@ -76,7 +76,7 @@ const groups = flow
 							</li>
 						))}
 					</ol>
-					<p class="tour__phase-detail" hidden>
+					<p class="tour__phase-detail">
 						<span class="tour__phase-name"></span>
 						<span class="tour-role"></span>
 						<span class="tour__phase-usually"></span>
@@ -148,6 +148,7 @@ const groups = flow
 	const NARROW = '(max-width: 767px)';
 	/** 押せる場所の最小の大きさ (px)。枠が小さいときは中心に合わせて広げる */
 	const MIN_HIT = 44;
+	const flowHint = (n: number) => `この ${n} つの段階を順に体験します。段階を押すと、そこから見られます。`;
 	const HINTS = { click: '枠の中を押すと進みます', input: '枠の中を押すと入力します' } as const;
 
 	function setup(root: HTMLElement) {
@@ -287,13 +288,19 @@ const groups = flow
 				b.disabled = busy;
 			});
 			const phase = flow[current];
-			phaseDetail.hidden = !phase;
-			if (!phase) return;
-			phaseDetail.querySelector('.tour__phase-name')!.textContent = `${current + 1}. ${phase.label}`;
+			const name = phaseDetail.querySelector<HTMLElement>('.tour__phase-name')!;
 			const role = phaseDetail.querySelector<HTMLElement>('.tour-role')!;
+			const usually = phaseDetail.querySelector<HTMLElement>('.tour__phase-usually')!;
+			name.hidden = role.hidden = !phase;
+			if (!phase) {
+				// はじめに・おわりに: どの段階も強調せず、帯の使い方だけを出す
+				usually.textContent = flowHint(flow.length);
+				return;
+			}
+			name.textContent = `${current + 1}. ${phase.label}`;
 			role.textContent = ROLE_LABELS[phase.role];
 			role.dataset.role = phase.role;
-			phaseDetail.querySelector('.tour__phase-usually')!.textContent = `ふだんは${phase.usually}`;
+			usually.textContent = `ふだんは${phase.usually}`;
 		}
 
 		/** ツアーの中のボタンで操作していたら、押したボタンが隠れても次の画面のボタンへフォーカスを戻す (keepFocus は render で覚える) */
@@ -494,8 +501,8 @@ const groups = flow
 		font-size: 0.85rem;
 		white-space: nowrap;
 	}
-	.tour__phase-detail[hidden] {
-		display: none;
+	.tour__phase-detail [hidden] {
+		display: none !important;
 	}
 	.tour__phase-name {
 		display: none;
