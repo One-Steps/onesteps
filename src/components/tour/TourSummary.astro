@@ -1,0 +1,116 @@
+---
+/**
+ * ツアーの「困りごと」「このデモで変わったこと」「ほかにも使える業務」。
+ * 最初と最後の画面と、JavaScript が無いときの縦並びの両方で使う。どれも省略でき、空なら何も出さない
+ */
+import type { TourResult } from '../../lib/tour/types';
+
+interface Props {
+	problems?: string[];
+	results?: TourResult[];
+	alsoFor?: string[];
+	/** 見出しの段 (縦並びでは 3、最初と最後の画面では 4) */
+	level?: 3 | 4;
+}
+
+const { problems = [], results = [], alsoFor = [], level = 4 } = Astro.props;
+const H = level === 3 ? 'h3' : 'h4';
+---
+
+{
+	problems.length > 0 && (
+		<section class="summary">
+			<H class="summary__heading">こんな困りごとはありませんか</H>
+			<ul class="summary__list">
+				{problems.map((p) => (
+					<li>{p}</li>
+				))}
+			</ul>
+		</section>
+	)
+}
+{
+	results.length > 0 && (
+		<section class="summary">
+			<H class="summary__heading">このデモで変わったこと</H>
+			<table class="summary__table">
+				<thead>
+					<tr>
+						<th scope="col">項目</th>
+						<th scope="col">これまで</th>
+						<th scope="col">AI と人で</th>
+					</tr>
+				</thead>
+				<tbody>
+					{results.map((r) => (
+						<tr>
+							<th scope="row">{r.label}</th>
+							<td>{r.before}</td>
+							<td>{r.after}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</section>
+	)
+}
+{
+	alsoFor.length > 0 && (
+		<section class="summary">
+			<H class="summary__heading">ほかにも、こんな業務に使えます</H>
+			<ul class="summary__list">
+				{alsoFor.map((a) => (
+					<li>{a}</li>
+				))}
+			</ul>
+		</section>
+	)
+}
+
+<style>
+	.summary {
+		width: 100%;
+		text-align: left;
+	}
+	.summary__heading {
+		margin: 0 0 8px;
+		color: var(--color-primary);
+		font-size: 0.95rem;
+		font-weight: 700;
+	}
+	.summary__list {
+		display: grid;
+		gap: 2px;
+		margin: 0;
+		padding-left: 1.2em;
+		color: var(--color-text);
+		line-height: 1.6;
+	}
+	.summary__table {
+		width: 100%;
+		border-collapse: collapse;
+		color: var(--color-text);
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+	.summary__table th,
+	.summary__table td {
+		padding: 5px 8px;
+		border-bottom: 1px solid #dfe1ee;
+		text-align: left;
+		vertical-align: top;
+	}
+	.summary__table thead th {
+		color: var(--color-gray);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+	.summary__table tbody th {
+		font-weight: 700;
+		white-space: nowrap;
+	}
+	.summary__table td:last-child {
+		color: var(--color-primary);
+		font-weight: 700;
+	}
+</style>

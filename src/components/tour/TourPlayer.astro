@@ -1,10 +1,12 @@
 ---
 /**
- * ガイドツアーの再生部品。撮影した画面の画像に、指す要素の枠と吹き出しを重ねて「次へ」で進める。
+ * ガイドツアーの再生部品。撮影した画面の画像に、指す要素の枠と吹き出しを重ね、枠を押すか「次へ」で進める。
+ * 押したあとに、処理中の演出かつなぎの動画を挟める (進み方は src/lib/tour/flow.ts)。
  * サーバーでは全ステップの画像と文言を縦に並べて出す (JavaScript が動かなくても読める)。
  * スクリプトが動いたら 1 ステップずつの表示に切り替える
  */
 import type { TourJson } from '../../lib/tour/types';
+import TourSummary from './TourSummary.astro';
 
 interface Props {
 	tour: TourJson;
@@ -14,29 +16,37 @@ const { tour } = Astro.props;
 const src = (image: string) => `/tours/${tour.slug}/${image}`;
 const total = tour.steps.length;
 const { width, height } = tour.viewport;
+const problems = tour.intro?.problems ?? [];
+const { results = [], alsoFor = [] } = tour.outro;
 ---
 
 <div class="tour" data-tour-player data-tour={JSON.stringify(tour)} style={`--tour-ratio: ${width / height}`}>
-	<ol class="tour__static">
-		{
-			tour.steps.map((s, i) => (
-				<li class="tour__static-step">
-					<img src={src(s.image)} alt="" width={width} height={height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-					<p>
-						<span class="tour__count">{i + 1} / {total}</span>
-						{s.body}
-					</p>
-				</li>
-			))
-		}
-	</ol>
+	<div class="tour__static">
+		{problems.length > 0 && <TourSummary problems={problems} level={3} />}
+		<ol class="tour__static-steps">
+			{
+				tour.steps.map((s, i) => (
+					<li class="tour__static-step">
+						<img src={src(s.image)} alt="" width={width} height={height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+						<p>
+							<span class="tour__count">{i + 1} / {total}</span>
+							{s.body}
+						</p>
+					</li>
+				))
+			}
+		</ol>
+		{(results.length > 0 || alsoFor.length > 0) && <TourSummary results={results} alsoFor={alsoFor} level={3} />}
+	</div>
 
 	<div class="tour__stage" hidden>
 		<div class="tour__frame">
 			<img class="tour__img" src={src(tour.steps[0]!.image)} alt="" width={width} height={height} decoding="async" />
 			<div class="tour__ring" aria-hidden="true"></div>
+			<button type="button" class="tour__hit" aria-label="ここを押して次へ" hidden></button>
 			<div class="tour__bubble" role="group" aria-live="polite">
 				<p class="tour__body"></p>
+				<p class="tour__hint" hidden></p>
 				<div class="tour__nav">
 					<button type="button" class="tour__prev" aria-label="前のステップ">＜</button>
 					<span class="tour__count" aria-hidden="true"></span>
@@ -44,13 +54,21 @@ const { width, height } = tour.viewport;
 				</div>
 			</div>
 
+			<div class="tour__working" role="status" hidden>
+				<span class="tour__spinner" aria-hidden="true"></span>
+				<span class="tour__working-label"></span>
+			</div>
+			<video class="tour__clip" muted playsinline preload="auto" hidden></video>
+			<button type="button" class="tour__skip" hidden>飛ばす ＞</button>
+
 			{
 				tour.intro && (
 					<div class="tour__modal tour__intro" role="dialog" aria-labelledby="tour-intro-heading" hidden>
 						<div class="tour__card">
 							<h3 id="tour-intro-heading">{tour.intro.heading}</h3>
 							<p>{tour.intro.body}</p>
-							<button type="button" class="tour__btn tour__btn--solid tour__start">はじめる</button>
+							<TourSummary problems={problems} />
+							<button type="button" class="tour__btn tour__btn--solid tour__start">{problems.length > 0 ? '体験をはじめる' : 'はじめる'}</button>
 						</div>
 					</div>
 				)
@@ -60,6 +78,7 @@ const { width, height } = tour.viewport;
 				<div class="tour__card">
 					<h3 id="tour-outro-heading">{tour.outro.heading}</h3>
 					<p>{tour.outro.body}</p>
+					<TourSummary results={results} alsoFor={alsoFor} />
 					<div class="tour__ctas">
 						{tour.outro.ctas.map((c) => <a class="tour__btn tour__btn--solid" href={c.href}>{c.label}</a>)}
 					</div>
@@ -74,12 +93,16 @@ const { width, height } = tour.viewport;
 </div>
 
 <script>
+	import { createController, isPressable, type View } from '../../lib/tour/flow';
 	import { parseStepHash, stepHash } from '../../lib/tour/hash';
 	import { placeBubble } from '../../lib/tour/placement';
 	import type { TourJson } from '../../lib/tour/types';
 
 	/** この幅より狭いときは、吹き出しを画像の下に置く */
 	const NARROW = '(max-width: 767px)';
+	/** 押せる場所の最小の大きさ (px)。枠が小さいときは中心に合わせて広げる */
+	const MIN_HIT = 44;
+	const HINTS = { click: '枠の中を押すと進みます', input: '枠の中を押すと入力します' } as const;
 
 	function setup(root: HTMLElement) {
 		const tour = JSON.parse(root.dataset.tour ?? '') as TourJson;
@@ -88,31 +111,51 @@ const { width, height } = tour.viewport;
 		const stage = $<HTMLElement>('.tour__stage');
 		const img = $<HTMLImageElement>('.tour__img');
 		const ring = $<HTMLElement>('.tour__ring');
+		const hit = $<HTMLButtonElement>('.tour__hit');
 		const bubble = $<HTMLElement>('.tour__bubble');
 		const body = $<HTMLElement>('.tour__body');
+		const hint = $<HTMLElement>('.tour__hint');
 		const count = $<HTMLElement>('.tour__nav .tour__count');
 		const prev = $<HTMLButtonElement>('.tour__prev');
+		const working = $<HTMLElement>('.tour__working');
+		const workingLabel = $<HTMLElement>('.tour__working-label');
+		const video = $<HTMLVideoElement>('.tour__clip');
+		const skip = $<HTMLButtonElement>('.tour__skip');
 		const intro = root.querySelector<HTMLElement>('.tour__intro');
 		const outro = $<HTMLElement>('.tour__outro');
 		const narrow = window.matchMedia(NARROW);
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const src = (i: number) => `/tours/${tour.slug}/${tour.steps[i]!.image}`;
+		const clipSrc = (i: number) => {
+			const clip = tour.steps[i]?.clip;
+			return clip ? `/tours/${tour.slug}/${clip}` : null;
+		};
 
-		// -1: 最初の説明、0..total-1: ステップ、total: 最後
 		const fromHash = location.hash ? parseStepHash(location.hash, total) : null;
-		let index = fromHash !== null && location.hash === stepHash(fromHash) ? fromHash : intro ? -1 : 0;
+		const start = fromHash !== null && location.hash === stepHash(fromHash) ? fromHash : intro ? -1 : 0;
+
+		/** 画像の上の位置 (撮影時の座標を表示の大きさに合わせる) */
+		function scaled(i: number) {
+			const t = tour.steps[i]?.target;
+			if (!t) return null;
+			const k = img.clientWidth / tour.viewport.width;
+			return { x: t.x * k, y: t.y * k, width: t.width * k, height: t.height * k };
+		}
 
 		function place() {
+			const { index, transition } = ctrl.view();
 			const step = tour.steps[index];
-			if (!step) return;
-			const scale = img.clientWidth / tour.viewport.width;
-			const t = step.target && {
-				x: step.target.x * scale,
-				y: step.target.y * scale,
-				width: step.target.width * scale,
-				height: step.target.height * scale,
-			};
+			if (!step || transition) return;
+			const t = scaled(index);
 			ring.hidden = !t;
-			if (t) Object.assign(ring.style, { left: `${t.x}px`, top: `${t.y}px`, width: `${t.width}px`, height: `${t.height}px` });
+			ring.classList.toggle('is-pressable', isPressable(step));
+			hit.hidden = !t || !isPressable(step);
+			if (t) {
+				Object.assign(ring.style, { left: `${t.x}px`, top: `${t.y}px`, width: `${t.width}px`, height: `${t.height}px` });
+				const w = Math.max(MIN_HIT, t.width);
+				const h = Math.max(MIN_HIT, t.height);
+				Object.assign(hit.style, { left: `${t.x + t.width / 2 - w / 2}px`, top: `${t.y + t.height / 2 - h / 2}px`, width: `${w}px`, height: `${h}px` });
+			}
 
 			bubble.classList.toggle('is-below', narrow.matches);
 			if (narrow.matches) {
@@ -135,17 +178,38 @@ const { width, height } = tour.viewport;
 			}
 		}
 
-		function render() {
+		function showClip(clip: string | null, play: boolean) {
+			if (clip && video.getAttribute('src') !== clip) video.src = clip;
+			video.hidden = skip.hidden = !play;
+			if (!play) {
+				video.pause();
+				return;
+			}
+			video.currentTime = 0;
+			video.play().catch(() => ctrl.finishTransition());
+		}
+
+		function render({ index, transition }: View) {
 			const inStep = index >= 0 && index < total;
 			if (intro) intro.hidden = index !== -1;
 			outro.hidden = index !== total;
-			bubble.hidden = !inStep;
-			ring.hidden = !inStep;
+			const busy = transition !== null;
+			bubble.hidden = !inStep || busy;
+			if (!inStep || busy) ring.hidden = hit.hidden = true;
+			working.hidden = transition?.kind !== 'working';
+			if (transition?.kind === 'working') workingLabel.textContent = transition.label;
+			// 動画のあるステップに入ったら先に読み込んでおき、押したら流す
+			showClip(transition?.kind === 'clip' ? transition.src : inStep ? clipSrc(index) : null, transition?.kind === 'clip');
+
 			const shown = Math.max(0, Math.min(index, total - 1));
 			if (img.getAttribute('src') !== src(shown)) img.src = src(shown);
 			if (shown + 1 < total) new Image().src = src(shown + 1);
-			if (inStep) {
-				body.textContent = tour.steps[index]!.body;
+			if (inStep && !busy) {
+				const step = tour.steps[index]!;
+				body.textContent = step.body;
+				const h = isPressable(step) && step.action !== 'look' ? HINTS[step.action] : '';
+				hint.textContent = h;
+				hint.hidden = !h;
 				count.textContent = `${index + 1} / ${total}`;
 				prev.hidden = index === 0;
 				history.replaceState(null, '', stepHash(index));
@@ -158,34 +222,45 @@ const { width, height } = tour.viewport;
 		function reveal() {
 			const r = stage.getBoundingClientRect();
 			if (r.top >= 0 && r.bottom <= window.innerHeight) return;
-			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			stage.scrollIntoView({ block: r.height <= window.innerHeight ? 'center' : 'start', behavior: reduce ? 'auto' : 'smooth' });
+			stage.scrollIntoView({ block: r.height <= window.innerHeight ? 'center' : 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
 		}
 
-		const go = (i: number) => {
-			index = Math.max(intro ? -1 : 0, Math.min(i, total));
-			render();
-			reveal();
-		};
+		const ctrl = createController(tour, {
+			start,
+			hasIntro: intro !== null,
+			reducedMotion: () => reduced.matches,
+			onChange: (v) => {
+				render(v);
+				reveal();
+			},
+			schedule: (fn, ms) => {
+				const id = window.setTimeout(fn, ms);
+				return () => window.clearTimeout(id);
+			},
+		});
 
 		img.addEventListener('load', () => place());
 		window.addEventListener('resize', () => place());
 		narrow.addEventListener('change', () => place());
-		$<HTMLButtonElement>('.tour__next').addEventListener('click', () => go(index + 1));
-		prev.addEventListener('click', () => go(index - 1));
-		intro?.querySelector('.tour__start')?.addEventListener('click', () => go(0));
-		$<HTMLButtonElement>('.tour__back').addEventListener('click', () => go(total - 1));
-		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => go(intro ? -1 : 0));
+		hit.addEventListener('click', () => ctrl.next());
+		$<HTMLButtonElement>('.tour__next').addEventListener('click', () => ctrl.next());
+		skip.addEventListener('click', () => ctrl.next());
+		prev.addEventListener('click', () => ctrl.prev());
+		video.addEventListener('ended', () => ctrl.finishTransition());
+		video.addEventListener('error', () => ctrl.finishTransition());
+		intro?.querySelector('.tour__start')?.addEventListener('click', () => ctrl.goTo(0));
+		$<HTMLButtonElement>('.tour__back').addEventListener('click', () => ctrl.goTo(total - 1));
+		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => ctrl.goTo(intro ? -1 : 0));
 		document.addEventListener('keydown', (e) => {
 			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 			if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
-			if (e.key === 'ArrowRight') go(index + 1);
-			else if (e.key === 'ArrowLeft') go(index - 1);
+			if (e.key === 'ArrowRight') ctrl.next();
+			else if (e.key === 'ArrowLeft') ctrl.prev();
 		});
 
 		$<HTMLElement>('.tour__static').hidden = true;
 		stage.hidden = false;
-		render();
+		render(ctrl.view());
 		// ステップを指した URL (#step-3 など) で開いたときは、写しの全体を見せる
 		if (fromHash !== null) reveal();
 	}
@@ -205,6 +280,10 @@ const { width, height } = tour.viewport;
 		display: none;
 	}
 	.tour__static {
+		display: grid;
+		gap: 32px;
+	}
+	.tour__static-steps {
 		display: grid;
 		gap: 32px;
 		margin: 0;
@@ -253,9 +332,81 @@ const { width, height } = tour.viewport;
 		pointer-events: none;
 	}
 	.tour__ring[hidden],
+	.tour__hit[hidden],
+	.tour__hint[hidden],
 	.tour__bubble[hidden],
+	.tour__working[hidden],
+	.tour__clip[hidden],
+	.tour__skip[hidden],
 	.tour__modal[hidden] {
 		display: none;
+	}
+
+	/* 枠の位置に重ねる、押せる場所 */
+	.tour__hit {
+		position: absolute;
+		z-index: 1;
+		padding: 0;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		cursor: pointer;
+	}
+	.tour__hit:focus-visible {
+		outline: 3px solid var(--color-primary-dark);
+		outline-offset: 3px;
+	}
+	.tour__hint {
+		margin: 6px 0 0;
+		color: rgb(255 255 255 / 0.75);
+		font-size: 0.8rem;
+	}
+
+	/* 処理中の演出 */
+	.tour__working {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 14px;
+		background: rgb(255 255 255 / 0.72);
+		color: var(--color-text);
+		font-weight: 700;
+	}
+	.tour__spinner {
+		width: 36px;
+		height: 36px;
+		border: 4px solid rgb(52 51 194 / 0.2);
+		border-top-color: var(--tour-accent);
+		border-radius: 50%;
+	}
+
+	/* つなぎの動画 (画像と同じ位置・大きさ) */
+	.tour__clip {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		width: 100%;
+		height: 100%;
+		background: #fff;
+		object-fit: contain;
+	}
+	.tour__skip {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		z-index: 3;
+		padding: 6px 14px;
+		border: 0;
+		border-radius: 999px;
+		background: rgb(35 37 46 / 0.8);
+		color: #fff;
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 700;
+		cursor: pointer;
 	}
 
 	.tour__bubble {
@@ -352,8 +503,10 @@ const { width, height } = tour.viewport;
 		inset: 0;
 		z-index: 3;
 		display: grid;
-		place-content: center;
+		/* カードが写しより高いときは、上を切らずにモーダルの中でスクロールする */
+		place-content: safe center;
 		justify-items: center;
+		overflow-y: auto;
 		padding: 24px;
 		background: rgb(31 33 64 / 0.62);
 		backdrop-filter: blur(2px);
@@ -362,9 +515,9 @@ const { width, height } = tour.viewport;
 	.tour__card {
 		display: grid;
 		justify-items: center;
-		gap: 16px;
+		gap: 14px;
 		max-width: 560px;
-		padding: 36px 40px 32px;
+		padding: 28px 36px 24px;
 		border-radius: 20px;
 		background: #fff;
 		box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
@@ -435,6 +588,12 @@ const { width, height } = tour.viewport;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
+		.tour__ring.is-pressable {
+			animation: tour-pulse 1.6s ease-out infinite;
+		}
+		.tour__spinner {
+			animation: tour-spin 0.9s linear infinite;
+		}
 		.tour__ring,
 		.tour__bubble {
 			transition:
@@ -442,6 +601,20 @@ const { width, height } = tour.viewport;
 				top 0.2s ease,
 				width 0.2s ease,
 				height 0.2s ease;
+		}
+	}
+
+	@keyframes tour-pulse {
+		0% {
+			box-shadow: 0 0 0 4px rgb(52 51 194 / 0.35);
+		}
+		100% {
+			box-shadow: 0 0 0 16px rgb(52 51 194 / 0);
+		}
+	}
+	@keyframes tour-spin {
+		to {
+			transform: rotate(360deg);
 		}
 	}
 </style>
