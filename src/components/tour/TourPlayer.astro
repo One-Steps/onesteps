@@ -93,7 +93,7 @@ const { results = [], alsoFor = [] } = tour.outro;
 </div>
 
 <script>
-	import { createController, isPressable, type View } from '../../lib/tour/flow';
+	import { createController, focusTarget, isPressable, type View } from '../../lib/tour/flow';
 	import { parseStepHash, stepHash } from '../../lib/tour/hash';
 	import { placeBubble } from '../../lib/tour/placement';
 	import type { TourJson } from '../../lib/tour/types';
@@ -131,6 +131,8 @@ const { results = [], alsoFor = [] } = tour.outro;
 			return clip ? `/tours/${tour.slug}/${clip}` : null;
 		};
 
+		/** ツアーの中のボタンにフォーカスがあったか (演出の間も覚えておく) */
+		let keepFocus = false;
 		const fromHash = location.hash ? parseStepHash(location.hash, total) : null;
 		const start = fromHash !== null && location.hash === stepHash(fromHash) ? fromHash : intro ? -1 : 0;
 
@@ -178,18 +180,24 @@ const { results = [], alsoFor = [] } = tour.outro;
 			}
 		}
 
-		function showClip(clip: string | null, play: boolean) {
+		/** clip: 先読みしておく (または流す) 動画。poster: 動画の最初のコマが出るまで見せる画像 (押したステップの写し) */
+		function showClip(clip: string | null, play: boolean, poster: string) {
 			if (clip && video.getAttribute('src') !== clip) video.src = clip;
 			video.hidden = skip.hidden = !play;
 			if (!play) {
-				video.pause();
+				if (!video.paused) video.pause();
 				return;
 			}
+			video.poster = poster;
 			video.currentTime = 0;
-			video.play().catch(() => ctrl.finishTransition());
+			// どの動画の失敗かを渡す (遅れて届いた拒否で、次の演出を切らない)
+			video.play().catch(() => ctrl.finishTransition(clip ?? undefined));
 		}
 
-		function render({ index, transition }: View) {
+		function render(view: View) {
+			const { index, transition } = view;
+			// 押したボタンを隠す前に、ツアーの中で操作していたかを覚えておく
+			keepFocus = keepFocus || root.contains(document.activeElement);
 			const inStep = index >= 0 && index < total;
 			if (intro) intro.hidden = index !== -1;
 			outro.hidden = index !== total;
@@ -199,10 +207,9 @@ const { results = [], alsoFor = [] } = tour.outro;
 			working.hidden = transition?.kind !== 'working';
 			if (transition?.kind === 'working') workingLabel.textContent = transition.label;
 			// 動画のあるステップに入ったら先に読み込んでおき、押したら流す
-			showClip(transition?.kind === 'clip' ? transition.src : inStep ? clipSrc(index) : null, transition?.kind === 'clip');
-
 			const shown = Math.max(0, Math.min(index, total - 1));
 			if (img.getAttribute('src') !== src(shown)) img.src = src(shown);
+			showClip(transition?.kind === 'clip' ? transition.src : inStep ? clipSrc(index) : null, transition?.kind === 'clip', src(shown));
 			if (shown + 1 < total) new Image().src = src(shown + 1);
 			if (inStep && !busy) {
 				const step = tour.steps[index]!;
@@ -216,6 +223,23 @@ const { results = [], alsoFor = [] } = tour.outro;
 				// 画像には width / height 属性があるので、読み込み前でも表示の大きさは決まっている。読み込みを待たずに置く
 				place();
 			}
+			restoreFocus(view);
+		}
+
+		/** ツアーの中のボタンで操作していたら、押したボタンが隠れても次の画面のボタンへフォーカスを戻す (keepFocus は render で覚える) */
+		function restoreFocus(view: View) {
+			if (!keepFocus) return;
+			const target = focusTarget(tour, view);
+			if (target === null) return; // 演出の途中。終わったときに置く
+			const el = {
+				hit,
+				next: $<HTMLButtonElement>('.tour__next'),
+				skip,
+				start: intro?.querySelector<HTMLElement>('.tour__start') ?? null,
+				outro: outro.querySelector<HTMLElement>('.tour__ctas a, .tour__restart'),
+			}[target];
+			el?.focus({ preventScroll: true });
+			keepFocus = false;
 		}
 
 		/** 画面の写しが窓からはみ出していたら、全体が見える位置までスクロールする */
@@ -246,8 +270,9 @@ const { results = [], alsoFor = [] } = tour.outro;
 		$<HTMLButtonElement>('.tour__next').addEventListener('click', () => ctrl.next());
 		skip.addEventListener('click', () => ctrl.next());
 		prev.addEventListener('click', () => ctrl.prev());
-		video.addEventListener('ended', () => ctrl.finishTransition());
-		video.addEventListener('error', () => ctrl.finishTransition());
+		// どの動画のイベントかを渡す (先読みの失敗や、前に流した動画のイベントが遅れて届いても、別の演出を切らない)
+		video.addEventListener('ended', () => ctrl.finishTransition(video.getAttribute('src') ?? ''));
+		video.addEventListener('error', () => ctrl.finishTransition(video.getAttribute('src') ?? ''));
 		intro?.querySelector('.tour__start')?.addEventListener('click', () => ctrl.goTo(0));
 		$<HTMLButtonElement>('.tour__back').addEventListener('click', () => ctrl.goTo(total - 1));
 		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => ctrl.goTo(intro ? -1 : 0));
@@ -390,7 +415,8 @@ const { results = [], alsoFor = [] } = tour.outro;
 		z-index: 2;
 		width: 100%;
 		height: 100%;
-		background: #fff;
+		/* 最初のコマが出るまでは poster (押したステップの写し) と、下の画像が見える */
+		background: transparent;
 		object-fit: contain;
 	}
 	.tour__skip {

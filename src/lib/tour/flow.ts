@@ -26,13 +26,28 @@ export function transitionAfter(tour: TourJson, index: number, reducedMotion: bo
 	return null;
 }
 
+/**
+ * 画面が変わったあとにフォーカスを置く場所。押したボタンが隠れるとフォーカスがページの先頭に落ちるので、再生部品がここへ戻す。
+ * working の途中は置く場所が無い (null)。終わったときに改めて置く
+ */
+export function focusTarget(tour: TourJson, view: View): 'hit' | 'next' | 'skip' | 'start' | 'outro' | null {
+	if (view.transition) return view.transition.kind === 'clip' ? 'skip' : null;
+	if (view.index < 0) return 'start';
+	const step = tour.steps[view.index];
+	if (!step) return 'outro';
+	return isPressable(step) ? 'hit' : 'next';
+}
+
 export type Controller = {
 	view(): View;
 	next(): void;
 	prev(): void;
 	goTo(index: number): void;
-	/** 再生部品が動画の終わり (または再生の失敗) で呼ぶ */
-	finishTransition(): void;
+	/**
+	 * 再生部品が動画の終わり (または再生の失敗) で呼ぶ。
+	 * src を渡すと、その動画を流している途中のときだけ進む (前に流した動画のイベントが遅れて届いても、別の演出を切らない)
+	 */
+	finishTransition(src?: string): void;
 };
 
 export function createController(
@@ -79,8 +94,11 @@ export function createController(
 		goTo(index) {
 			set({ index: clamp(index), transition: null });
 		},
-		finishTransition() {
-			if (view.transition) advance();
+		finishTransition(src) {
+			const t = view.transition;
+			if (!t) return;
+			if (src !== undefined && (t.kind !== 'clip' || t.src !== src)) return;
+			advance();
 		},
 	};
 }

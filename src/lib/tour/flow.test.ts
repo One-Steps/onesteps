@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { CLIP_TIMEOUT_MS, REDUCED_WORKING_MS, createController, isPressable, transitionAfter, type View } from './flow';
+import { CLIP_TIMEOUT_MS, REDUCED_WORKING_MS, createController, focusTarget, isPressable, transitionAfter, type View } from './flow';
 import type { TourJson, TourStep } from './types';
 
 const step = (over: Partial<TourStep> = {}): TourStep => ({ id: 's', image: '01.webp', target: { x: 0, y: 0, width: 10, height: 10 }, body: '本文', action: 'click', ...over });
@@ -165,5 +165,37 @@ describe('createController', () => {
 			[0, 'working'],
 			[1, null],
 		]);
+	});
+
+	test('遅れて届いた別の動画の終わりでは進まない (finishTransition に動画を渡したとき)', () => {
+		// ステップ 0 の working の途中に、前に流した動画の終わり (や読み込み失敗) が遅れて届いた
+		const { c } = setup();
+		c.next();
+		c.finishTransition('/tours/sample/02.mp4');
+		expect(c.view()).toEqual({ index: 0, transition: { kind: 'working', label: 'AI が読み取っています…', ms: 1500 } });
+
+		// 今流している動画の終わりなら進む
+		const b = setup({ start: 1 });
+		b.c.next();
+		b.c.finishTransition('/tours/sample/x.mp4');
+		expect(b.c.view().index).toBe(1);
+		b.c.finishTransition('/tours/sample/02.mp4');
+		expect(b.c.view()).toEqual({ index: 2, transition: null });
+	});
+});
+
+
+describe('focusTarget', () => {
+	test('押せるステップは枠、ほかのステップは「次へ」、最初と最後はその画面のボタン', () => {
+		const t = tour();
+		expect(focusTarget(t, { index: 0, transition: null })).toBe('hit');
+		expect(focusTarget(t, { index: 2, transition: null })).toBe('next');
+		expect(focusTarget(t, { index: -1, transition: null })).toBe('start');
+		expect(focusTarget(t, { index: 3, transition: null })).toBe('outro');
+	});
+	test('演出や動画の途中は「飛ばす」(動画) か、なし (演出)', () => {
+		const t = tour();
+		expect(focusTarget(t, { index: 1, transition: { kind: 'clip', src: '/tours/sample/02.mp4' } })).toBe('skip');
+		expect(focusTarget(t, { index: 0, transition: { kind: 'working', label: 'a', ms: 1000 } })).toBeNull();
 	});
 });
