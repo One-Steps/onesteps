@@ -22,7 +22,7 @@ describe('demos', () => {
 	});
 
 	test('床暖房デモは建設・設備として見せる', () => {
-		const d = demos.find((x) => x.slug === 'floor-heating-planner');
+		const d = demos.find((x) => x.slug === 'drawing-layout-estimate');
 		expect(d).toMatchObject({ tags: ['建設・設備'], inquiryType: 'ai-for-construction' });
 		expect(d?.documentHref).toBeUndefined();
 	});
@@ -32,7 +32,7 @@ describe('demos', () => {
 	});
 
 	test('ソリューションごとに、関係するデモを demos.ts の並び順で引ける', () => {
-		expect(demosForSolution('drawing-agent').map((d) => d.slug)).toEqual(['floor-heating-planner', 'large-tile-layout']);
+		expect(demosForSolution('drawing-agent').map((d) => d.slug)).toEqual(['drawing-layout-estimate', 'elevation-layout-quantity']);
 		expect(demosForSolution('schedule-agent').map((d) => d.slug)).toEqual(['procurement-agent']);
 		expect(demosForSolution('order-agent')).toEqual([]);
 	});

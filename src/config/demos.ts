@@ -12,6 +12,10 @@ export type Demo = {
 	title: string;
 	/** カードとページ冒頭の一行説明 */
 	summary: string;
+	/**
+	 * このサンプルで題材にした用途 (例: 床暖房)。見出しや説明には用途を出さず、詳細ページで小さく添えるだけにする
+	 */
+	sample?: string;
 	/** 業種タグ (ギャラリーの絞り込みに使う) */
 	tags: string[];
 	/** カードの画像 (public 配下のパス) */
@@ -33,20 +37,22 @@ export type ManufacturingSolutionId = (typeof MANUFACTURING_SOLUTION_IDS)[number
 
 export const demos: Demo[] = [
 	{
-		slug: 'floor-heating-planner',
-		title: '図面から床暖房の割付と概算見積り',
-		summary: '図面 PDF から部屋を読み取り、人が範囲を確かめ、マットの割付と部材・金額までを決まったルールで計算します。',
+		slug: 'drawing-layout-estimate',
+		title: '図面を読み取り、割付と概算見積りまで',
+		summary: '図面 PDF から部屋と範囲を読み取り、人が確かめたうえで、部材の割付・数量・金額までを決まったルールで計算します。',
+		sample: '床暖房のマット割付',
 		tags: ['建設・設備'],
-		thumbnail: '/tours/floor-heating-planner/06.webp',
+		thumbnail: '/tours/drawing-layout-estimate/06.webp',
 		inquiryType: 'ai-for-construction',
 		solutions: ['drawing-agent'],
 	},
 	{
-		slug: 'large-tile-layout',
-		title: '展開図から大判タイルの割付と数量',
-		summary: '展開図 PDF からタイルを張る壁と開口を読み取り、人が確かめて直したうえで、割付・数量・加工寸法と 3D の完成イメージまでを出します。',
+		slug: 'elevation-layout-quantity',
+		title: '展開図を読み取り、割付と数量・加工寸法まで',
+		summary: '展開図 PDF から仕上げ材を張る壁と開口を読み取り、人が確かめて直したうえで、割付・数量・加工寸法と 3D の完成イメージまでを出します。',
+		sample: '大判タイルの壁張り',
 		tags: ['建設・設備'],
-		thumbnail: '/tours/large-tile-layout/09.webp',
+		thumbnail: '/tours/elevation-layout-quantity/09.webp',
 		inquiryType: 'ai-for-construction',
 		solutions: ['drawing-agent'],
 	},

@@ -36,6 +36,7 @@ const others = demos.filter((d) => d.slug !== demo.slug).slice(0, 3);
 			<ul class="tags">{demo.tags.map((t) => <li>{t}</li>)}</ul>
 			<h1>{demo.title}</h1>
 			<p>{demo.summary}</p>
+			{demo.sample && <p class="head__sample">このサンプルでは、{demo.sample}を題材にしています。</p>}
 		</header>
 
 		<TourPlayer tour={tour} flow={flow} />
@@ -111,6 +112,10 @@ const others = demos.filter((d) => d.slug !== demo.slug).slice(0, 3);
 		margin: 0;
 		color: var(--color-gray);
 		line-height: 1.8;
+	}
+	.head .head__sample {
+		margin-top: 8px;
+		font-size: 0.85rem;
 	}
 	.tags {
 		display: flex;

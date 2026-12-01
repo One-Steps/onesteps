@@ -5,13 +5,13 @@ import type { FlowPhase } from '../lib/tour/phases';
  * from はツアー (src/tours/<slug>.json) のステップの id。撮り直して id が変わったらビルドが止まるので、ここを直す
  */
 export const tourFlows: Record<string, FlowPhase[]> = {
-	'floor-heating-planner': [
+	'drawing-layout-estimate': [
 		{ label: '図面を読む', role: 'ai', usually: '図面を見ながら部屋の形と寸法を拾っている', from: 'select-drawing' },
 		{ label: '敷く範囲を決める', role: 'human', usually: '敷く範囲を図面に手で描き込んでいる', from: 'add-area' },
-		{ label: '割付を考える', role: 'ai', usually: 'マットの置き方を何通りも手で試している', from: 'plan-options' },
+		{ label: '割付を考える', role: 'ai', usually: '置き方を何通りも手で試している', from: 'plan-options' },
 		{ label: '見積りにまとめる', role: 'ai', usually: '部材を数え、表計算で金額を出している', from: 'bom' },
 	],
-	'large-tile-layout': [
+	'elevation-layout-quantity': [
 		{ label: '展開図を読む', role: 'ai', usually: '展開図から壁と開口の寸法を拾っている', from: 'select-drawing' },
 		{ label: '人が確かめて直す', role: 'human', usually: '拾った寸法を、図面と見比べて確かめている', from: 'review' },
 		{ label: '割付を考える', role: 'ai', usually: '切り物が細くならないよう、割付を手で試している', from: 'room' },

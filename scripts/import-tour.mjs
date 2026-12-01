@@ -1,5 +1,5 @@
 // デモ側で撮影したガイドツアー (tour/out/<slug>/) をサイトに取り込む。
-// 使い方: npm run tour:import -- ../demo-floor-heating-planner/tour/out/floor-heating-planner
+// 使い方: npm run tour:import -- ../demo-floor-heating-planner/tour/out/drawing-layout-estimate
 // tour.json は src/tours/<slug>.json に、画像とつなぎの動画は public/tours/<slug>/ に写す。厳密な検証はビルド時 (src/config/demos.ts の getTour) に行う
 // 動画は音声トラックが無いことを ffprobe で確かめる (ffprobe が無いと取り込めない)
 import { execFile } from 'node:child_process';
