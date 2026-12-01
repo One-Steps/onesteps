@@ -52,7 +52,7 @@ export const demos: Demo[] = [
 		summary: '展開図 PDF から仕上げ材を張る壁と開口を読み取り、人が確かめて直したうえで、割付・数量・加工寸法と 3D の完成イメージまでを出します。',
 		sample: '大判タイルの壁張り',
 		tags: ['建設・設備'],
-		thumbnail: '/tours/elevation-layout-quantity/09.webp',
+		thumbnail: '/tours/elevation-layout-quantity/10.webp',
 		inquiryType: 'ai-for-construction',
 		solutions: ['drawing-agent'],
 	},
