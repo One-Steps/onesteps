@@ -23,4 +23,10 @@ export const tourFlows: Record<string, FlowPhase[]> = {
 		{ label: '例外を承認する', role: 'human', usually: '遅れの影響を自分で調べてから判断している', from: 'approve-due' },
 		{ label: '計画を組み直す', role: 'ai-then-human', usually: '遅れのたびに、検査の日程と担当者を組み直している', from: 'replan' },
 	],
+	'answer-and-improve': [
+		{ label: '質問に答える', role: 'ai', usually: 'よくある質問にも担当者が 1 件ずつ答えている', from: 'ask' },
+		{ label: '答えられない質問を集める', role: 'ai', usually: '答えられなかった質問は、記録に残らず埋もれている', from: 'improvements' },
+		{ label: 'QA を足す', role: 'human', usually: 'FAQ の更新は、担当者の気づき頼みになっている', from: 'create-qa' },
+		{ label: '次から答える', role: 'ai', usually: '同じ質問が、また担当者に回ってくる', from: 'ask-again' },
+	],
 };

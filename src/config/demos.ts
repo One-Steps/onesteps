@@ -65,6 +65,16 @@ export const demos: Demo[] = [
 		inquiryType: 'ai-for-manufacturing',
 		solutions: ['schedule-agent'],
 	},
+	{
+		slug: 'answer-and-improve',
+		title: '資料をもとに答え、運用しながら賢くなるチャットボット',
+		summary: '社内の資料をもとに出典つきで答え、答えられなかった質問を AI がまとめて上げてくるので、QA を足すたびに答えられる範囲が広がります。',
+		sample: '家電の製品サポート',
+		tags: ['製造業'],
+		thumbnail: '/tours/answer-and-improve/11.webp',
+		inquiryType: 'ai-for-manufacturing',
+		solutions: ['custom-development'],
+	},
 ];
 
 /** 製造業LP のソリューションに関係するデモ (demos の並び順) */

@@ -25,11 +25,12 @@ npm run dev                # http://localhost:4321
 | ページ | 確かめること |
 | --- | --- |
 | `/` | トップページ。「Demo」の節に全デモのカード。ヘッダーの「デモ」とフッターの「デモギャラリー」から `/demos` へ行ける |
-| `/ai-for-manufacturing` | 製造業LP。SOLUTION の 01 (図面AI)・02 (工程管理AI) の「デモ画面を見る」がツアーへ、画像はデモの画面。03・04 の画像はまだ「準備中」 |
+| `/ai-for-manufacturing` | 製造業LP。SOLUTION の 01 (図面AI)・02 (工程管理AI) の「デモ画面を見る」がツアーへ、画像はデモの画面。04 (オーダーメイド開発) の画像はチャットボットのデモの画面で、「関連するデモ」からツアーへ。03 の画像はまだ「準備中」 |
 | `/demos` | デモギャラリー。業種タグ (建設・設備 / 製造業) で絞り込める。ヘッダーのメニュー「デモ」から行ける |
 | `/demos/drawing-layout-estimate` | 図面からの割付と概算見積り (題材: 床暖房、9 ステップ) |
 | `/demos/elevation-layout-quantity` | 展開図からの割付と数量 (題材: 大判タイル、10 ステップ) |
 | `/demos/procurement-agent` | 調達エージェント (10 ステップ) |
+| `/demos/answer-and-improve` | 資料をもとに答え、運用しながら賢くなるチャットボット (題材: 家電の製品サポート、11 ステップ) |
 | `/contact` | お問い合わせ。ツアーの最後の「相談する」から来ると、お問い合わせの内容が選ばれた状態になる |
 | `/kanri` | 管理画面 (`ADMIN_PASSWORD` でログイン) |
 
@@ -78,6 +79,7 @@ tour/src/<slug>.tour.ts (台本)
 | `drawing-layout-estimate` | `demo-floor-heating-planner` | 匿名化した受託案件のデモ。メーカー・品番・価格・図面はすべて架空 |
 | `elevation-layout-quantity` | `demo-large-tile-layout` | 匿名化した受託案件のデモ。図面はプログラムで描いた架空図面 |
 | `procurement-agent` | `ai-shiire` | One StepS の自社デモ。データは最初から架空 |
+| `answer-and-improve` | `demo-support-assistant` | 匿名化した受託案件のデモ。資料・製品・型番・会話はすべて架空 |
 
 各デモの動かし方とツアーの撮り方は、それぞれの README の「ガイドツアーの撮り方」にあります。デモのリポジトリは、このリポジトリと同じフォルダに並べて置く前提です (`../demo-floor-heating-planner` など)。
 
