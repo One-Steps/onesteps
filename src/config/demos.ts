@@ -78,10 +78,10 @@ export const demos: Demo[] = [
 	{
 		slug: 'co-order-analysis',
 		title: '一緒に注文される品目を見つけ、セットの提案と在庫に生かす',
-		summary: '過去の注文から一緒に注文されやすい品目の組を見つけ、偶然より何倍よく出るかで見分けます。AI が組の意味を読み解き、セットの案と在庫の注意にまとめます。',
+		summary: '過去の注文から一緒に注文されやすい品目の組を数え、AI が意味のある組の候補を理由つきで出します。人が根拠を確かめて決めた組から、セットの案と在庫の注意をまとめます。',
 		sample: '保守・修理の部品の注文',
 		tags: ['製造業'],
-		thumbnail: '/tours/co-order-analysis/10.webp',
+		thumbnail: '/tours/co-order-analysis/04.webp',
 		inquiryType: 'ai-for-manufacturing',
 		solutions: ['custom-development'],
 	},

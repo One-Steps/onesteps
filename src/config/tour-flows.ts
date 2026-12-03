@@ -31,9 +31,9 @@ export const tourFlows: Record<string, FlowPhase[]> = {
 	],
 	'co-order-analysis': [
 		{ label: '一緒に出る組を数える', role: 'ai', usually: 'よく一緒に出る部品を、担当者の記憶で覚えている', from: 'overview' },
-		{ label: '偶然より多い組を見分ける', role: 'ai', usually: 'ありふれた部品の組と、意味のある組の区別がつかない', from: 'pairs' },
-		{ label: '組の意味を読み解く', role: 'ai', usually: 'なぜ一緒に出るのかを、現場に聞いて確かめている', from: 'kit-insight' },
-		{ label: 'セットと在庫に生かす', role: 'human', usually: '片方だけ欠品して、修理の部品がそろわない', from: 'uses' },
+		{ label: '意味のある組の候補を出す', role: 'ai', usually: 'どの組に注目すればよいか、統計を知らないと分からない', from: 'candidates' },
+		{ label: '候補を確かめて決める', role: 'human', usually: 'なぜ一緒に出るのかを、現場に聞いて確かめている', from: 'adopt' },
+		{ label: 'セットと在庫に生かす', role: 'ai-then-human', usually: '片方だけ欠品して、修理の部品がそろわない', from: 'uses' },
 	],
 	'answer-and-improve': [
 		{ label: '質問に答える', role: 'ai', usually: 'よくある質問にも担当者が 1 件ずつ答えている', from: 'ask' },
