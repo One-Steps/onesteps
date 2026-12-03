@@ -34,7 +34,8 @@ describe('demos', () => {
 	test('ソリューションごとに、関係するデモを demos.ts の並び順で引ける', () => {
 		expect(demosForSolution('drawing-agent').map((d) => d.slug)).toEqual(['drawing-layout-estimate', 'elevation-layout-quantity']);
 		expect(demosForSolution('schedule-agent').map((d) => d.slug)).toEqual(['procurement-agent']);
-		expect(demosForSolution('order-agent')).toEqual([]);
+		expect(demosForSolution('order-agent').map((d) => d.slug)).toEqual(['order-timing-forecast']);
+		expect(demosForSolution('custom-development').map((d) => d.slug)).toEqual(['co-order-analysis', 'answer-and-improve']);
 	});
 
 	test('どのデモにも、正しい業務の流れ (3〜5 段階) がある', () => {

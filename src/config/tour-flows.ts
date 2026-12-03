@@ -23,6 +23,18 @@ export const tourFlows: Record<string, FlowPhase[]> = {
 		{ label: '例外を承認する', role: 'human', usually: '遅れの影響を自分で調べてから判断している', from: 'approve-due' },
 		{ label: '計画を組み直す', role: 'ai-then-human', usually: '遅れのたびに、検査の日程と担当者を組み直している', from: 'replan' },
 	],
+	'order-timing-forecast': [
+		{ label: '遅れのクセを数える', role: 'ai', usually: '仕入先の遅れやすさは、担当者の記憶にしかない', from: 'suppliers' },
+		{ label: '発注期限を出す', role: 'ai', usually: '発注のタイミングを、経験と勘で決めている', from: 'board' },
+		{ label: '期限の理由を確かめる', role: 'ai-then-human', usually: 'なぜその日なのかを、人に説明できない', from: 'detail' },
+		{ label: '発注案を承認する', role: 'human', usually: '発注の数量を、表計算で手作りしている', from: 'proposal' },
+	],
+	'co-order-analysis': [
+		{ label: '一緒に出る組を数える', role: 'ai', usually: 'よく一緒に出る部品を、担当者の記憶で覚えている', from: 'overview' },
+		{ label: '偶然より多い組を見分ける', role: 'ai', usually: 'ありふれた部品の組と、意味のある組の区別がつかない', from: 'pairs' },
+		{ label: '組の意味を読み解く', role: 'ai', usually: 'なぜ一緒に出るのかを、現場に聞いて確かめている', from: 'kit-insight' },
+		{ label: 'セットと在庫に生かす', role: 'human', usually: '片方だけ欠品して、修理の部品がそろわない', from: 'uses' },
+	],
 	'answer-and-improve': [
 		{ label: '質問に答える', role: 'ai', usually: 'よくある質問にも担当者が 1 件ずつ答えている', from: 'ask' },
 		{ label: '答えられない質問を集める', role: 'ai', usually: '答えられなかった質問は、記録に残らず埋もれている', from: 'improvements' },
