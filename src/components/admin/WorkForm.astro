@@ -1,0 +1,119 @@
+---
+import Field from './Field.astro';
+import MediaField from './MediaField.astro';
+import { MAX_WORK_ROWS, type WorkErrors, type WorkInput } from '../../lib/cms/works';
+
+interface Props {
+	values: WorkInput;
+	errors?: WorkErrors;
+	editing?: boolean;
+	action: string;
+}
+
+const { values, errors = {}, editing = false, action } = Astro.props;
+
+/** 新規のときは、よく使う見出しを入れておく */
+const defaultLabels = ['課題', 'つくったもの', '設計のポイント', '任せ方'];
+const filled = values.rows.length > 0 ? values.rows : defaultLabels.map((label) => ({ label, text: '' }));
+// 入力欄は、今ある項目に空きを2つ足して並べる（上限まで）
+const slots = [...filled, { label: '', text: '' }, { label: '', text: '' }].slice(0, Math.max(MAX_WORK_ROWS, filled.length));
+---
+
+<form method="post" {action} class="editor-layout" data-guard novalidate>
+	<div class="editor-main">
+		<section class="card">
+			<div class="card__body form-grid">
+				<div class="form-row">
+					<Field label="業界" id="industry" required error={errors.industry} hint="カードの上に出るタグです。社名は載せず、業界だけにします。" counter={{ id: 'industry', max: 30 }}>
+						<input id="industry" type="text" name="industry" value={values.industry} maxlength="30" autocomplete="off" placeholder="例：金融" />
+					</Field>
+					<Field label="表示順" id="order" error={errors.order} hint="小さい数字ほど先に並びます。空なら、一番最後に追加します。">
+						<input id="order" type="text" inputmode="numeric" name="order" value={values.order} maxlength="5" autocomplete="off" placeholder="例：10" />
+					</Field>
+				</div>
+
+				<Field label="タイトル" id="title" required error={errors.title} counter={{ id: 'title', max: 100 }}>
+					<input id="title" type="text" name="title" value={values.title} maxlength="100" autocomplete="off" placeholder="例：融資審査の判断を、根拠つきで支える" />
+				</Field>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">詳細（「詳細を確認する」を押すと開く内容）</h2></div>
+			<div class="card__body form-grid">
+				<p class="field__hint">「見出し」と「文章」の組を、上から順に表示します。文章が空の項目は表示されません。</p>
+				{errors.rows && <p class="field__error" role="alert">{errors.rows}</p>}
+				{
+					slots.map((row, i) => (
+						<div class="work-row">
+							<input type="text" name="rowLabel" value={row.label} maxlength="20" autocomplete="off" placeholder="見出し（例：課題）" aria-label={`項目${i + 1}の見出し`} />
+							<textarea name="rowText" rows="3" maxlength="1000" placeholder="文章" aria-label={`項目${i + 1}の文章`}>{row.text}</textarea>
+						</div>
+					))
+				}
+
+				<Field label="注記" id="note" error={errors.note} hint="詳細の最後に小さく添えます（任意）。例：検証・デモの段階の取り組みを含みます。" counter={{ id: 'note', max: 200 }}>
+					<input id="note" type="text" name="note" value={values.note} maxlength="200" autocomplete="off" />
+				</Field>
+			</div>
+		</section>
+	</div>
+
+	<div class="editor-side">
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">公開設定</h2></div>
+			<div class="card__body form-grid">
+				<Field label="状態" id="status">
+					<div class="choice" role="radiogroup" aria-label="状態">
+						<label>
+							<input type="radio" name="status" value="published" checked={values.status === 'published'} />
+							<span class="choice__title">公開</span>
+							<span class="choice__note">サイトに表示する</span>
+						</label>
+						<label>
+							<input type="radio" name="status" value="draft" checked={values.status === 'draft'} />
+							<span class="choice__title">非公開</span>
+							<span class="choice__note">サイトには出さない</span>
+						</label>
+					</div>
+				</Field>
+				<div class="form-actions">
+					<button class="btn btn--primary" type="submit" name="intent" value="save" data-save>{editing ? '保存する' : '追加する'}</button>
+					{
+						editing && (
+							<>
+								<span class="form-actions__spacer" />
+								<button
+									class="btn btn--sm btn--danger"
+									type="submit"
+									name="intent"
+									value="delete"
+									formnovalidate
+									data-confirm="この開発実績を削除します。元に戻せません。よろしいですか？">削除</button>
+							</>
+						)
+					}
+				</div>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="card__head"><h2 class="card__title">画像</h2></div>
+			<div class="card__body">
+				<Field label="画像" id="image" error={errors.image} hint="カードの上に表示します（任意）。16:9（1200×675px）がおすすめです。未設定のときは、業界名を載せた色付きの面になります。">
+					<MediaField name="image" value={values.image} kind="image" />
+				</Field>
+			</div>
+		</section>
+	</div>
+</form>
+
+<style>
+	.work-row {
+		display: grid;
+		gap: 8px;
+		padding: 14px;
+		border: 1px solid var(--line, #e3e5ee);
+		border-radius: 10px;
+	}
+</style>

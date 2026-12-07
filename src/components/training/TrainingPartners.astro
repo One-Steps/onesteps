@@ -1,0 +1,220 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+/**
+ * 協業・提携。記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。
+ * 記事を作り直して slug が変わったときは、ここの href を直す。
+ */
+const partners = [
+	{
+		tag: '協業',
+		name: 'ホンダトレーディング様',
+		text: '鉄鋼事業部様と協業し、製造業のお客様のAI活用を、課題の整理から一緒に進めています。',
+		image: '/images/training/honda-trading.webp',
+		imageAlt: 'ホンダトレーディング様のオフィスで、担当の皆様と One StepS のメンバー',
+		href: '/news/dummy-5',
+		cta: 'ホンダトレーディング様の記事を読む',
+	},
+	{
+		tag: '業務提携（2026年11月）',
+		name: 'オーイーシー様',
+		text: 'PoCや本格開発から、社内への定着、研修まで、一貫して支援する提携です。',
+		image: '/images/training/oec.webp',
+		imageAlt: 'オーイーシー様の代表と One StepS の代表',
+		href: '/news/dummy-6',
+		cta: 'オーイーシー様のお知らせを読む',
+	},
+];
+
+/** 定着のために、大切にしていること */
+const keeps = ['使う方針を明確にする', '困ったときに、すぐ聞ける環境をつくる', '定例で、使い方を更新し続ける'];
+---
+
+<section class="partners" id="partners" aria-labelledby="partners-heading">
+	<div class="container">
+		<SectionHeading ghost="PARTNERS" id="partners-heading" title="協業・提携" lead="実際の現場で、ともに進めています。" />
+
+		<ul class="list">
+			{
+				partners.map((p) => (
+					<li class="card">
+						<div class="card__photo">
+							<img src={p.image} alt={p.imageAlt} width="1024" height="647" loading="lazy" decoding="async" />
+						</div>
+						<div class="card__body">
+							<p class="card__tag">{p.tag}</p>
+							<h3 class="card__name">{p.name}</h3>
+							<p class="card__text">{p.text}</p>
+							<a class="cta" href={p.href}>
+								<span>{p.cta}</span>
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+							</a>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="keep">
+			<p class="keep__label">定着のために、大切にしていること</p>
+			<ul class="keep__list">
+				{keeps.map((k) => <li>{k}</li>)}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	.partners {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 112px;
+		background: var(--color-surface);
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
+	}
+
+	.card__photo {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+	}
+
+	.card__photo img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.card__body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 28px 30px 32px;
+	}
+
+	.card__tag {
+		margin: 0;
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+	}
+
+	.card__name {
+		margin: 14px 0 0;
+		font-size: 1.3rem;
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.card__text {
+		flex: 1;
+		margin: 10px 0 24px;
+		font-size: 0.86rem;
+		line-height: 1.95;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 14px;
+		min-height: 48px;
+		padding: 8px 20px 8px 24px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.5;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.cta svg {
+		flex: none;
+		transition: transform 0.3s;
+	}
+
+	.cta:hover {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		border-color: transparent;
+		color: #fff;
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.cta:hover svg {
+		transform: translateX(4px);
+	}
+
+	.keep {
+		margin-top: 56px;
+		text-align: center;
+	}
+
+	.keep__label {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 800;
+	}
+
+	.keep__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		justify-content: center;
+		margin: 16px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.keep__list li {
+		padding: 10px 20px;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	@media (max-width: 800px) {
+		.partners {
+			padding: 64px 20px 76px;
+		}
+
+		.list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.card__body {
+			padding: 24px 22px 28px;
+		}
+	}
+</style>

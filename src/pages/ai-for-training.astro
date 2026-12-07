@@ -1,0 +1,320 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import TrainingSteps from '../components/training/TrainingSteps.astro';
+import TrainingTools from '../components/training/TrainingTools.astro';
+import TrainingStrength from '../components/training/TrainingStrength.astro';
+import TrainingPartners from '../components/training/TrainingPartners.astro';
+import TrainingTopics from '../components/training/TrainingTopics.astro';
+import TrainingSubsidy from '../components/training/TrainingSubsidy.astro';
+import LpContact from '../components/LpContact.astro';
+import { tools } from '../components/training/tools';
+
+// お問い合わせフォームの結果（?contact=）を読むため、リクエストのたびに作る
+export const prerender = false;
+---
+
+<Base
+	title="One StepS AI研修"
+	description="「AIを学ぶ」から、「自社の業務のAIをつくる」へ。部署や会社の業務を題材に、AIプロジェクトの名前をつけ、AIエージェントをつくる研修です。"
+>
+	<div class="top">
+		<header class="header">
+			<a class="logo" href="/" aria-label="OneStepS トップページ">
+				<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
+			</a>
+			<a class="header__contact" href="#contact">お問い合わせ</a>
+		</header>
+
+		<section class="hero" aria-labelledby="training-heading">
+			<div class="hero__inner">
+				<div class="hero__text">
+					<p class="eyebrow">One StepS AI研修</p>
+					<h1 id="training-heading">
+						<span class="line">「AIを学ぶ」から、</span>
+						<span class="line">「自社の業務の</span>
+						<span class="line">AIをつくる」へ。</span>
+					</h1>
+					<p class="lead">
+						部署や会社の業務を題材に、AIプロジェクトの名前をつけ、AIエージェントをつくる。
+					</p>
+					<p class="lead lead--sub">すでに導入済みのAIツールで進めます。</p>
+					<ul class="chips" aria-label="進められるAIツール">
+						{tools.map((t) => <li>{t}</li>)}
+					</ul>
+					<div class="actions">
+						<a class="btn btn--solid" href="#download">
+							<span>資料ダウンロード</span>
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+						</a>
+						<a class="btn btn--ghost" href="#contact">
+							<span>相談する</span>
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+						</a>
+					</div>
+				</div>
+
+				<figure class="hero__photo">
+					<img src="/images/training/workshop.webp" alt="AI研修の様子。会議室で、参加者がパソコンを開いて講師の説明を聞いている。" width="1024" height="768" decoding="async" fetchpriority="high" />
+				</figure>
+			</div>
+		</section>
+	</div>
+
+	<TrainingSteps />
+	<TrainingTools />
+	<TrainingStrength />
+	<TrainingPartners />
+	<TrainingTopics />
+	<TrainingSubsidy />
+	<LpContact
+		downloadType="document-training"
+		contactType="ai-training"
+		title="まずは、御社の業務を聞かせてください。"
+		lead="どの業務にAIが使えそうか、一緒に整理するところから始めます。"
+		participants={['10名未満', '10〜30名', '31〜50名', '51〜100名', '101名以上', 'まだ決まっていない']}
+		aiTools={[...tools, 'その他']}
+		interests={['進め方', '助成金', '協業・提携', 'その他']}
+		messagePlaceholder="AI研修で実現したいこと、気になっていることなど、わかる範囲でご記入ください。"
+	/>
+	<Footer />
+</Base>
+
+<style>
+	.top {
+		background: #fff;
+	}
+
+	.header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 16px 28px;
+		background: #fff;
+	}
+
+	.logo img {
+		width: 148px;
+		height: auto;
+		mix-blend-mode: multiply;
+	}
+
+	.header__contact {
+		display: inline-flex;
+		align-items: center;
+		height: 44px;
+		padding: 0 18px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.header__contact:hover {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	.hero {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 96px;
+		color: #fff;
+		background:
+			radial-gradient(46% 70% at 86% 30%, rgb(150 160 255 / 0.42), transparent 62%),
+			radial-gradient(40% 55% at 8% 110%, rgb(88 70 210 / 0.55), transparent 70%),
+			linear-gradient(165deg, #17163f 0%, #2a29a3 46%, #3433c2 100%);
+	}
+
+	.hero::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+		background-size: 64px 64px;
+		mask-image: radial-gradient(70% 80% at 72% 40%, #000 15%, transparent 72%);
+		pointer-events: none;
+	}
+
+	.hero__inner {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		gap: 56px;
+		align-items: center;
+		max-width: 1080px;
+		margin: 0 auto;
+	}
+
+	.eyebrow {
+		margin: 0 0 18px;
+		color: rgb(255 255 255 / 0.86);
+		font-size: 0.95rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.hero h1 {
+		margin: 0;
+		font-size: clamp(1.6rem, 2.9vw, 2.45rem);
+		font-weight: 800;
+		line-height: 1.45;
+		text-wrap: balance;
+		letter-spacing: 0.02em;
+	}
+
+	/* 行の途中で切れないよう、意味のまとまりごとに改行する */
+	.line {
+		display: block;
+	}
+
+	.lead {
+		max-width: 34em;
+		margin: 28px 0 0;
+		color: rgb(255 255 255 / 0.92);
+		font-size: 1.02rem;
+		line-height: 1.9;
+	}
+
+	.lead--sub {
+		margin-top: 6px;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin: 24px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chips li {
+		padding: 8px 14px;
+		border: 1px solid rgb(255 255 255 / 0.28);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.12);
+		font-size: 0.82rem;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 36px;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		height: 56px;
+		padding: 0 22px;
+		border-radius: 999px;
+		font-size: 0.95rem;
+		font-weight: 700;
+		transition:
+			transform 0.2s,
+			background-color 0.2s,
+			border-color 0.2s;
+	}
+
+	.btn:hover {
+		transform: translateY(-1px);
+	}
+
+	.btn svg {
+		transition: transform 0.2s;
+	}
+
+	.btn:hover svg {
+		transform: translateX(3px);
+	}
+
+	.btn--solid {
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	.btn--solid:hover {
+		background: var(--color-surface);
+	}
+
+	.btn--ghost {
+		border: 1.5px solid rgb(255 255 255 / 0.75);
+		color: #fff;
+	}
+
+	.btn--ghost:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+
+	.hero__photo {
+		margin: 0;
+		overflow: hidden;
+		border-radius: 20px;
+		box-shadow: 0 30px 60px -28px rgb(10 10 60 / 0.7);
+		outline: 1px solid rgb(255 255 255 / 0.25);
+		outline-offset: -1px;
+	}
+
+	.hero__photo img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	@media (max-width: 900px) {
+		.hero__inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 40px;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.header {
+			padding: 12px 16px;
+		}
+
+		.logo img {
+			width: 118px;
+		}
+
+		.header__contact {
+			height: 40px;
+			padding: 0 14px;
+			font-size: 0.78rem;
+		}
+
+		.hero {
+			padding: 56px 20px 64px;
+		}
+
+		.lead {
+			font-size: 0.95rem;
+		}
+
+		.btn {
+			height: 50px;
+			padding: 0 18px;
+			font-size: 0.88rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.btn:hover {
+			transform: none;
+		}
+	}
+</style>

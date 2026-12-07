@@ -16,6 +16,10 @@ interface Props {
 	doneHrefLabel?: string;
 	cautionStrong?: string;
 	cautionText?: string;
+	/** 「従業員数」を聞かない（AI研修のページ） */
+	hideEmployees?: boolean;
+	messageLabel?: string;
+	messagePlaceholder?: string;
 }
 
 const {
@@ -29,6 +33,9 @@ const {
 	doneHrefLabel = 'ダウンロードする',
 	cautionStrong = '営業目的のお問い合わせはお断りしております。',
 	cautionText = 'お預かりした個人情報は、お問い合わせへの対応にのみ利用します。',
+	hideEmployees = false,
+	messageLabel = 'ご相談内容の詳細',
+	messagePlaceholder = '現在の課題やご相談内容など、わかる範囲でご記入ください。',
 } = Astro.props;
 
 /** フォームを JavaScript なしで送ったときの結果表示（?contact=sent / error） */
@@ -98,16 +105,20 @@ const failed = result === 'error';
 			</div>
 		</div>
 
-		<div class="field" data-field="employees">
-			<label for="c-employees">従業員数 <span class="req">必須</span></label>
-			<div class="select">
-				<select id="c-employees" name="employees" required aria-describedby="c-employees-err">
-					<option value="">選択してください</option>
-					{employeeSizes.map((o) => <option value={o.value}>{o.label}</option>)}
-				</select>
-			</div>
-			<p class="err" id="c-employees-err"></p>
-		</div>
+		{
+			!hideEmployees && (
+				<div class="field" data-field="employees">
+					<label for="c-employees">従業員数 <span class="req">必須</span></label>
+					<div class="select">
+						<select id="c-employees" name="employees" required aria-describedby="c-employees-err">
+							<option value="">選択してください</option>
+							{employeeSizes.map((o) => <option value={o.value}>{o.label}</option>)}
+						</select>
+					</div>
+					<p class="err" id="c-employees-err"></p>
+				</div>
+			)
+		}
 
 		{
 			fixedType ? (
@@ -132,11 +143,13 @@ const failed = result === 'error';
 			)
 		}
 
+		<slot name="extra" />
+
 		{
 			showMessage && (
 				<div class="field" data-field="message">
-					<label for="c-message">ご相談内容の詳細 <span class="opt">任意</span></label>
-					<textarea id="c-message" name="message" rows="6" maxlength="3000" aria-describedby="c-message-err" placeholder="現在の課題やご相談内容など、わかる範囲でご記入ください。"></textarea>
+					<label for="c-message">{messageLabel} <span class="opt">任意</span></label>
+					<textarea id="c-message" name="message" rows="6" maxlength="3000" aria-describedby="c-message-err" placeholder={messagePlaceholder}></textarea>
 					<p class="err" id="c-message-err"></p>
 				</div>
 			)
@@ -171,13 +184,16 @@ const failed = result === 'error';
 		// ブラウザ標準の吹き出しではなく、各欄の下にメッセージを出す
 		form.noValidate = true;
 
-		const fields: ContactField[] = ['lastName', 'firstName', 'email', 'phone', 'company', 'department', 'employees', 'type', 'message'];
+		const allFields: ContactField[] = ['lastName', 'firstName', 'email', 'phone', 'company', 'department', 'employees', 'type', 'message'];
+		// このフォームにある欄だけを見る（AI研修のページには従業員数がない）
+		const fields = allFields.filter((f) => form.elements.namedItem(f));
+		const options = { employeesOptional: !fields.includes('employees') };
 		const touched = new Set<ContactField>();
 
 		const read = (): ContactInput => {
 			const data = new FormData(form);
 			const get = (name: string) => String(data.get(name) ?? '').trim();
-			return Object.fromEntries(fields.map((f) => [f, get(f)])) as unknown as ContactInput;
+			return Object.fromEntries(allFields.map((f) => [f, get(f)])) as unknown as ContactInput;
 		};
 
 		const render = (errors: ContactErrors, only?: ContactField[]) => {
@@ -208,10 +224,10 @@ const failed = result === 'error';
 			control.addEventListener('blur', () => {
 				if (name === 'phone') normalizePhone();
 				touched.add(name);
-				render(validateContact(read()), [name]);
+				render(validateContact(read(), options), [name]);
 			});
 			const update = () => {
-				if (touched.has(name)) render(validateContact(read()), [name]);
+				if (touched.has(name)) render(validateContact(read(), options), [name]);
 			};
 			control.addEventListener('input', update);
 			control.addEventListener('change', update);
@@ -228,7 +244,7 @@ const failed = result === 'error';
 			normalizePhone();
 			for (const f of fields) touched.add(f);
 
-			const errors = validateContact(read());
+			const errors = validateContact(read(), options);
 			render(errors);
 			const firstBad = fields.find((f) => errors[f]);
 			if (firstBad) {

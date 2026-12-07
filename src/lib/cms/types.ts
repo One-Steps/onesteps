@@ -71,6 +71,33 @@ export interface Exhibition {
 	updatedAt: string;
 }
 
+export type WorkStatus = 'published' | 'draft';
+
+/** 開発実績の本文の1行（「課題」「つくったもの」など、見出しと文章の組） */
+export interface WorkRow {
+	label: string;
+	text: string;
+}
+
+/** オーダーメイドAI開発ページの「開発実績」。一覧にはカード、「詳細を確認する」で本文を開く。 */
+export interface WorkItem {
+	id: string;
+	/** 業界（カードの上のタグ。社名は載せない） */
+	industry: string;
+	title: string;
+	/** カードに載せる画像（任意） */
+	image: string;
+	/** 詳細に並べる「見出し：文章」 */
+	rows: WorkRow[];
+	/** 詳細の最後に添える注記（任意。「検証・デモの段階の取り組みを含みます。」など） */
+	note: string;
+	/** 表示順（小さいほど先） */
+	order: number;
+	status: WorkStatus;
+	createdAt: string;
+	updatedAt: string;
+}
+
 export interface SiteSettings {
 	/** お知らせ一覧の見出し下の文 */
 	newsLead: string;

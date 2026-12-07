@@ -1,0 +1,25 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import WorkForm from '../../../components/admin/WorkForm.astro';
+import { parseWorkForm, saveWork, type WorkErrors, type WorkInput } from '../../../lib/cms/works';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+let values: WorkInput = { industry: '', title: '', image: '', rows: [], note: '', order: '', status: 'published' };
+let errors: WorkErrors = {};
+
+if (Astro.request.method === 'POST') {
+	values = parseWorkForm(await Astro.request.formData());
+	const result = await saveWork(values, null);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/works/${result.id}`, 'created'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="開発実績を追加" active="works" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '開発実績', href: '/kanri/works' }, { label: '新規追加' }]}>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<WorkForm {values} {errors} action="/kanri/works/new" />
+</Admin>

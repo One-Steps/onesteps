@@ -13,6 +13,7 @@ export const FILES = {
 	categories: path.join(DATA_DIR, 'categories.json'),
 	downloads: path.join(DATA_DIR, 'downloads.json'),
 	exhibitions: path.join(DATA_DIR, 'exhibitions.json'),
+	works: path.join(DATA_DIR, 'works.json'),
 	settings: path.join(DATA_DIR, 'settings.json'),
 	media: path.join(DATA_DIR, 'media.json'),
 	inquiries: path.join(DATA_DIR, 'inquiries.json'),

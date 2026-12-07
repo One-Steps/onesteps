@@ -2,13 +2,13 @@
 import FormPage from '../components/FormPage.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { clients } from '../config/clients';
-import { inquiryTypes } from '../config/contact';
+import { inquiryTypes, isDocumentType } from '../config/contact';
 
 // ?type=verification-manufacturing のように、お問い合わせ内容をあらかじめ選んだ状態で開ける
 export const prerender = false;
 
 const requested = Astro.url.searchParams.get('type') ?? '';
-const defaultType = inquiryTypes.some((t) => t.value === requested && t.value !== 'document-manufacturing') ? requested : undefined;
+const defaultType = inquiryTypes.some((t) => t.value === requested && !isDocumentType(t.value)) ? requested : undefined;
 
 const logos = clients.slice(0, 8);
 const topics = [

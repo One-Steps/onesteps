@@ -1,0 +1,126 @@
+---
+import SectionHeading from '../training/SectionHeading.astro';
+import LpPartnerCards from '../LpPartnerCards.astro';
+
+/**
+ * 支援経験。写真は AI研修ページと同じものを使う。
+ * 記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。slug が変わったときは、ここの href を直す。
+ */
+const partners = [
+	{
+		tag: '業務提携（2026年11月）',
+		name: 'オーイーシー様',
+		text: 'PoCや本格開発から、社内への定着、研修まで、一貫して支援する提携です。',
+		image: '/images/training/oec.webp',
+		imageAlt: 'オーイーシー様の代表と One StepS の代表',
+		href: '/news/dummy-6',
+		cta: 'オーイーシー様のお知らせを読む',
+	},
+	{
+		tag: '協業',
+		name: 'ホンダトレーディング様',
+		text: '鉄鋼事業部様と協業し、お客様のAI活用を、課題の整理から一緒に進めています。',
+		image: '/images/training/honda-trading.webp',
+		imageAlt: 'ホンダトレーディング様のオフィスで、担当の皆様と One StepS のメンバー',
+		href: '/news/dummy-5',
+		cta: 'ホンダトレーディング様の記事を読む',
+	},
+];
+
+const examples = ['営業', 'コールセンター', '製造現場'];
+---
+
+<section class="experience" id="experience" aria-labelledby="experience-heading">
+	<div class="container">
+		<SectionHeading ghost="EXPERIENCE" id="experience-heading" title="支援経験" lead="業種を問わず、現場の業務から一緒に考えます。" />
+
+		<div class="intro">
+			<p class="intro__text">
+				製造現場をはじめ、業務の異なる企業様の支援に携わってきました。業種や部門が変わっても、業務の洗い出しから効果の測定まで、同じ考え方で進めます。
+			</p>
+			<div class="examples">
+				<p class="examples__label">支援の例</p>
+				<ul class="examples__list">
+					{examples.map((e) => <li>{e}</li>)}
+					<li class="examples__etc">など</li>
+				</ul>
+			</div>
+		</div>
+
+		<LpPartnerCards partners={partners} />
+	</div>
+</section>
+
+<style>
+	.experience {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 112px;
+		background: #fff;
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.intro {
+		margin: 0 auto 40px;
+		max-width: 760px;
+		text-align: center;
+	}
+
+	.intro__text {
+		margin: 0;
+		font-size: 0.95rem;
+		line-height: 2;
+		text-align: left;
+	}
+
+	.examples {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 18px;
+		align-items: center;
+		justify-content: center;
+		margin-top: 24px;
+	}
+
+	.examples__label {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.examples__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.examples__list li {
+		padding: 8px 18px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.examples__list .examples__etc {
+		padding: 0;
+		border: 0;
+		color: inherit;
+		font-weight: 700;
+	}
+
+	@media (max-width: 800px) {
+		.experience {
+			padding: 64px 20px 76px;
+		}
+	}
+</style>

@@ -1,4 +1,4 @@
-import { employeeSizes, inquiryTypes } from '../../config/contact';
+import { employeeSizes, employeesOptionalTypes, inquiryTypes } from '../../config/contact';
 import { validateContact, type ContactErrors, type ContactInput } from '../contact';
 import { env } from './env';
 import { FILES } from './paths';
@@ -47,6 +47,24 @@ export function parseContactForm(form: FormData): ContactInput {
 		const v = form.get(name);
 		return typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim() : '';
 	};
+	// AI研修のページだけにある追加の項目は、相談内容の先頭にまとめて残す
+	const list = (name: string) =>
+		form
+			.getAll(name)
+			.filter((v): v is string => typeof v === 'string' && v.trim() !== '')
+			.map((v) => v.trim().slice(0, 60))
+			.slice(0, 12)
+			.join('、');
+	const extras = [
+		['参加人数の目安', get('participants').slice(0, 60)],
+		['ご利用中のAIツール', list('tools')],
+		['ご関心', list('interests')],
+	]
+		.filter(([, value]) => value !== '')
+		.map(([label, value]) => `【${label}】${value}`);
+	const body = get('message');
+	const message = extras.length > 0 ? [...extras, ...(body ? ['', body] : [])].join('\n') : body;
+
 	return {
 		lastName: get('lastName'),
 		firstName: get('firstName'),
@@ -56,7 +74,7 @@ export function parseContactForm(form: FormData): ContactInput {
 		department: get('department'),
 		employees: get('employees'),
 		type: get('type'),
-		message: get('message'),
+		message,
 	};
 }
 
@@ -64,12 +82,13 @@ export type CreateResult = { ok: true; inquiry: Inquiry } | { ok: false; errors:
 
 /** 入力を確認して保存する。 */
 export async function createInquiry(input: ContactInput): Promise<CreateResult> {
-	const errors = validateContact(input);
+	const employeesOptional = employeesOptionalTypes.includes(input.type);
+	const errors = validateContact(input, { employeesOptional });
 	const size = employeeSizes.find((o) => o.value === input.employees);
 	const type = inquiryTypes.find((o) => o.value === input.type);
 	if (input.employees && !size) errors.employees = '従業員数を選択してください。';
 	if (input.type && !type) errors.type = 'お問い合わせ内容を選択してください。';
-	if (Object.keys(errors).length > 0 || !size || !type) return { ok: false, errors };
+	if (Object.keys(errors).length > 0 || !type || (!size && !employeesOptional)) return { ok: false, errors };
 
 	const now = new Date().toISOString();
 	const inquiry: Inquiry = {
@@ -77,7 +96,7 @@ export async function createInquiry(input: ContactInput): Promise<CreateResult> 
 		id: randomId(10),
 		status: 'new',
 		typeLabel: type.label,
-		employeesLabel: size.label,
+		employeesLabel: size?.label ?? '（未入力）',
 		memo: '',
 		createdAt: now,
 		updatedAt: now,

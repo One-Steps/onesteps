@@ -23,7 +23,7 @@ describe('demos', () => {
 
 	test('床暖房デモは建設・設備として見せる', () => {
 		const d = demos.find((x) => x.slug === 'drawing-layout-estimate');
-		expect(d).toMatchObject({ tags: ['建設・設備'], inquiryType: 'ai-for-construction' });
+		expect(d).toMatchObject({ tags: ['建設・設備'], inquiryType: 'ai-for-manufacturing' });
 		expect(d?.documentHref).toBeUndefined();
 	});
 

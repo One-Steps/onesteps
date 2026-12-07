@@ -1,0 +1,156 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+/** こんな業務で、一緒に考えます。 */
+const rows = [
+	{ dept: '営業・企画', work: '資料・議事録づくり', think: '資料作成や議事録の負担を、AIでどこまで軽くできるか' },
+	{ dept: '営業事務・事業所', work: '受注・出荷データの確認と集計', think: '確認や集計の手間を、AIでどこまで減らせるか' },
+	{ dept: '総務・購買', work: '取引先へのメール・社内連絡', think: '下書きや返信案づくりを、AIにどこまで任せられるか' },
+	{ dept: '購買・生産管理', work: '発注・納期の確認', think: '確認や調整のやり取りを、AIでどこまで軽くできるか' },
+	{ dept: '品質・検査', work: '検査・工程の段取り', think: '検査順序や人員配置の検討を、AIでどこまで支援できるか' },
+];
+---
+
+<section class="topics" id="topics" aria-labelledby="topics-heading">
+	<div class="container">
+		<SectionHeading ghost="TOPICS" id="topics-heading" title="こんな業務で、一緒に考えます" lead="「どの業務が楽になるか」を、御社の業務で整理します。" />
+
+		<table class="table">
+			<thead>
+				<tr>
+					<th scope="col">部署の例</th>
+					<th scope="col">業務の例</th>
+					<th scope="col">一緒に考えること</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					rows.map((r) => (
+						<tr>
+							<th scope="row" data-label="部署の例">{r.dept}</th>
+							<td data-label="業務の例">{r.work}</td>
+							<td data-label="一緒に考えること">{r.think}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+
+		<p class="note">業種や部署によって、ここから変わります。まずは、業務を並べるところから始めます。</p>
+	</div>
+</section>
+
+<style>
+	.topics {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 104px;
+		background: #fff;
+	}
+
+	.container {
+		max-width: 960px;
+		margin: 0 auto;
+	}
+
+	.table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0 10px;
+		font-size: 0.88rem;
+		line-height: 1.8;
+		text-align: left;
+	}
+
+	.table thead th {
+		padding: 0 24px 4px;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	.table tbody th,
+	.table tbody td {
+		padding: 20px 24px;
+		background: var(--color-surface);
+		vertical-align: middle;
+	}
+
+	.table tbody th {
+		width: 22%;
+		border-radius: 12px 0 0 12px;
+		color: var(--color-primary);
+		font-weight: 800;
+	}
+
+	.table tbody td:nth-child(2) {
+		width: 28%;
+		font-weight: 700;
+	}
+
+	.table tbody td:last-child {
+		border-radius: 0 12px 12px 0;
+	}
+
+	.note {
+		margin: 24px 0 0;
+		font-size: 0.88rem;
+		font-weight: 700;
+		text-align: center;
+	}
+
+	/* 狭い画面では、1行を1枚のカードにして縦に並べる */
+	@media (max-width: 720px) {
+		.topics {
+			padding: 64px 20px 76px;
+		}
+
+		.table,
+		.table tbody,
+		.table tr,
+		.table th,
+		.table td {
+			display: block;
+		}
+
+		.table thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+		}
+
+		.table tbody tr {
+			margin-bottom: 14px;
+			padding: 18px 20px;
+			border-radius: 12px;
+			background: var(--color-surface);
+		}
+
+		.table tbody th,
+		.table tbody td {
+			width: auto !important;
+			padding: 0;
+			border-radius: 0 !important;
+			background: none;
+		}
+
+		.table tbody td {
+			margin-top: 6px;
+		}
+
+		.table td::before {
+			content: attr(data-label);
+			display: block;
+			color: var(--color-gray);
+			font-size: 0.7rem;
+			font-weight: 700;
+		}
+
+		.note {
+			text-align: left;
+		}
+	}
+</style>

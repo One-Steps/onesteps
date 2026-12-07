@@ -1,0 +1,349 @@
+---
+import SectionHeading from '../training/SectionHeading.astro';
+
+/**
+ * プロジェクト例。これまでの支援をもとにした「想定」であり、特定の企業の成果ではない。
+ * 数値の実績は載せない。
+ */
+const cases = [
+	{
+		dept: '営業',
+		title: '売上効率を高める、業務プロセスの改善',
+		rows: [
+			{
+				before: '商談前の情報集め、提案資料、議事録、フォロー連絡を、個人ごとに手作業で行っている',
+				after: '資料づくり・議事録・次のアクションの整理を、AIが支援する',
+			},
+			{
+				before: '新規開拓の見込み顧客の調査やアプローチ文面づくりに、時間がかかる',
+				after: '見込み顧客の調査、アプローチ文面の下書き、対応履歴の整理を支援する',
+			},
+			{
+				before: '成果の出る営業の動き方が、個人の頭の中にある',
+				after: 'その動き方を言葉にして、チームで共有する',
+			},
+		],
+		effects: ['商談準備や事務にかかる時間の削減', '提案の質のばらつきの縮小', '顧客と向き合う時間の確保'],
+		metrics: ['商談準備にかかる時間', '1人あたりの商談数', '提案までの期間', '受注率'],
+	},
+	{
+		dept: 'コールセンター',
+		title: '入電数を減らす',
+		rows: [
+			{
+				before: '問い合わせの多くが電話で入り、同じ内容が繰り返される',
+				after: '問い合わせの内容を分析し、多い理由を特定する',
+			},
+			{
+				before: '回答の情報が分散し、探して案内している',
+				after: '電話の前に解決できる案内を整え、オペレーターには回答候補を提示する',
+			},
+			{
+				before: '対応後の記録作成に手間がかかる',
+				after: '対応内容の要約・記録をAIが支援する',
+			},
+		],
+		effects: ['入電数を減らす打ち手の明確化', '1件あたりの対応と記録の手間の削減', '回答のばらつきの縮小'],
+		metrics: ['入電数', '1件あたりの対応時間', '電話の前の解決率', '再問い合わせ率'],
+	},
+	{
+		dept: '製造現場',
+		title: 'AI化の検討プロジェクト',
+		rows: [
+			{
+				before: 'AIを使いたいが、どの業務から始めるか決まらない',
+				after: '現場ヒアリングで業務を洗い出し、優先順位を決める',
+			},
+			{
+				before: 'データはあるが、AIに使える状態か分からない',
+				after: '小さな検証で、使えるデータか、できること・難しいことを切り分ける',
+			},
+			{
+				before: '熟練者の判断が、個人の経験に依存している',
+				after: '判断の基準を言葉にして、AIが扱える形に整理する',
+			},
+		],
+		effects: ['着手する業務の明確化', '本開発の前に、効果と難しさを把握でき、無駄な投資の回避', '属人化した判断の見える化'],
+		metrics: ['対象業務にかかる工数', '手戻り・不具合の件数', '判断の個人差', '投資額に対する効果'],
+	},
+];
+---
+
+<section class="cases" id="cases" aria-labelledby="cases-heading">
+	<div class="container">
+		<SectionHeading ghost="CASES" id="cases-heading" title="プロジェクト例：既存の業務プロセスと比べて" lead="AI化で、業務プロセスはどう変わるか。" />
+
+		<div class="stack">
+			{
+				cases.map((c) => (
+					<article class="case">
+						<header class="case__head">
+							<span class="case__dept">{c.dept}</span>
+							<h3 class="case__title">{c.title}</h3>
+						</header>
+
+						<div class="compare">
+							<p class="compare__label compare__label--before" aria-hidden="true">既存の業務プロセス</p>
+							<span class="compare__gap" aria-hidden="true"></span>
+							<p class="compare__label compare__label--after" aria-hidden="true">AI化後の業務プロセス（想定）</p>
+
+							{c.rows.map((r) => (
+								<>
+									<p class="cell cell--before" data-label="既存の業務プロセス">{r.before}</p>
+									<span class="arrow" aria-hidden="true">
+										<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+									</span>
+									<p class="cell cell--after" data-label="AI化後の業務プロセス（想定）">{r.after}</p>
+								</>
+							))}
+						</div>
+
+						<div class="results">
+							<div class="results__box">
+								<p class="results__label">期待できる効果</p>
+								<ul>{c.effects.map((e) => <li>{e}</li>)}</ul>
+							</div>
+							<div class="results__box results__box--metrics">
+								<p class="results__label">効果を測る指標</p>
+								<ul class="pills">{c.metrics.map((m) => <li>{m}</li>)}</ul>
+							</div>
+						</div>
+					</article>
+				))
+			}
+		</div>
+
+		<p class="note">
+			※ プロジェクト例は、これまでの支援をもとにした想定で、特定の企業の成果ではありません。効果は、業務・データの状態・体制により異なります。費用対効果を保証するものではありません。
+		</p>
+	</div>
+</section>
+
+<style>
+	.cases {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 112px;
+		background: var(--color-surface);
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.stack {
+		display: grid;
+		gap: 28px;
+	}
+
+	.case {
+		padding: 34px 36px 32px;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
+	}
+
+	.case__head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 14px;
+		align-items: center;
+	}
+
+	.case__dept {
+		padding: 3px 14px;
+		border-radius: 999px;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+	}
+
+	.case__title {
+		margin: 0;
+		font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+		font-weight: 800;
+		line-height: 1.5;
+		word-break: auto-phrase;
+	}
+
+	/* 既存 → AI化後 */
+	.compare {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+		row-gap: 12px;
+		margin-top: 26px;
+	}
+
+	.compare__label {
+		margin: 0;
+		padding: 0 4px 2px;
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+	}
+
+	.compare__label--before {
+		color: var(--color-gray);
+	}
+
+	.compare__label--after {
+		color: var(--color-primary);
+	}
+
+	.cell {
+		margin: 0;
+		padding: 16px 20px;
+		border-radius: 12px;
+		font-size: 0.88rem;
+		line-height: 1.8;
+		word-break: auto-phrase;
+	}
+
+	.cell--before {
+		background: var(--color-surface);
+	}
+
+	.cell--after {
+		border: 1.5px solid var(--color-primary);
+		background: #fff;
+		font-weight: 600;
+	}
+
+	.arrow {
+		display: grid;
+		place-items: center;
+		color: var(--color-primary);
+	}
+
+	.results {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		margin-top: 24px;
+	}
+
+	.results__box {
+		padding: 20px 22px;
+		border-radius: 12px;
+		background: var(--color-surface);
+	}
+
+	.results__label {
+		margin: 0;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.results__box ul {
+		display: grid;
+		gap: 8px;
+		margin: 12px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.results__box li {
+		position: relative;
+		padding-left: 18px;
+		font-size: 0.86rem;
+		line-height: 1.7;
+	}
+
+	.results__box li::before {
+		content: '';
+		position: absolute;
+		top: 0.65em;
+		left: 2px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-primary);
+	}
+
+	/* 指標は、タグのように並べる */
+	.results__box .pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.results__box .pills li {
+		padding: 6px 14px;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-primary);
+		font-size: 0.82rem;
+		font-weight: 700;
+	}
+
+	.results__box .pills li::before {
+		display: none;
+	}
+
+	.note {
+		margin: 28px 0 0;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+		line-height: 1.9;
+	}
+
+	@media (max-width: 800px) {
+		.cases {
+			padding: 64px 20px 76px;
+		}
+
+		.case {
+			padding: 24px 18px 22px;
+		}
+
+		/* 縦に並べ、各セルの上に見出しを出す */
+		.compare {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 6px;
+		}
+
+		.compare__label,
+		.compare__gap {
+			display: none;
+		}
+
+		.cell::before {
+			content: attr(data-label);
+			display: block;
+			margin-bottom: 4px;
+			font-size: 0.72rem;
+			font-weight: 800;
+			letter-spacing: 0.04em;
+		}
+
+		.cell--before::before {
+			color: var(--color-gray);
+		}
+
+		.cell--after::before {
+			color: var(--color-primary);
+		}
+
+		.arrow {
+			height: 24px;
+			transform: rotate(90deg);
+		}
+
+		.arrow:last-of-type {
+			margin-bottom: 0;
+		}
+
+		.cell--after {
+			margin-bottom: 14px;
+		}
+
+		.results {
+			grid-template-columns: minmax(0, 1fr);
+			margin-top: 10px;
+		}
+	}
+</style>

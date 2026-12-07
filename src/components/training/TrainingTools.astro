@@ -1,0 +1,110 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { tools } from './tools';
+---
+
+<section class="tools" id="tools" aria-labelledby="tools-heading">
+	<div class="container">
+		<SectionHeading ghost="TOOLS" id="tools-heading" title="お使いのAIツールで" lead="新しいツールを選ぶ前に、お使いのツールで。" />
+
+		<ul class="names" aria-label="対応するAIツール">
+			{tools.map((t) => <li>{t}</li>)}
+		</ul>
+
+		<div class="body">
+			<p>御社がすでに導入したAIツールで、実際の業務に使えるAIエージェントをつくります。新しいツールの導入を前提にしません。</p>
+			<p>最初に、入力してよい情報の範囲も、一緒に整理します。</p>
+		</div>
+
+		<div class="notes">
+			<p>※ 利用できる機能は、ご契約のプランや管理者の設定により異なります。事前に環境を確認します。</p>
+			<p>※ 記載の会社名・製品名は、各社の商標または登録商標です。各社との提携や推奨を示すものではありません。</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.tools {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 104px;
+		background: var(--color-surface);
+	}
+
+	.container {
+		max-width: 960px;
+		margin: 0 auto;
+	}
+
+	.names {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.names li {
+		display: grid;
+		place-items: center;
+		min-height: 92px;
+		padding: 16px;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
+		color: var(--color-text);
+		font-size: 1.05rem;
+		font-weight: 800;
+		text-align: center;
+		line-height: 1.5;
+	}
+
+	.body {
+		max-width: 40em;
+		margin: 40px auto 0;
+		font-size: 0.92rem;
+		line-height: 2;
+		text-align: center;
+	}
+
+	.body p {
+		margin: 0;
+	}
+
+	.notes {
+		margin-top: 32px;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+		line-height: 1.9;
+		text-align: center;
+	}
+
+	.notes p {
+		margin: 0;
+	}
+
+	@media (max-width: 720px) {
+		.tools {
+			padding: 64px 20px 76px;
+		}
+
+		.names {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+
+		.names li {
+			min-height: 72px;
+			font-size: 0.95rem;
+		}
+
+		.body {
+			text-align: left;
+		}
+
+		.notes {
+			text-align: left;
+		}
+	}
+</style>

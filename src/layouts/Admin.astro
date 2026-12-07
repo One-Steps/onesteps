@@ -5,9 +5,10 @@ import { flashFrom } from '../lib/cms/flash';
 import { listAllPosts } from '../lib/cms/news';
 import { listDownloads } from '../lib/cms/downloads';
 import { listExhibitions } from '../lib/cms/exhibitions';
+import { listWorks } from '../lib/cms/works';
 import { countNewInquiries } from '../lib/cms/inquiries';
 
-export type AdminSection = 'dashboard' | 'inquiries' | 'news' | 'exhibitions' | 'categories' | 'downloads' | 'media' | 'settings' | 'account';
+export type AdminSection = 'dashboard' | 'inquiries' | 'news' | 'exhibitions' | 'works' | 'categories' | 'downloads' | 'media' | 'settings' | 'account';
 
 interface Props {
 	title: string;
@@ -18,13 +19,20 @@ interface Props {
 const { title, active, crumbs = [] } = Astro.props;
 const flash = flashFrom(Astro.url);
 
-const [posts, downloads, newInquiries, exhibitions] = await Promise.all([listAllPosts(), listDownloads(), countNewInquiries(), listExhibitions()]);
+const [posts, downloads, newInquiries, exhibitions, works] = await Promise.all([
+	listAllPosts(),
+	listDownloads(),
+	countNewInquiries(),
+	listExhibitions(),
+	listWorks(),
+]);
 
 const icon = {
 	dashboard: '<path d="M3 12 12 4l9 8M5 10v10h14V10"/>',
 	inquiries: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
 	news: '<path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM8 9h7M8 13h7M8 17h4M19 9h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-1"/>',
 	exhibitions: '<path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6M9 11h.01M15 11h.01"/>',
+	works: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/>',
 	categories: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
 	downloads: '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/>',
 	media: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/>',
@@ -49,6 +57,7 @@ const groups: { title: string; items: { key: AdminSection; label: string; href: 
 			{ key: 'news', label: 'お知らせ', href: '/kanri/news', count: posts.length },
 			{ key: 'categories', label: 'カテゴリ', href: '/kanri/categories' },
 			{ key: 'exhibitions', label: '展示会（出展情報）', href: '/kanri/exhibitions', count: exhibitions.length },
+			{ key: 'works', label: '開発実績（AI開発）', href: '/kanri/works', count: works.length },
 			{ key: 'downloads', label: '資料ダウンロード', href: '/kanri/downloads', count: downloads.length },
 		],
 	},

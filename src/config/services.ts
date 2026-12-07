@@ -23,16 +23,19 @@ export const services: Service[] = [
 		],
 	},
 	{
-		id: 'ai-for-construction',
-		image: '/images/business/ai-for-construction.jpg',
-		title: 'One StepS AI for 建設',
+		id: 'ai-development',
+		href: '/ai-development',
+		// 専用の画像ができるまでの仮。差し替えるときは public/images/business/ に置いて、ここのパスを変える
+		image: '/images/business/ai-consulting.jpg',
+		title: 'One StepS オーダーメイドAI開発',
 		body: [
-			'建設・設備分野の図面業務に、AIで取り組むサービスです。',
-			'図面からの積算・割付や検図など、担当者の目視と経験に頼ってきた作業を、AIが読み取り・一次チェック・案の比較まで支援します。書式がばらばらな図面でも、AIが担う部分と人が確認する部分を切り分けて設計し、確認工数と見落としのリスクを減らします。',
+			'業務のどこをAIに、どこをシステムに、どこを人の確認にするか。最初にお客様と一緒に決めてから、AIを開発します。',
+			'金融・小売・情報サービス・建設・電力など、幅広い業界での開発実績があります。現場のヒアリングと小さな検証を重ねて、人が確認・修正できる形で、いまの業務の流れに組み込みます。開発のアイデア段階から、発注者様の側に立つPMOとしての支援にも対応します。',
 		],
 	},
 	{
 		id: 'ai-consulting',
+		href: '/ai-for-consulting',
 		image: '/images/business/ai-consulting.jpg',
 		title: 'One StepS AIコンサルティング',
 		body: [
@@ -42,6 +45,7 @@ export const services: Service[] = [
 	},
 	{
 		id: 'ai-training',
+		href: '/ai-for-training',
 		image: '/images/business/ai-training.jpg',
 		title: 'One StepS AI研修',
 		body: [

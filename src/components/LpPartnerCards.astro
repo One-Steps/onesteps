@@ -1,0 +1,155 @@
+---
+/** 協業・提携の写真つきカード。記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。 */
+interface Partner {
+	tag: string;
+	name: string;
+	text: string;
+	image: string;
+	imageAlt: string;
+	href: string;
+	cta: string;
+}
+
+interface Props {
+	partners: Partner[];
+	/** カードの背景。置く場所の背景と違う色にする（白い背景には 'surface'、薄い背景には 'white'） */
+	tone?: 'surface' | 'white';
+}
+
+const { partners, tone = 'surface' } = Astro.props;
+---
+
+<ul class="list">
+	{
+		partners.map((p) => (
+			<li class:list={['card', tone === 'white' && 'card--white']}>
+				<div class="card__photo">
+					<img src={p.image} alt={p.imageAlt} width="1024" height="647" loading="lazy" decoding="async" />
+				</div>
+				<div class="card__body">
+					<p class="card__tag">{p.tag}</p>
+					<h3 class="card__name">{p.name}</h3>
+					<p class="card__text">{p.text}</p>
+					<a class="cta" href={p.href}>
+						<span>{p.cta}</span>
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+					</a>
+				</div>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: 16px;
+		background: var(--color-surface);
+	}
+
+	.card--white {
+		background: #fff;
+		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
+	}
+
+	.card__photo {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+	}
+
+	.card__photo img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.card__body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 28px 30px 32px;
+	}
+
+	.card__tag {
+		margin: 0;
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+	}
+
+	.card__name {
+		margin: 14px 0 0;
+		font-size: 1.3rem;
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
+	.card__text {
+		flex: 1;
+		margin: 10px 0 24px;
+		font-size: 0.86rem;
+		line-height: 1.95;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 14px;
+		min-height: 48px;
+		padding: 8px 20px 8px 24px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.5;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.cta svg {
+		flex: none;
+		transition: transform 0.3s;
+	}
+
+	.cta:hover {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		border-color: transparent;
+		color: #fff;
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.cta:hover svg {
+		transform: translateX(4px);
+	}
+
+	@media (max-width: 800px) {
+		.list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.card__body {
+			padding: 24px 22px 28px;
+		}
+	}
+</style>

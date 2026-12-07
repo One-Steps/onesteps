@@ -7,15 +7,31 @@ export interface Option {
 
 /**
  * お問い合わせフォームの「お問い合わせ内容」の選択肢。
- * 5つの事業（services.ts と同じ）＋ 協業。
+ * 事業（services.ts と同じ）＋ 協業。
  */
 export const inquiryTypes: Option[] = [
 	...services.map((s) => ({ value: s.id, label: s.title })),
 	{ value: 'verification-manufacturing', label: '貴社データでの検証のご依頼（製造業向け AIソリューション）' },
 	{ value: 'partnership', label: '協業・業務提携について' },
-	// 資料ダウンロードページ専用（お問い合わせフォームの選択肢には出さない）
+	// 資料ダウンロード専用（お問い合わせフォームの選択肢には出さない。value が document- で始まるもの）
 	{ value: 'document-manufacturing', label: '資料ダウンロード（製造業特化 AIソリューション）' },
+	{ value: 'document-training', label: '資料ダウンロード（One StepS AI研修）' },
+	{ value: 'document-development', label: '資料ダウンロード（One StepS オーダーメイドAI開発）' },
+	{ value: 'document-consulting', label: '資料ダウンロード（One StepS AIコンサルティング）' },
 ];
+
+/** 「従業員数」を聞かないフォーム（AI研修のページ）で受け付ける内容。 */
+export const employeesOptionalTypes: string[] = [
+	'ai-training',
+	'document-training',
+	'ai-consulting',
+	'document-consulting',
+	'ai-development',
+	'document-development',
+];
+
+/** 「資料ダウンロード」専用の内容か（お問い合わせの選択肢には出さない） */
+export const isDocumentType = (value: string) => value.startsWith('document-');
 
 /** お問い合わせフォームのプルダウンに出す内容（グループ別）。 */
 export const inquiryGroups: { label: string; options: Option[] }[] = [

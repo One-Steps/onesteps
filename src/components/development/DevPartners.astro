@@ -1,0 +1,56 @@
+---
+import SectionHeading from '../training/SectionHeading.astro';
+import LpPartnerCards from '../LpPartnerCards.astro';
+
+/**
+ * 提携。記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。
+ * slug が変わったときは、ここの href を直す。写真は AI研修ページと同じもの。
+ */
+const partners = [
+	{
+		tag: '業務提携',
+		name: 'オーイーシー様',
+		text: '公共・民間の幅広い顧客基盤と、現場の業務への理解を持つオーイーシー様と、PoCや本格開発から、社内への定着、研修まで、一貫して支援する提携です。',
+		image: '/images/training/oec.webp',
+		imageAlt: 'オーイーシー様の代表と One StepS の代表',
+		href: '/news/dummy-6',
+		cta: 'オーイーシー様のお知らせを読む',
+	},
+	{
+		tag: '業務提携',
+		name: 'ホンダトレーディング様',
+		text: 'AI開発と、自社ツールSellProで、鉄鋼事業部様と協業しています。課題の整理から、現場での活用まで、一緒に進めています。',
+		image: '/images/training/honda-trading.webp',
+		imageAlt: 'ホンダトレーディング様のオフィスで、担当の皆様と One StepS のメンバー',
+		href: '/news/dummy-5',
+		cta: 'ホンダトレーディング様の記事を読む',
+	},
+];
+---
+
+<section class="partners" id="partners" aria-labelledby="partners-heading">
+	<div class="container">
+		<SectionHeading ghost="PARTNERS" id="partners-heading" title="提携" lead="開発から定着まで、パートナーとも進めます。" />
+		<LpPartnerCards partners={partners} tone="white" />
+	</div>
+</section>
+
+<style>
+	.partners {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 112px;
+		background: var(--color-surface);
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	@media (max-width: 800px) {
+		.partners {
+			padding: 64px 20px 76px;
+		}
+	}
+</style>

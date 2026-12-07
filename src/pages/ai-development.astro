@@ -1,0 +1,487 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import ClientMarquee from '../components/ClientMarquee.astro';
+import LpProblems from '../components/LpProblems.astro';
+import LpFaq from '../components/LpFaq.astro';
+import LpContact from '../components/LpContact.astro';
+import DevStrength from '../components/development/DevStrength.astro';
+import DevProcess from '../components/development/DevProcess.astro';
+import DevWorks from '../components/development/DevWorks.astro';
+import DevPartners from '../components/development/DevPartners.astro';
+
+// お問い合わせフォームの結果（?contact=）を読むため、リクエストのたびに作る
+export const prerender = false;
+
+const nav = [
+	{ label: '強み', href: '#strength' },
+	{ label: '開発の進め方', href: '#process' },
+	{ label: '開発実績', href: '#works' },
+	{ label: '提携', href: '#partners' },
+	{ label: 'よくある質問', href: '#faq' },
+];
+
+const chips = ['幅広い業界での開発実績', '構想から開発・定着まで', '発注者側のPMOにも対応'];
+
+const industries = ['金融・保険', '建設・住宅設備', '不動産', '商社', '小売', '情報・IT', '電力・エネルギー関連', '製造'];
+
+const problems = [
+	{
+		title: '作ったAIが、現場で使われない',
+		// 使われない画面（×）
+		icon: '<rect x="6" y="9" width="36" height="26" rx="3"/><path d="M16 42h16M24 35v7"/><path d="m19 17 10 10M29 17 19 27"/>',
+	},
+	{
+		title: 'AIの答えを、誰が確認するのか決まっていない',
+		// 人とはてな
+		icon: '<circle cx="19" cy="15" r="7"/><path d="M5 41c0-8 6-13 14-13 3 0 5.5.6 7.500 1.8"/><path d="M32 30a5 5 0 1 1 7 4.5c-1.500.8-2 1.8-2 3"/><path d="M37 43v.5"/>',
+	},
+	{
+		title: '社内の情報を、AIに渡してよいか分からない',
+		// 鍵
+		icon: '<rect x="9" y="21" width="30" height="21" rx="3"/><path d="M15 21v-6a9 9 0 0 1 18 0v6"/><path d="M24 29v6"/>',
+	},
+	{
+		title: '何を作ればよいか、アイデアが決まらない',
+		// 電球
+		icon: '<path d="M24 6a12 12 0 0 0-7 21.8V32h14v-4.2A12 12 0 0 0 24 6z"/><path d="M18 37h12M20 42h8"/>',
+	},
+];
+
+const faqs = [
+	{
+		q: '製造業以外でも依頼できますか？',
+		a: '業種を問わず、ご相談いただけます。業種の違いよりも、業務の中身から一緒に考えます。',
+	},
+	{
+		q: 'アイデアが固まっていなくても大丈夫ですか？',
+		a: 'はい。「何を作るべきか」が決まっていない段階から、優先順位づけをご一緒します。',
+	},
+	{
+		q: '機密情報や個人情報を扱えますか？',
+		a: '情報の区分、権限、記録の残し方、使うクラウド・モデルを、最初に設計します。ご要件や社内規程に合わせて、構成を決めます。',
+	},
+	{
+		q: '開発後の運用や改善もお願いできますか？',
+		a: 'はい。現場の声をもとに、使い方と仕組みを更新していく形で、伴走します。',
+	},
+	{
+		q: '費用や期間はどれくらいですか？',
+		a: '範囲により異なります。ヒアリングと小さな検証の結果をもとに、本開発のお見積りをご提示します。',
+	},
+];
+
+const arrow =
+	'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>';
+---
+
+<Base
+	title="One StepS オーダーメイドAI開発"
+	description="AIをつくる前に、任せる範囲を決める。業務のどこをAIに、どこをシステムに、どこを人の確認にするか。最初にお客様と一緒に決めてから、開発します。"
+>
+	<div class="top">
+		<header class="header">
+			<a class="logo" href="/" aria-label="OneStepS トップページ">
+				<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
+			</a>
+			<p class="header__name">One StepS オーダーメイドAI開発</p>
+			<nav aria-label="このページの目次">
+				<ul class="nav">
+					{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+				</ul>
+			</nav>
+			<a class="header__contact" href="#contact">お問い合わせ</a>
+		</header>
+
+		<section class="hero" aria-labelledby="dev-heading">
+			<div class="hero__inner">
+				<p class="eyebrow">One StepS オーダーメイドAI開発</p>
+				<h1 id="dev-heading">
+					<span class="line">AIをつくる前に、</span>
+					<span class="line">任せる範囲を決める。</span>
+				</h1>
+				<p class="lead">
+					<span class="lead__topics">業務のどこをAIに、どこをシステムに、どこを人の確認にするか。</span>
+					最初にお客様と一緒に決めてから、開発します。
+				</p>
+				<ul class="chips">
+					{chips.map((chip) => <li>{chip}</li>)}
+				</ul>
+				<div class="actions">
+					<a class="btn btn--solid" href="#download">
+						<span>資料ダウンロード</span>
+						<Fragment set:html={arrow} />
+					</a>
+					<a class="btn btn--ghost" href="#contact">
+						<span>相談する</span>
+						<Fragment set:html={arrow} />
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="industries" aria-labelledby="industries-heading">
+			<h2 class="industries__label" id="industries-heading">取り組んできた業界</h2>
+			<ul class="industries__list">
+				{industries.map((i) => <li>{i}</li>)}
+			</ul>
+			<a class="industries__link" href="/ai-for-manufacturing">
+				<span>製造業向けのご案内はこちら</span>
+				<Fragment set:html={arrow.replace('width="18" height="18"', 'width="16" height="16"')} />
+			</a>
+		</section>
+
+		<ClientMarquee />
+	</div>
+
+	<LpProblems items={problems}>
+		AI開発は、つくる前の決めごとで止まりやすい。<br />
+		だから、開発の前に、<span class="mark">任せ方</span>から一緒に決めます。
+	</LpProblems>
+	<DevStrength />
+	<DevProcess />
+	<DevWorks />
+	<DevPartners />
+	<LpFaq faqs={faqs} />
+	<LpContact
+		downloadType="document-development"
+		contactType="ai-development"
+		title="まずは、AIに任せたい業務を聞かせてください。"
+		lead="何から決めるかの整理から、ご一緒します。"
+		interests={['開発したいAIの相談', '業務のどこをAIに任せるかの整理', '情報の取り扱い・セキュリティ', 'PMO・推進体制', 'その他']}
+		messagePlaceholder="AIに任せたい業務、いま困っていることなど、わかる範囲でご記入ください。"
+	/>
+	<Footer />
+</Base>
+
+<style>
+	.top {
+		background: #fff;
+	}
+
+	.header {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 16px 28px;
+		background: #fff;
+	}
+
+	/* ロゴの横に、サービス名と、ページ内の目次を並べる */
+	.header__name {
+		margin: 0 0 0 4px;
+		padding-left: 18px;
+		border-left: 1.5px solid #d9dbee;
+		color: var(--color-text);
+		font-size: 0.9rem;
+		font-weight: 800;
+		white-space: nowrap;
+	}
+
+	.nav {
+		display: flex;
+		gap: 4px;
+		margin: 0 0 0 auto;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav a {
+		display: block;
+		padding: 8px 12px;
+		border-radius: 8px;
+		color: var(--color-text);
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.nav a:hover {
+		background: var(--color-surface);
+		color: var(--color-primary);
+	}
+
+	.logo img {
+		width: 148px;
+		height: auto;
+		mix-blend-mode: multiply;
+	}
+
+	.header__contact {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		height: 44px;
+		padding: 0 18px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.header__contact:hover {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	.hero {
+		position: relative;
+		overflow: hidden;
+		padding: 96px 24px 108px;
+		color: #fff;
+		background:
+			radial-gradient(46% 70% at 86% 30%, rgb(150 160 255 / 0.42), transparent 62%),
+			radial-gradient(40% 55% at 8% 110%, rgb(88 70 210 / 0.55), transparent 70%),
+			linear-gradient(165deg, #17163f 0%, #2a29a3 46%, #3433c2 100%);
+	}
+
+	.hero::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+		background-size: 64px 64px;
+		mask-image: radial-gradient(70% 80% at 72% 40%, #000 15%, transparent 72%);
+		pointer-events: none;
+	}
+
+	.hero__inner {
+		position: relative;
+		max-width: 1080px;
+		margin: 0 auto;
+	}
+
+	.eyebrow {
+		margin: 0 0 18px;
+		color: rgb(255 255 255 / 0.86);
+		font-size: 0.95rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.hero h1 {
+		margin: 0;
+		font-size: clamp(2rem, 4.2vw, 3.2rem);
+		font-weight: 800;
+		line-height: 1.34;
+		letter-spacing: 0.02em;
+	}
+
+	/* 取り組んできた業界 */
+	.industries {
+		padding: 36px 24px 8px;
+		background: #fff;
+		text-align: center;
+	}
+
+	.industries__label {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 800;
+	}
+
+	.industries__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		justify-content: center;
+		max-width: 880px;
+		margin: 18px auto 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.industries__list li {
+		padding: 8px 18px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	.industries__link {
+		display: inline-flex;
+		gap: 8px;
+		align-items: center;
+		margin-top: 20px;
+		color: var(--color-primary);
+		font-size: 0.88rem;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.industries__link svg {
+		transition: transform 0.2s;
+	}
+
+	.industries__link:hover svg {
+		transform: translateX(3px);
+	}
+
+	/* 行の途中で切れないよう、意味のまとまりごとに改行する */
+	.line {
+		display: block;
+	}
+
+	.lead {
+		max-width: 42em;
+		word-break: auto-phrase;
+		margin: 28px 0 0;
+		color: rgb(255 255 255 / 0.92);
+		font-size: 1.02rem;
+		line-height: 1.9;
+	}
+
+	.lead__topics {
+		display: block;
+		margin-bottom: 0.15em;
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	.nowrap {
+		white-space: nowrap;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin: 24px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chips li {
+		padding: 8px 14px;
+		border: 1px solid rgb(255 255 255 / 0.28);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.12);
+		font-size: 0.82rem;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 36px;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		height: 56px;
+		padding: 0 22px;
+		border-radius: 999px;
+		font-size: 0.95rem;
+		font-weight: 700;
+		transition:
+			transform 0.2s,
+			background-color 0.2s,
+			border-color 0.2s;
+	}
+
+	.btn:hover {
+		transform: translateY(-1px);
+	}
+
+	.btn svg {
+		transition: transform 0.2s;
+	}
+
+	.btn:hover svg {
+		transform: translateX(3px);
+	}
+
+	.btn--solid {
+		background: #fff;
+		color: var(--color-primary);
+	}
+
+	.btn--solid:hover {
+		background: var(--color-surface);
+	}
+
+	.btn--ghost {
+		border: 1.5px solid rgb(255 255 255 / 0.75);
+		color: #fff;
+	}
+
+	.btn--ghost:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+
+	/* 目次は、幅が足りないときは隠す（ページ内のボタンや見出しから辿れる） */
+	@media (max-width: 1080px) {
+		.nav {
+			display: none;
+		}
+
+		.header__contact {
+			margin-left: auto;
+		}
+	}
+
+	@media (max-width: 720px) {
+		/* ロゴの横のサービス名は、ヒーローの見出しの上に同じ表記があるので隠す */
+		.header__name {
+			display: none;
+		}
+
+		.header {
+			padding: 12px 16px;
+		}
+
+		.logo img {
+			width: 118px;
+		}
+
+		.header__contact {
+			height: 40px;
+			padding: 0 14px;
+			font-size: 0.78rem;
+		}
+
+		.hero {
+			padding: 56px 20px 64px;
+		}
+
+		/* 2行目「組織づくり、実行まで。」が、途中で折り返さない大きさに */
+		.hero h1 {
+			font-size: 1.75rem;
+		}
+
+		.lead {
+			font-size: 0.95rem;
+		}
+
+		.lead__topics {
+			font-size: 1.1rem;
+		}
+
+		.btn {
+			height: 50px;
+			padding: 0 18px;
+			font-size: 0.88rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.btn:hover {
+			transform: none;
+		}
+	}
+</style>

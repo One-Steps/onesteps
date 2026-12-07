@@ -1,0 +1,292 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+/** 進め方：4つのステップ。番号は使わず、段階の名前と矢印で流れを見せる。 */
+const steps = [
+	{
+		tag: '業務を並べる',
+		title: '部署・チームの業務から、AIが活きる場面を見つける',
+		text: '「時間・リスク・属人性」の3つの目で、AIに任せたい業務を選びます。',
+		// 並んだ業務の一覧
+		icon: '<rect x="7" y="9" width="34" height="9" rx="2"/><rect x="7" y="21" width="34" height="9" rx="2"/><rect x="7" y="33" width="22" height="7" rx="2"/><path d="m33 35 3 3 5-6"/>',
+	},
+	{
+		tag: '命名',
+		title: 'AIプロジェクトに、名前をつける',
+		text: '誰の、どの業務を、どう楽にするのか。部署やチームで共有できる、一言のプロジェクト名にします。',
+		// タグ
+		icon: '<path d="M7 25V10a3 3 0 0 1 3-3h15l16 16-18 18L7 25z"/><circle cx="17" cy="17" r="2.6"/>',
+	},
+	{
+		tag: 'つくる',
+		title: 'AIエージェントを、実際につくる',
+		text: '導入済みのAIツールで、講師とサポートが伴走しながらつくります。',
+		// エージェント
+		icon: '<rect x="9" y="17" width="30" height="22" rx="6"/><path d="M24 17v-7"/><circle cx="24" cy="8" r="2.4"/><circle cx="18" cy="27" r="2.2"/><circle cx="30" cy="27" r="2.2"/><path d="M19 33h10"/>',
+	},
+	{
+		tag: '定着',
+		title: '使い、見直し、広げる',
+		text: '原本と突き合わせ、数字は検算し、根拠を示させる。この「確認の型」で使いながら改善し、定例で使い方を更新します。うまくいった型は、他の部署へ。',
+		// 循環
+		icon: '<path d="M39 24a15 15 0 0 1-26 10"/><path d="M9 24a15 15 0 0 1 26-10"/><path d="M35 6v8h-8"/><path d="M13 42v-8h8"/>',
+	},
+];
+
+/** 手元に残るもの */
+const outputs = ['プロジェクト名', '手順書・ひな形', 'つくったAIエージェント'];
+
+/** プロジェクト名の例（イメージ） */
+const examples = [
+	{ dept: '営業事務チーム', name: '受注データ確認エージェント' },
+	{ dept: '経営企画部', name: '月次報告ドラフトづくり' },
+	{ dept: '購買部', name: '取引先メール返信アシスタント' },
+];
+---
+
+<section class="steps" id="steps" aria-labelledby="steps-heading">
+	<div class="container">
+		<SectionHeading ghost="STEPS" id="steps-heading" title="進め方：4つのステップ" lead="部署や会社の業務から、AIプロジェクトを生み出す。" />
+
+		<ol class="list">
+			{
+				steps.map((s) => (
+					<li class="step">
+						<div class="step__icon" aria-hidden="true">
+							<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
+						</div>
+						<p class="step__tag">{s.tag}</p>
+						<h3 class="step__title">{s.title}</h3>
+						<p class="step__text">{s.text}</p>
+					</li>
+				))
+			}
+		</ol>
+
+		<p class="rule">AIは提案、判定はルール、確定は人。</p>
+
+		<div class="outputs">
+			<p class="outputs__label">手元に残るもの</p>
+			<ul class="outputs__list">
+				{outputs.map((o) => <li>{o}</li>)}
+			</ul>
+		</div>
+
+		<div class="examples">
+			<p class="examples__label">プロジェクト名の例（イメージ）</p>
+			<ul class="examples__list">
+				{
+					examples.map((e) => (
+						<li>
+							<span class="examples__dept">{e.dept}</span>
+							<span class="examples__name">{e.name}</span>
+						</li>
+					))
+				}
+			</ul>
+			<p class="note">※ 例はイメージで、実際の導入事例ではありません。</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.steps {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 112px;
+		background: #fff;
+	}
+
+	.container {
+		max-width: 1120px;
+		margin: 0 auto;
+	}
+
+	/* 4つの段階を、矢印でつなぐ */
+	.list {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 20px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.step {
+		position: relative;
+		padding: 28px 24px 30px;
+		border-radius: 16px;
+		background: var(--color-surface);
+	}
+
+	/* 次の段階へ向かう矢印 */
+	.step:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		top: 50px;
+		right: -17px;
+		z-index: 1;
+		width: 14px;
+		height: 14px;
+		border-top: 3px solid var(--color-primary);
+		border-right: 3px solid var(--color-primary);
+		border-radius: 2px;
+		transform: rotate(45deg);
+	}
+
+	.step__icon {
+		display: grid;
+		place-items: center;
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+		background: #fff;
+		color: var(--color-primary);
+		box-shadow: 0 6px 18px -10px rgb(52 51 194 / 0.45);
+	}
+
+	.step__tag {
+		display: inline-block;
+		margin: 20px 0 0;
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	.step__title {
+		margin: 12px 0 0;
+		font-size: 1.05rem;
+		font-weight: 800;
+		line-height: 1.6;
+	}
+
+	.step__text {
+		margin: 12px 0 0;
+		font-size: 0.84rem;
+		line-height: 1.9;
+	}
+
+	.rule {
+		margin: 56px 0 0;
+		color: var(--color-primary);
+		font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+		font-weight: 800;
+		text-align: center;
+		letter-spacing: 0.04em;
+	}
+
+	.outputs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 20px;
+		align-items: center;
+		justify-content: center;
+		margin-top: 28px;
+	}
+
+	.outputs__label {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.outputs__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.outputs__list li {
+		padding: 8px 18px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+
+	/* プロジェクト名の例 */
+	.examples {
+		margin-top: 48px;
+		padding: 28px 32px 24px;
+		border-radius: 16px;
+		background: var(--color-surface);
+	}
+
+	.examples__label {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.examples__list {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14px;
+		margin: 16px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.examples__list li {
+		display: grid;
+		gap: 4px;
+		padding: 16px 18px;
+		border-radius: 12px;
+		background: #fff;
+	}
+
+	.examples__dept {
+		color: var(--color-gray);
+		font-size: 0.74rem;
+		font-weight: 700;
+	}
+
+	.examples__name {
+		font-size: 0.95rem;
+		font-weight: 800;
+		line-height: 1.6;
+	}
+
+	.note {
+		margin: 14px 0 0;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+	}
+
+	@media (max-width: 1000px) {
+		.list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		/* 2列のときは、矢印を出さない */
+		.step::after {
+			display: none;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.steps {
+			padding: 64px 20px 80px;
+		}
+
+		.list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.examples {
+			padding: 22px 18px 20px;
+		}
+
+		.examples__list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

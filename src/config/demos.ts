@@ -43,7 +43,7 @@ export const demos: Demo[] = [
 		sample: '床暖房のマット割付',
 		tags: ['建設・設備'],
 		thumbnail: '/tours/drawing-layout-estimate/06.webp',
-		inquiryType: 'ai-for-construction',
+		inquiryType: 'ai-for-manufacturing',
 		solutions: ['drawing-agent'],
 	},
 	{
@@ -53,7 +53,7 @@ export const demos: Demo[] = [
 		sample: '大判タイルの壁張り',
 		tags: ['建設・設備'],
 		thumbnail: '/tours/elevation-layout-quantity/10.webp',
-		inquiryType: 'ai-for-construction',
+		inquiryType: 'ai-for-manufacturing',
 		solutions: ['drawing-agent'],
 	},
 	{

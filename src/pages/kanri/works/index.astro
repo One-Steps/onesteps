@@ -1,0 +1,96 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { deleteWorks, listWorks, setWorksStatus } from '../../../lib/cms/works';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+/** 表示中の絞り込み条件を保ったまま、メッセージだけ付け替えて戻る先。 */
+function backTo(url: URL, msg: string, n?: number): string {
+	const clean = new URL(url);
+	clean.searchParams.delete('msg');
+	clean.searchParams.delete('n');
+	return withFlash(clean.pathname + clean.search, msg, n);
+}
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const intent = String(form.get('intent') ?? '');
+	const ids = form.getAll('ids').map(String);
+	if (ids.length === 0) return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+
+	if (intent === 'delete') return Astro.redirect(backTo(Astro.url, 'deleted', await deleteWorks(ids)), 303);
+	if (intent === 'publish') return Astro.redirect(backTo(Astro.url, 'published', await setWorksStatus(ids, 'published')), 303);
+	if (intent === 'draft') return Astro.redirect(backTo(Astro.url, 'drafted', await setWorksStatus(ids, 'draft')), 303);
+	return Astro.redirect(backTo(Astro.url, 'nothing'), 303);
+}
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const all = await listWorks();
+const filtered = all.filter((w) => !q || `${w.industry} ${w.title}`.toLowerCase().includes(q.toLowerCase()));
+---
+
+<Admin title="開発実績" active="works" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '開発実績' }]}>
+	<a slot="actions" class="btn btn--primary" href="/kanri/works/new">＋ 開発実績を追加</a>
+
+	<p class="notice">
+		「オーダーメイドAI開発」ページの「開発実績」に表示されます。画像を付けるとカードの上に載り、「詳細を確認する」を押すと、課題やつくったものなどの詳細が開きます。表示順の小さいものから並びます。
+	</p>
+
+	<form class="card" method="post" data-bulk-form>
+		<div class="filters" role="search">
+			<input type="search" name="q" form="filter-form" value={q} placeholder="業界・タイトルで検索" aria-label="検索" />
+			<button class="btn btn--sm" type="submit" form="filter-form">絞り込む</button>
+			{q && <a class="btn btn--sm" href="/kanri/works">解除</a>}
+			<span class="muted" style="margin-left:auto">{filtered.length}件</span>
+		</div>
+
+		<div class="bulk" data-bulk-bar>
+			<span class="bulk__count" data-bulk-count>0件を選択中</span>
+			<button class="btn btn--sm" type="submit" name="intent" value="publish">公開にする</button>
+			<button class="btn btn--sm" type="submit" name="intent" value="draft">非公開にする</button>
+			<button class="btn btn--sm btn--danger" type="submit" name="intent" value="delete" data-confirm="選んだ開発実績を削除します。元に戻せません。よろしいですか？">削除</button>
+		</div>
+
+		{
+			filtered.length === 0 ? (
+				<p class="empty">{q ? '条件に合う開発実績がありません。' : 'まだ開発実績がありません。右上のボタンから追加できます。'}</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="table__check"><input type="checkbox" data-select-all aria-label="すべて選択" /></th>
+								<th>タイトル</th>
+								<th>業界</th>
+								<th>表示順</th>
+								<th>画像</th>
+								<th>公開</th>
+								<th><span class="sr-only">操作</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{filtered.map((w) => (
+								<tr>
+									<td class="table__check"><input type="checkbox" name="ids" value={w.id} data-row-check aria-label={`${w.title}を選択`} /></td>
+									<td><a class="table__title" href={`/kanri/works/${w.id}`}>{w.title}</a></td>
+									<td class="muted" style="white-space:nowrap">{w.industry}</td>
+									<td class="muted">{w.order}</td>
+									<td>{w.image ? <span class="badge badge--live">あり</span> : <span class="badge badge--draft">なし</span>}</td>
+									<td>{w.status === 'published' ? <span class="badge badge--live">公開中</span> : <span class="badge badge--draft">非公開</span>}</td>
+									<td>
+										<div class="table__actions">
+											<a class="btn btn--sm" href={`/kanri/works/${w.id}`}>編集</a>
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+	</form>
+
+	<form id="filter-form" method="get" action="/kanri/works"></form>
+</Admin>

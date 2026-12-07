@@ -1,0 +1,32 @@
+---
+import LpProblems from '../LpProblems.astro';
+
+/** AI活用で、止まりやすいところ */
+const problems: { title: string; icon: string }[] = [
+	{
+		title: '何から始めるか、決まらない',
+		// はてな
+		icon: '<circle cx="24" cy="24" r="17"/><path d="M19 19.5a5 5 0 1 1 7.2 4.5c-1.5.8-2.2 1.8-2.2 3.5"/><path d="M24 33.5v.5"/>',
+	},
+	{
+		title: '誰が旗を振るか、決まらない',
+		// 旗
+		icon: '<path d="M12 42V7"/><path d="M12 9h24l-5.5 8.5L36 26H12"/>',
+	},
+	{
+		title: 'AIを入れても、効果が見えない',
+		// 棒グラフ
+		icon: '<path d="M6 41h36"/><rect x="10" y="26" width="7" height="15" rx="1"/><rect x="20.5" y="17" width="7" height="24" rx="1"/><rect x="31" y="8" width="7" height="33" rx="1"/>',
+	},
+	{
+		title: 'データがそろっておらず、AIに使えるか分からない',
+		// データベース
+		icon: '<ellipse cx="24" cy="11" rx="14" ry="5"/><path d="M10 11v13c0 2.8 6.3 5 14 5s14-2.2 14-5V11"/><path d="M10 24v13c0 2.8 6.3 5 14 5s14-2.2 14-5V24"/>',
+	},
+];
+---
+
+<LpProblems items={problems}>
+	AI活用は、ツール選びの前に止まりやすい。<br />
+	だから、最初の<span class="mark">「何を、誰が、どの順で」</span>から、一緒に考えます。
+</LpProblems>

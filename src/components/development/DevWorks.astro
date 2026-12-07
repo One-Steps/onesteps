@@ -1,0 +1,408 @@
+---
+import SectionHeading from '../training/SectionHeading.astro';
+import { getPublicWorks } from '../../lib/cms/works';
+
+/**
+ * 開発実績。管理画面（開発実績）で追加・編集する。
+ * お客様の許可の範囲で、業界のみを載せる（社名は出さない）。
+ * カードの「詳細を確認する」を押すと、課題やつくったものなどの詳細が開く。
+ */
+const works = await getPublicWorks();
+---
+
+<section class="works" id="works" aria-labelledby="works-heading">
+	<div class="container">
+		<SectionHeading ghost="WORKS" id="works-heading" title="開発実績" lead="業界を問わず、現場の業務に合わせて開発してきました。" />
+
+		{works.length === 0 && <p class="empty">開発実績は準備中です。</p>}
+
+		<ul class="list" hidden={works.length === 0}>
+			{
+				works.map((w) => (
+					<li class="card">
+						<div class="thumb">
+							{
+								w.image ? (
+									<img src={w.image} alt="" loading="lazy" decoding="async" />
+								) : (
+									<span class="thumb__placeholder" aria-hidden="true">{w.industry}</span>
+								)
+							}
+						</div>
+						<div class="card__body">
+							<p class="card__tag">{w.industry}</p>
+							<h3 class="card__title">{w.title}</h3>
+							<button class="more" type="button" data-work-open={`work-${w.id}`} aria-haspopup="dialog">
+								<span>詳細を確認する</span>
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+							</button>
+						</div>
+
+						<dialog class="modal" id={`work-${w.id}`} aria-labelledby={`work-${w.id}-title`}>
+							<div class="modal__panel">
+								<button class="modal__close" type="button" data-work-close aria-label="閉じる">
+									<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+								</button>
+								{w.image && <img class="modal__image" src={w.image} alt="" loading="lazy" decoding="async" />}
+								<div class="modal__body">
+									<p class="card__tag">{w.industry}</p>
+									<h3 class="modal__title" id={`work-${w.id}-title`}>{w.title}</h3>
+									<dl class="rows">
+										{w.rows.map((r) => (
+											<div class={`row${r.label === '任せ方' ? ' row--role' : ''}`}>
+												<dt>{r.label}</dt>
+												<dd>{r.text}</dd>
+											</div>
+										))}
+									</dl>
+									{w.note && <p class="modal__note">{w.note}</p>}
+								</div>
+							</div>
+						</dialog>
+					</li>
+				))
+			}
+		</ul>
+
+		<p class="note">
+			※ 実績は、お客様の許可の範囲で、業界のみを記載しています。効果は、業務・データの状態・体制により異なります。
+		</p>
+	</div>
+</section>
+
+<script>
+	// 「詳細を確認する」で開き、×・背景のクリック・Esc で閉じる
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-work-open]')) {
+		button.addEventListener('click', () => {
+			(document.getElementById(button.dataset.workOpen ?? '') as HTMLDialogElement | null)?.showModal();
+		});
+	}
+
+	for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog.modal')) {
+		dialog.querySelector('[data-work-close]')?.addEventListener('click', () => dialog.close());
+		// 白い面の外（背景）をクリックしたとき
+		dialog.addEventListener('click', (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+	}
+</script>
+
+<style is:global>
+	/* 詳細を開いている間は、後ろのページを動かさない */
+	body:has(dialog.modal[open]) {
+		overflow: hidden;
+	}
+</style>
+
+<style>
+	.works {
+		position: relative;
+		overflow: hidden;
+		padding: 88px 24px 112px;
+		background: #fff;
+	}
+
+	.container {
+		max-width: 1040px;
+		margin: 0 auto;
+	}
+
+	.empty {
+		margin: 0;
+		color: var(--color-gray);
+		font-size: 0.9rem;
+		text-align: center;
+	}
+
+	/* ---------- カード（お知らせと同じ、画像つき） ---------- */
+	.list {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 40px 28px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.list[hidden] {
+		display: none;
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.thumb {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 12px;
+		background: linear-gradient(135deg, #ecebfc, #ddd8fb);
+		box-shadow: 0 10px 24px -16px rgb(52 51 194 / 0.4);
+	}
+
+	.thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* 画像が未設定のときは、業界名を薄紫の地に大きく置く */
+	.thumb__placeholder {
+		padding: 0 16px;
+		color: var(--color-primary);
+		font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+		font-weight: 800;
+		line-height: 1.4;
+		text-align: center;
+		opacity: 0.55;
+		letter-spacing: 0.04em;
+	}
+
+	.card__body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		margin-top: 18px;
+	}
+
+	.card__tag {
+		margin: 0;
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: #ecebfc;
+		color: var(--color-primary);
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+
+	.card__title {
+		flex: 1;
+		margin: 10px 0 0;
+		font-size: 1.02rem;
+		font-weight: 800;
+		line-height: 1.7;
+		word-break: auto-phrase;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: 18px;
+		min-height: 44px;
+		padding: 6px 18px 6px 22px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-primary);
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 700;
+		cursor: pointer;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.more svg {
+		transition: transform 0.3s;
+	}
+
+	.more:hover {
+		background: linear-gradient(100deg, #3433c2, #7a63ee);
+		border-color: transparent;
+		color: #fff;
+		box-shadow: 0 12px 24px -10px rgb(52 51 194 / 0.55);
+	}
+
+	.more:hover svg {
+		transform: rotate(90deg);
+	}
+
+	.more:focus-visible,
+	.modal__close:focus-visible {
+		outline: 3px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+
+	.note {
+		margin: 40px 0 0;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+		line-height: 1.9;
+	}
+
+	/* ---------- 詳細（ダイアログ） ---------- */
+	.modal {
+		width: min(760px, calc(100vw - 32px));
+		max-height: calc(100dvh - 48px);
+		padding: 0;
+		border: 0;
+		border-radius: 18px;
+		background: #fff;
+		color: var(--color-text);
+		box-shadow: 0 40px 80px -30px rgb(10 10 60 / 0.6);
+		overflow: hidden;
+	}
+
+	.modal::backdrop {
+		background: rgb(16 16 56 / 0.62);
+		backdrop-filter: blur(2px);
+	}
+
+	.modal[open] {
+		animation: pop 0.25s ease-out;
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: translateY(12px) scale(0.98);
+		}
+	}
+
+	.modal__panel {
+		position: relative;
+		max-height: calc(100dvh - 48px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.modal__close {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border: 0;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.92);
+		color: var(--color-primary);
+		box-shadow: 0 4px 14px -6px rgb(10 10 60 / 0.5);
+		cursor: pointer;
+	}
+
+	.modal__image {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	.modal__body {
+		padding: 28px 32px 32px;
+	}
+
+	.modal__body .card__tag {
+		display: inline-block;
+	}
+
+	.modal__title {
+		margin: 12px 52px 0 0;
+		font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+		font-weight: 800;
+		line-height: 1.5;
+		word-break: auto-phrase;
+	}
+
+	.rows {
+		display: grid;
+		gap: 10px;
+		margin: 22px 0 0;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 8.5em minmax(0, 1fr);
+		gap: 16px;
+		align-items: baseline;
+		padding: 14px 18px;
+		border-radius: 12px;
+		background: var(--color-surface);
+	}
+
+	.row dt {
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 800;
+	}
+
+	.row dd {
+		margin: 0;
+		font-size: 0.88rem;
+		line-height: 1.9;
+		text-wrap: pretty;
+		white-space: pre-line;
+	}
+
+	/* 「任せ方」は、目立たせる */
+	.row--role {
+		border: 1.5px solid var(--color-primary);
+		background: #fff;
+	}
+
+	.row--role dd {
+		font-weight: 700;
+	}
+
+	.modal__note {
+		margin: 14px 0 0;
+		color: var(--color-gray);
+		font-size: 0.75rem;
+	}
+
+	@media (max-width: 900px) {
+		.list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 640px) {
+		.works {
+			padding: 64px 20px 76px;
+		}
+
+		.list {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 32px;
+		}
+
+		.modal {
+			width: calc(100vw - 20px);
+			max-height: calc(100dvh - 24px);
+			border-radius: 14px;
+		}
+
+		.modal__panel {
+			max-height: calc(100dvh - 24px);
+		}
+
+		.modal__body {
+			padding: 22px 18px 26px;
+		}
+
+		.row {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2px;
+			padding: 12px 14px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.modal[open] {
+			animation: none;
+		}
+
+		.more:hover svg {
+			transform: none;
+		}
+	}
+</style>

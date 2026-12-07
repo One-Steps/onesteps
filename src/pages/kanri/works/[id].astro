@@ -1,0 +1,43 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import WorkForm from '../../../components/admin/WorkForm.astro';
+import { deleteWorks, getWork, parseWorkForm, saveWork, type WorkErrors, type WorkInput } from '../../../lib/cms/works';
+import { withFlash } from '../../../lib/cms/flash';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+const item = await getWork(id);
+if (!item) return Astro.redirect(withFlash('/kanri/works', 'missing'), 303);
+
+let values: WorkInput = {
+	industry: item.industry,
+	title: item.title,
+	image: item.image,
+	rows: item.rows,
+	note: item.note,
+	order: String(item.order),
+	status: item.status,
+};
+let errors: WorkErrors = {};
+
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	if (String(form.get('intent') ?? '') === 'delete') {
+		await deleteWorks([id]);
+		return Astro.redirect(withFlash('/kanri/works', 'deleted', 1), 303);
+	}
+	values = parseWorkForm(form);
+	const result = await saveWork(values, id);
+	if (result.ok) return Astro.redirect(withFlash(`/kanri/works/${id}`, 'saved'), 303);
+	errors = result.errors;
+	Astro.response.status = 422;
+}
+const hasErrors = Object.keys(errors).length > 0;
+---
+
+<Admin title="開発実績を編集" active="works" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: '開発実績', href: '/kanri/works' }, { label: item.title }]}>
+	<a slot="actions" class="btn" href="/ai-development#works" target="_blank" rel="noopener">サイトで見る</a>
+	{hasErrors && <p class="flash flash--error" role="alert">入力内容を確認してください。</p>}
+	<WorkForm {values} {errors} editing action={`/kanri/works/${id}`} />
+</Admin>

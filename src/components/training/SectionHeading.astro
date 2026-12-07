@@ -1,0 +1,85 @@
+---
+/** AI研修ページの各セクション共通の見出し。背景の大きな英字（ghost）、見出し、一行の説明。 */
+interface Props {
+	/** 背景の英字 */
+	ghost: string;
+	title: string;
+	lead?: string;
+	id?: string;
+	/** 暗い背景の上で使うとき */
+	inverse?: boolean;
+}
+
+const { ghost, title, lead, id, inverse = false } = Astro.props;
+---
+
+<header class:list={['heading', inverse && 'heading--inverse']}>
+	<p class="ghost" aria-hidden="true">{ghost}</p>
+	<h2 class="title" id={id}>{title}</h2>
+	{lead && <p class="lead">{lead}</p>}
+</header>
+
+<style>
+	.heading {
+		position: relative;
+		margin-bottom: 56px;
+		padding-top: clamp(28px, 5vw, 56px);
+		text-align: center;
+	}
+
+	.ghost {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(3rem, 12vw, 8.5rem);
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		line-height: 1;
+		opacity: 0.1;
+		white-space: nowrap;
+		transform: translateX(-50%);
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.title {
+		position: relative;
+		margin: 0;
+		color: var(--color-primary);
+		font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+		font-weight: 800;
+		line-height: 1.5;
+		letter-spacing: 0.03em;
+		text-wrap: balance;
+		word-break: auto-phrase;
+	}
+
+	.lead {
+		position: relative;
+		max-width: 40em;
+		margin: 16px auto 0;
+		font-size: 0.95rem;
+		line-height: 1.9;
+	}
+
+	.heading--inverse .ghost {
+		color: #fff;
+		opacity: 0.1;
+	}
+
+	.heading--inverse .title {
+		color: #fff;
+	}
+
+	.heading--inverse .lead {
+		color: rgb(255 255 255 / 0.9);
+	}
+
+	@media (max-width: 720px) {
+		.heading {
+			margin-bottom: 36px;
+		}
+	}
+</style>
