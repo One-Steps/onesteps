@@ -16,6 +16,9 @@ export const GET: APIRoute = async ({ site }) => {
 	const entries: { path: string; lastmod?: string }[] = [
 		{ path: '/' },
 		{ path: '/about' },
+		{ path: '/security-policy' },
+		{ path: '/privacy' },
+		{ path: '/cookie-policy' },
 		{ path: '/ai-for-manufacturing' },
 		{ path: '/ai-for-manufacturing/download' },
 		{ path: '/ai-for-training' },

@@ -64,8 +64,9 @@ const year = 2026;
 	<div class="bottom">
 		<p class="bottom__copy">© {year} One StepS Inc.</p>
 		<ul class="bottom__links">
-			<li><a href="#privacy">プライバシーポリシー</a></li>
-			<li><a href="#cookie">Cookieポリシー</a></li>
+			<li><a href="/security-policy">情報セキュリティ基本方針</a></li>
+			<li><a href="/privacy">プライバシーポリシー</a></li>
+			<li><a href="/cookie-policy">Cookieポリシー</a></li>
 		</ul>
 	</div>
 </footer>
@@ -199,7 +200,8 @@ const year = 2026;
 
 	.bottom__links {
 		display: flex;
-		gap: 24px;
+		flex-wrap: wrap;
+		gap: 8px 24px;
 		margin: 0;
 		padding: 0;
 		list-style: none;

@@ -1,0 +1,85 @@
+---
+import PolicyPage from '../components/PolicyPage.astro';
+
+// この画面は内容が変わらないので、ビルド時に作っておく
+export const prerender = true;
+---
+
+<PolicyPage en="Cookie Policy" ja="Cookieポリシー" description="株式会社One StepSのCookieポリシーです。">
+	<p class="lead">
+		株式会社One StepS（以下、「当社」という。）は、当社Webサイト（以下、「当サイト」という。）において、Cookie及びこれに類する技術を利用することがあります。本ポリシーは、当サイトにおけるCookieの利用目的や、お客様による管理方法についてご説明するものです。個人情報の取り扱いについては、<a href="/privacy">プライバシーポリシー</a>をご確認ください。
+	</p>
+
+	<section>
+		<h2>1．Cookieとは</h2>
+		<p>
+			Cookieとは、WebサーバーからWebブラウザに送信され、お客様のパソコンやスマートフォン等に保存される小さなデータのことです。Webサーバーがこれを参照することで、お客様のブラウザを識別でき、当サイトを効率的にご利用いただくことができます。当サイトが送信するCookieには、お客様個人を特定する情報は含まれておりません。
+		</p>
+	</section>
+
+	<section>
+		<h2>2．Cookieの利用目的</h2>
+		<p>当社は、次の目的でCookieを利用することがあります。</p>
+		<table>
+			<thead>
+				<tr>
+					<th>種類</th>
+					<th>目的</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th>必要なCookie</th>
+					<td>当サイトの基本的な機能（ページの表示、フォームの送信、管理画面のログイン状態の維持など）を提供するため</td>
+				</tr>
+				<tr>
+					<th>解析のためのCookie</th>
+					<td>当サイトの閲覧状況（閲覧ページ、滞在時間、流入元など）を統計的に把握し、サイトの改善やサービス向上に役立てるため</td>
+				</tr>
+				<tr>
+					<th>広告のためのCookie</th>
+					<td>GoogleやYahoo!等の広告配信事業者を通じて、お客様の関心に応じた広告を配信するため</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+
+	<section>
+		<h2>3．解析ツールの利用</h2>
+		<p>
+			当サイトでは、Google LLCが提供する「Google アナリティクス」を利用することがあります。Google アナリティクスは、Cookieを利用して、お客様の個人を特定しない形でトラフィックデータを収集します。収集されたデータは、Googleのプライバシーポリシーに基づいて管理されます。詳細は次のURLをご参照ください。
+		</p>
+		<ul>
+			<li><a href="https://www.google.com/intl/ja/policies/privacy/" target="_blank" rel="noopener noreferrer">www.google.com/intl/ja/policies/privacy/</a></li>
+			<li><a href="https://www.google.com/intl/ja/policies/privacy/partners/" target="_blank" rel="noopener noreferrer">www.google.com/intl/ja/policies/privacy/partners/</a></li>
+		</ul>
+		<p>
+			Google アナリティクスによるデータ収集は、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>を利用することで無効にできます。
+		</p>
+	</section>
+
+	<section>
+		<h2>4．Cookieの管理方法</h2>
+		<p>
+			お使いのWebブラウザの設定により、Cookieの受け入れを拒否したり、保存されたCookieを削除したりすることができます。設定方法はブラウザごとに異なりますので、各ブラウザのヘルプをご確認ください。なお、Cookieを無効にした場合、当サイトの一部の機能が正しく動作しないことがあります。
+		</p>
+	</section>
+
+	<section>
+		<h2>5．本ポリシーの変更</h2>
+		<p>当社は、法令の変更やサービス内容の変更等に応じて、本ポリシーを変更することがあります。変更後の内容は、当サイトに掲載した時点から効力を生じます。</p>
+	</section>
+
+	<section>
+		<h2>6．お問い合わせ</h2>
+		<p>本ポリシーに関するご質問は、<a href="/contact">お問い合わせフォーム</a>よりご連絡ください。</p>
+	</section>
+
+	<section>
+		<h2>制定日</h2>
+		<p class="dates">制定：2026年12月14日</p>
+		<p class="sign">
+			<span>株式会社One StepS</span>
+		</p>
+	</section>
+</PolicyPage>
