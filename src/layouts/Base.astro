@@ -24,12 +24,30 @@ if (!site) {
 const canonical = new URL(Astro.url.pathname, site);
 const fullTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
 const ogImageUrl = ogImage ? new URL(ogImage, site).href : undefined;
+const logoUrl = new URL('/icon-512.png', site).href;
 const jsonLd = {
 	'@context': 'https://schema.org',
-	'@type': 'WebSite',
-	name: siteConfig.name,
-	url: site.href,
-	description,
+	'@graph': [
+		{
+			'@type': 'WebSite',
+			'@id': new URL('/#website', site).href,
+			name: siteConfig.name,
+			url: site.href,
+			description,
+			inLanguage: siteConfig.lang,
+			publisher: { '@id': new URL('/#organization', site).href },
+		},
+		{
+			'@type': 'Organization',
+			'@id': new URL('/#organization', site).href,
+			name: siteConfig.name,
+			legalName: '株式会社One StepS',
+			url: site.href,
+			// Google の検索結果などで使われるロゴ（正方形・112px 以上）
+			logo: { '@type': 'ImageObject', url: logoUrl, width: 512, height: 512 },
+			image: logoUrl,
+		},
+	],
 };
 ---
 
@@ -46,7 +64,9 @@ const jsonLd = {
 		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={siteConfig.name} />
 		<meta property="og:locale" content={siteConfig.locale} />
