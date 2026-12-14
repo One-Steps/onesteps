@@ -1,110 +1,102 @@
 ---
-import SectionHeading from './SectionHeading.astro';
+import SectionHeading from '../ManufacturingHeading.astro';
 import { tools } from './tools';
 ---
 
-<section class="tools" id="tools" aria-labelledby="tools-heading">
+<section id="tools" aria-labelledby="tools-heading">
 	<div class="container">
-		<SectionHeading ghost="TOOLS" id="tools-heading" title="お使いのAIツールで" lead="新しいツールを選ぶ前に、お使いのツールで。" />
-
-		<ul class="names" aria-label="対応するAIツール">
-			{tools.map((t) => <li>{t}</li>)}
+		<SectionHeading label="AI tools" id="tools-heading" lead="新しいツールの導入は前提にしていません。研修の前に、使える機能と入力してよい情報の範囲を一緒に確認します。">
+			お使いのAIツールを、<wbr />そのまま研修に
+		</SectionHeading>
+		<ul aria-label="AIツールと研修テーマの例">
+			{tools.map((tool) => (
+				<li>
+					<div class="logo">
+						<img class={tool.logo} src={`/images/training/${tool.logo}.webp`} alt={tool.name} loading="lazy" decoding="async" />
+					</div>
+					<p><span>活用例</span>{tool.example}</p>
+				</li>
+			))}
 		</ul>
-
-		<div class="body">
-			<p>御社がすでに導入したAIツールで、実際の業務に使えるAIエージェントをつくります。新しいツールの導入を前提にしません。</p>
-			<p>最初に、入力してよい情報の範囲も、一緒に整理します。</p>
-		</div>
-
 		<div class="notes">
-			<p>※ 利用できる機能は、ご契約のプランや管理者の設定により異なります。事前に環境を確認します。</p>
-			<p>※ 記載の会社名・製品名は、各社の商標または登録商標です。各社との提携や推奨を示すものではありません。</p>
+			<p>※ 利用できる機能は、ご契約のプランや管理者の設定により異なります。</p>
+			<p>※ 記載の会社名・製品名・ロゴは、各社の商標または登録商標です。各社との提携や推奨を示すものではありません。</p>
 		</div>
 	</div>
 </section>
 
 <style>
-	.tools {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 104px;
+	section {
+		padding: var(--mfg-space) var(--mfg-gutter);
 		background: var(--color-surface);
 	}
 
-	.container {
-		max-width: 960px;
-		margin: 0 auto;
-	}
+	.container { max-width: var(--mfg-width); margin: auto; }
 
-	.names {
+	ul {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 16px;
+		grid-template-columns: repeat(4, 1fr);
 		margin: 0;
-		padding: 0;
+		padding: 32px 0;
+		border-radius: 22px;
+		background: white;
+		box-shadow: 0 10px 32px rgb(47 53 130 / 0.06);
 		list-style: none;
 	}
 
-	.names li {
+	li {
+		padding: 0 12px;
+		text-align: center;
+	}
+
+	li + li { border-left: 1px solid #e0e5f6; }
+
+	.logo {
 		display: grid;
 		place-items: center;
-		min-height: 92px;
-		padding: 16px;
-		border-radius: 16px;
-		background: #fff;
-		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
-		color: var(--color-text);
-		font-size: 1.05rem;
-		font-weight: 800;
-		text-align: center;
-		line-height: 1.5;
+		height: 84px;
 	}
 
-	.body {
-		max-width: 40em;
-		margin: 40px auto 0;
-		font-size: 0.92rem;
-		line-height: 2;
-		text-align: center;
+	img { width: min(82%, 180px); }
+	.gemini { width: min(76%, 160px); }
+	.claude { width: min(55%, 128px); border-radius: 8px; }
+
+	p { margin: 0; }
+
+	li p {
+		margin-top: 16px;
+		font-size: 0.9rem;
+		font-weight: 700;
+		text-wrap: balance;
+		word-break: auto-phrase;
 	}
 
-	.body p {
-		margin: 0;
+	li span {
+		display: block;
+		margin-bottom: 4px;
+		font-size: 0.75rem;
+		color: var(--color-primary);
 	}
 
 	.notes {
-		margin-top: 32px;
+		margin: 24px auto 0;
 		color: var(--color-gray);
-		font-size: 0.75rem;
+		font-size: 0.76rem;
 		line-height: 1.9;
 		text-align: center;
 	}
 
-	.notes p {
-		margin: 0;
+	@media (max-width: 960px) {
+		ul { grid-template-columns: 1fr 1fr; padding: 0 14px; }
+		li { padding: 20px 8px; }
+		li:nth-child(odd) { border-left: 0; }
+		li:nth-child(n + 3) { border-top: 1px solid #e0e5f6; }
+		.notes { text-align: left; }
 	}
 
-	@media (max-width: 720px) {
-		.tools {
-			padding: 64px 20px 76px;
-		}
-
-		.names {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 12px;
-		}
-
-		.names li {
-			min-height: 72px;
-			font-size: 0.95rem;
-		}
-
-		.body {
-			text-align: left;
-		}
-
-		.notes {
-			text-align: left;
-		}
+	@media (max-width: 540px) {
+		.logo { height: 60px; }
+		.claude { max-width: 98px; }
+		li p { margin-top: 8px; font-size: 0.8rem; }
 	}
 </style>

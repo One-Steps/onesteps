@@ -1,5 +1,5 @@
 ---
-import SectionHeading from './SectionHeading.astro';
+import SectionHeading from '../ManufacturingHeading.astro';
 
 /**
  * 協業・提携。記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。
@@ -32,7 +32,7 @@ const keeps = ['使う方針を明確にする', '困ったときに、すぐ聞
 
 <section class="partners" id="partners" aria-labelledby="partners-heading">
 	<div class="container">
-		<SectionHeading ghost="PARTNERS" id="partners-heading" title="協業・提携" lead="実際の現場で、ともに進めています。" />
+		<SectionHeading label="Partners" id="partners-heading" lead="実際の現場で、ともに進めています。">協業・提携</SectionHeading>
 
 		<ul class="list">
 			{
@@ -68,8 +68,8 @@ const keeps = ['使う方針を明確にする', '困ったときに、すぐ聞
 	.partners {
 		position: relative;
 		overflow: hidden;
-		padding: 88px 24px 112px;
-		background: var(--color-surface);
+		padding: var(--mfg-space) var(--mfg-gutter);
+		background: white;
 	}
 
 	.container {
@@ -91,7 +91,7 @@ const keeps = ['使う方針を明確にする', '困ったときに、すぐ聞
 		flex-direction: column;
 		overflow: hidden;
 		border-radius: 16px;
-		background: #fff;
+		background: var(--color-surface);
 		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
 	}
 
@@ -198,7 +198,7 @@ const keeps = ['使う方針を明確にする', '困ったときに、すぐ聞
 	.keep__list li {
 		padding: 10px 20px;
 		border-radius: 999px;
-		background: #fff;
+		background: var(--color-surface);
 		color: var(--color-primary);
 		font-size: 0.85rem;
 		font-weight: 700;

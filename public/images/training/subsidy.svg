@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 267C-6 180 62 54 157 66c75 10 89-65 189-44 102 21 144 154 80 239z" fill="#f1f4ff"/>
+  <path d="M40 144q2-14 17-12a21 21 0 0 1 41 0q12-1 15 12zm296-74q3-12 16-10a16 16 0 0 1 31 1q11 0 14 9z" fill="white"/>
+  <path d="M35 263v-91h35v-23h47v115m225 0V142h25V99h43v64h31v101" fill="#dfe5fc"/>
+  <path d="M44 186h18m-18 15h18m-18 15h18m18-52h28m-28 15h28m-28 15h28m269-80h25m-25 15h25m-25 15h25m12 33h19m-19 15h19" stroke="#f5f7ff" stroke-width="6" stroke-dasharray="1 11"/>
+  <ellipse cx="244" cy="284" rx="213" ry="15" fill="#e3e8fc"/>
+  <ellipse cx="236" cy="284" rx="178" ry="6" fill="#c7d1f3"/>
+  <!-- 研修計画の書類 -->
+  <g transform="rotate(-7 207 167)">
+    <rect x="123" y="46" width="169" height="226" rx="13" fill="#343985"/>
+    <rect x="117" y="42" width="169" height="226" rx="13" fill="#5c63d5"/>
+    <rect x="130" y="57" width="143" height="197" rx="5" fill="white"/>
+    <path d="M168 68V44a6 6 0 0 1 6-6h14a14 14 0 0 1 28 0h14a6 6 0 0 1 6 6v24z" fill="#303867"/>
+    <circle cx="202" cy="37" r="5" fill="#dfe5ff"/>
+    <path d="M173 52h57" stroke="#525b8a" stroke-width="6"/>
+    <path d="M150 92h69" stroke="#3433b6" stroke-width="8"/>
+    <path d="M150 108h100" stroke="#b1bcec" stroke-width="5"/>
+    <g id="check">
+      <rect x="147" y="126" width="17" height="17" rx="3" fill="#d1f6f5"/>
+      <path d="m149 133 6 6 11-14" stroke="#0ea4aa" stroke-width="4"/>
+      <path d="M178 134h67" stroke="#9cabe3" stroke-width="6"/>
+    </g>
+    <use href="#check" y="30"/>
+    <use href="#check" y="60"/>
+    <path d="M149 229h57" stroke="#d6ddf6" stroke-width="5"/>
+    <circle cx="240" cy="224" r="14" stroke="#f68062" stroke-width="3"/>
+    <path d="M234 221h12m-12 6h12m-6-10v14" stroke="#f68062" stroke-width="2"/>
+  </g>
+  <!-- 電卓 -->
+  <g transform="rotate(8 326 196)">
+    <rect x="261" y="110" width="125" height="165" rx="14" fill="#252d5f"/>
+    <rect x="257" y="104" width="125" height="164" rx="14" fill="#424b84"/>
+    <rect x="269" y="117" width="101" height="38" rx="6" fill="#baf0ee"/>
+    <path d="M326 126h11v20h-11zm21 0h11v20h-11zm-42 0h11v20h-11z" stroke="#266474" stroke-width="3"/>
+    <path d="M279 129l6 8 6-8m-6 8v8m-5-8h10m-10 4h10" stroke="#266474" stroke-width="2.5"/>
+    <g id="keys">
+      <rect x="269" y="167" width="20" height="21" rx="4" fill="#fff"/>
+      <rect x="296" y="167" width="20" height="21" rx="4" fill="#fff"/>
+      <rect x="323" y="167" width="20" height="21" rx="4" fill="#fff"/>
+    </g>
+    <use href="#keys" y="30"/>
+    <use href="#keys" y="60"/>
+    <rect x="350" y="167" width="20" height="21" rx="4" fill="#a9b3f3"/>
+    <rect x="350" y="197" width="20" height="51" rx="4" fill="#4bcac9"/>
+    <path d="M355 177h10m-5-5v10m-5 36h10m-10 7h10" stroke="white" stroke-width="2.5"/>
+  </g>
+  <!-- 研修費用 -->
+  <g id="coin">
+    <path d="M62 263v12a44 10 0 0 0 88 0v-12z" fill="#f6a039"/>
+    <ellipse cx="106" cy="263" rx="44" ry="10" fill="#ffd372"/>
+    <path d="M77 273v6m9-4v6m9-5v6" stroke="#ffcf72" stroke-width="3"/>
+  </g>
+  <use href="#coin" y="-17"/>
+  <use href="#coin" y="-34"/>
+  <use href="#coin" y="-51"/>
+  <circle cx="174" cy="234" r="52" fill="#e48b31"/>
+  <circle cx="169" cy="232" r="52" fill="#ffcb5b"/>
+  <circle cx="169" cy="232" r="42" fill="#ffb03f" stroke="#ffe497" stroke-width="4"/>
+  <path d="m153 210 16 22 16-22m-16 22v23m-16-24h32m-32 11h32" stroke="#fff" stroke-width="7"/>
+  <path d="M396 249q-3-34 16-50m-16 48 28-20" stroke="#338d9e" stroke-width="4"/>
+  <path d="M401 224q-3-34 25-40 2 23-25 40m4 16q12-24 38-20-5 20-38 20" fill="#47c2bf"/>
+  <path d="M396 242q-24-3-22-30 22 5 22 30" fill="#239fa8"/>
+  <path d="M378 247h37l-5 34h-27z" fill="#818feb"/>
+  <path d="M378 247h37" stroke="#525ec3" stroke-width="7"/>
+  <path d="M74 73h21M84.5 62v22M314 61h22m-11-11v22M50 110h12m-6-6v12" stroke="#ffb449" stroke-width="5"/>
+</svg>

@@ -1,156 +1,151 @@
 ---
-import SectionHeading from './SectionHeading.astro';
+import SectionHeading from '../ManufacturingHeading.astro';
+import TopicIllustration from './TopicIllustration.astro';
 
-/** こんな業務で、一緒に考えます。 */
-const rows = [
-	{ dept: '営業・企画', work: '資料・議事録づくり', think: '資料作成や議事録の負担を、AIでどこまで軽くできるか' },
-	{ dept: '営業事務・事業所', work: '受注・出荷データの確認と集計', think: '確認や集計の手間を、AIでどこまで減らせるか' },
-	{ dept: '総務・購買', work: '取引先へのメール・社内連絡', think: '下書きや返信案づくりを、AIにどこまで任せられるか' },
-	{ dept: '購買・生産管理', work: '発注・納期の確認', think: '確認や調整のやり取りを、AIでどこまで軽くできるか' },
-	{ dept: '品質・検査', work: '検査・工程の段取り', think: '検査順序や人員配置の検討を、AIでどこまで支援できるか' },
-];
+const topics = [
+	{
+		icon: 'meeting',
+		dept: '営業・企画',
+		work: '資料・議事録づくり',
+		ai: '会議メモから、決定事項と次のアクションを抜き出して議事録にまとめる。',
+		human: '担当者や期限に誤りがないか確認し、参加者に共有する。',
+	},
+	{
+		icon: 'orders',
+		dept: '営業事務・事業所',
+		work: '受注・出荷の確認と集計',
+		ai: '受注と出荷の数量を品番ごとに集計し、差がある品番を一覧にする。',
+		human: '原本を見て、分納による差か、入力ミスかを判断する。',
+	},
+	{
+		icon: 'mail',
+		dept: '総務・購買',
+		work: 'メール・社内連絡',
+		ai: '取引先からの質問を整理し、過去の対応例を参考に返信を下書きする。',
+		human: '最新の取引条件と宛先を確認し、表現を整えて送信する。',
+	},
+	{
+		icon: 'delivery',
+		dept: '購買・生産管理',
+		work: '発注・納期の確認',
+		ai: '発注書と納期回答を見比べ、希望日に間に合わない品目をまとめる。',
+		human: '生産計画への影響を見て、どの取引先から調整するか決める。',
+	},
+	{
+		icon: 'inspection',
+		dept: '品質・検査',
+		work: '検査・工程の段取り',
+		ai: '検査項目と必要な設備を整理し、作業順と人員配置の案を出す。',
+		human: '担当者の資格や設備の空き状況と照らし合わせて、段取りを決める。',
+	},
+] as const;
 ---
 
-<section class="topics" id="topics" aria-labelledby="topics-heading">
-	<div class="container">
-		<SectionHeading ghost="TOPICS" id="topics-heading" title="こんな業務で、一緒に考えます" lead="「どの業務が楽になるか」を、御社の業務で整理します。" />
-
-		<table class="table">
-			<thead>
-				<tr>
-					<th scope="col">部署の例</th>
-					<th scope="col">業務の例</th>
-					<th scope="col">一緒に考えること</th>
-				</tr>
-			</thead>
-			<tbody>
-				{
-					rows.map((r) => (
-						<tr>
-							<th scope="row" data-label="部署の例">{r.dept}</th>
-							<td data-label="業務の例">{r.work}</td>
-							<td data-label="一緒に考えること">{r.think}</td>
-						</tr>
-					))
-				}
-			</tbody>
-		</table>
-
-		<p class="note">業種や部署によって、ここから変わります。まずは、業務を並べるところから始めます。</p>
-	</div>
+<section id="topics" aria-labelledby="topics-heading">
+	<SectionHeading label="Use cases" id="topics-heading" lead="AIに任せる作業と、人が確認して決めることを、部署ごとに整理します。">
+		こんな業務で、<wbr />一緒に考えます
+	</SectionHeading>
+	<ul>
+		{topics.map((topic) => (
+			<li>
+				<div class="work">
+					<TopicIllustration icon={topic.icon} />
+					<h3><span>{topic.dept}</span>{topic.work}</h3>
+				</div>
+				<p class="ai"><strong>AIに任せること</strong>{topic.ai}</p>
+				<p class="human"><strong>人が確認すること</strong>{topic.human}</p>
+			</li>
+		))}
+	</ul>
+	<p class="note">AIは提案、判定はルール、<wbr />確定は人。</p>
 </section>
 
 <style>
-	.topics {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 104px;
-		background: #fff;
-	}
-
-	.container {
-		max-width: 960px;
-		margin: 0 auto;
-	}
-
-	.table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0 10px;
-		font-size: 0.88rem;
-		line-height: 1.8;
-		text-align: left;
-	}
-
-	.table thead th {
-		padding: 0 24px 4px;
-		color: var(--color-gray);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-	}
-
-	.table tbody th,
-	.table tbody td {
-		padding: 20px 24px;
+	section {
+		padding: var(--mfg-space) var(--mfg-gutter);
 		background: var(--color-surface);
-		vertical-align: middle;
 	}
 
-	.table tbody th {
-		width: 22%;
-		border-radius: 12px 0 0 12px;
+	ul {
+		display: grid;
+		gap: 16px;
+		max-width: var(--mfg-width);
+		padding: 0;
+		margin: auto;
+		list-style: none;
+	}
+
+	li {
+		display: grid;
+		grid-template-columns: 32% 1fr 1fr;
+		align-items: center;
+		gap: clamp(28px, 3.5vw, 48px);
+		padding: 24px 28px;
+		border-radius: 18px;
+		background: white;
+		box-shadow: 0 5px 18px rgb(47 53 130 / 0.04);
+	}
+
+	.work {
+		display: flex;
+		gap: 18px;
+		align-items: center;
+	}
+
+	h3, p { margin: 0; }
+	h3 { font-size: 1.05rem; word-break: auto-phrase; }
+	h3 span {
+		display: block;
+		margin-bottom: 4px;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+	}
+
+	li p { font-size: 0.9rem; line-height: 1.8; align-self: start; }
+
+	strong {
+		display: block;
+		width: fit-content;
+		padding: 2px 12px;
+		margin-bottom: 8px;
+		border-radius: 6px;
+		font-size: 0.8rem;
 		color: var(--color-primary);
-		font-weight: 800;
+		background: #eeefff;
+		white-space: nowrap;
 	}
 
-	.table tbody td:nth-child(2) {
-		width: 28%;
-		font-weight: 700;
-	}
-
-	.table tbody td:last-child {
-		border-radius: 0 12px 12px 0;
+	.human { position: relative; }
+	.human strong { color: #076f78; background: #e3f7f6; }
+	.human::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: calc(100% + clamp(14px, 1.75vw, 24px));
+		width: 10px;
+		height: 10px;
+		border-top: 2px solid #959ecd;
+		border-right: 2px solid #959ecd;
+		transform: rotate(45deg);
 	}
 
 	.note {
-		margin: 24px 0 0;
-		font-size: 0.88rem;
-		font-weight: 700;
+		margin-top: 36px;
+		color: var(--color-primary);
 		text-align: center;
+		font-weight: 800;
+		font-size: clamp(1rem, 2vw, 1.35rem);
+		word-break: keep-all;
 	}
 
-	/* 狭い画面では、1行を1枚のカードにして縦に並べる */
-	@media (max-width: 720px) {
-		.topics {
-			padding: 64px 20px 76px;
-		}
+	@media (max-width: 960px) {
+		li { grid-template-columns: 1fr 1fr; row-gap: 16px; }
+		.work { grid-column: 1 / -1; border-bottom: 1px solid #e2e5f3; padding-bottom: 12px; }
+	}
 
-		.table,
-		.table tbody,
-		.table tr,
-		.table th,
-		.table td {
-			display: block;
-		}
-
-		.table thead {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0, 0, 0, 0);
-		}
-
-		.table tbody tr {
-			margin-bottom: 14px;
-			padding: 18px 20px;
-			border-radius: 12px;
-			background: var(--color-surface);
-		}
-
-		.table tbody th,
-		.table tbody td {
-			width: auto !important;
-			padding: 0;
-			border-radius: 0 !important;
-			background: none;
-		}
-
-		.table tbody td {
-			margin-top: 6px;
-		}
-
-		.table td::before {
-			content: attr(data-label);
-			display: block;
-			color: var(--color-gray);
-			font-size: 0.7rem;
-			font-weight: 700;
-		}
-
-		.note {
-			text-align: left;
-		}
+	@media (max-width: 600px) {
+		li { grid-template-columns: 1fr; padding: 18px 20px 24px; }
+		.work { gap: 12px; }
+		.human::before { display: none; }
 	}
 </style>

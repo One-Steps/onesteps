@@ -2,7 +2,7 @@
 import { inLp, type LpPage } from '../config/lp-pages';
 
 /**
- * 製造業向け・オーダーメイドAI開発のLPと同じヘッダー（ロゴ・目次・デモを見る・資料ダウンロード）。
+ * 動画のあるLPと同じヘッダー（ロゴ・目次・デモまたは相談・資料ダウンロード）。
  * デモギャラリーやお知らせなど、LP の外のページで、そのサービスから来たときに使う。
  */
 interface Props {
@@ -23,7 +23,7 @@ const { lp } = Astro.props;
 			</ul>
 		</nav>
 		{
-			lp.demos && (
+			lp.demos ? (
 				<a class="btn btn--light" href={inLp(lp, '#demos')}>
 					<span>デモを見る</span>
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -31,6 +31,8 @@ const { lp } = Astro.props;
 						<path d="M10 8v8l6-4z" fill="currentColor" stroke="none" />
 					</svg>
 				</a>
+			) : (
+				<a class="btn btn--light" href={inLp(lp, lp.contact)}>研修を相談する</a>
 			)
 		}
 		<a class="btn btn--primary" href={inLp(lp, lp.download)}>

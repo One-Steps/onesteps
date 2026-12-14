@@ -73,7 +73,7 @@ const details: Record<string, Omit<LpPage, 'path' | 'label'>> = {
 		],
 	},
 	'/ai-for-training': {
-		kind: 'simple',
+		kind: 'bar',
 		demos: false,
 		download: '#download',
 		contact: '#contact',
@@ -81,7 +81,7 @@ const details: Record<string, Omit<LpPage, 'path' | 'label'>> = {
 			{ label: '進め方', href: '#steps' },
 			{ label: 'AIツール', href: '#tools' },
 			{ label: '強み', href: '#strength' },
-			{ label: '協業・提携', href: '#partners' },
+			{ label: '提携', href: '#partners' },
 			{ label: '業務例', href: '#topics' },
 			{ label: '助成金', href: '#subsidy' },
 		],
