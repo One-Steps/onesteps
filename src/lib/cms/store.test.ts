@@ -20,7 +20,8 @@ vi.mock('@vercel/blob', () => ({
 			statusCode: 200,
 			stream: new Response(found.body as BodyInit).body,
 			headers: new Headers(),
-			blob: { etag: found.etag, size: found.body.length, contentType: found.contentType },
+			// 本物と同じく、圧縮して配信される大きさのデータでは弱い形式 W/"..." の etag が返る
+			blob: { etag: `W/${found.etag}`, size: found.body.length, contentType: found.contentType },
 		};
 	}),
 	put: vi.fn(async (pathname: string, body: unknown, options: { allowOverwrite?: boolean; ifMatch?: string; contentType?: string }) => {
@@ -31,7 +32,7 @@ vi.mock('@vercel/blob', () => ({
 		const existing = objects.get(pathname);
 		if (existing && !options.allowOverwrite) throw new Error('This blob already exists');
 		if (options.ifMatch !== undefined && existing?.etag !== options.ifMatch) throw new FakePreconditionError();
-		objects.set(pathname, { body: bytes, etag: `etag-${++counter}`, contentType: options.contentType ?? '' });
+		objects.set(pathname, { body: bytes, etag: `"etag-${++counter}"`, contentType: options.contentType ?? '' });
 		return { pathname };
 	}),
 	del: vi.fn(async (pathname: string) => {

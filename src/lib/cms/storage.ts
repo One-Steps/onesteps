@@ -99,6 +99,15 @@ const fileBackend: Backend = {
 const DATA_PREFIX = 'data/';
 export const UPLOAD_PREFIX = 'uploads/';
 
+/**
+ * get() が返す etag は、圧縮して配信されるとき（データが数KBを超えると）弱い形式 `W/"..."` になる。
+ * 条件付き保存（ifMatch）は強い形式 `"..."` でないと一致しないため、W/ を外して引用符つきにそろえる。
+ */
+export function normalizeEtag(etag: string): string {
+	const bare = etag.trim().replace(/^W\//, '');
+	return bare.startsWith('"') ? bare : `"${bare}"`;
+}
+
 function isAlreadyExists(error: unknown, blob: typeof import('@vercel/blob')): boolean {
 	if (error instanceof blob.BlobPreconditionFailedError) return true;
 	return error instanceof Error && /already exist/i.test(error.message);
@@ -111,7 +120,7 @@ const blobBackend: Backend = {
 		// 管理画面の保存直後でも最新が見えるよう、キャッシュは使わない
 		const result = await get(DATA_PREFIX + key, { access: 'private', useCache: false });
 		if (!result || result.statusCode !== 200) return null;
-		return { text: await new Response(result.stream).text(), version: result.blob.etag };
+		return { text: await new Response(result.stream).text(), version: normalizeEtag(result.blob.etag) };
 	},
 	async writeText(key, text, expected) {
 		const blob = await import('@vercel/blob');
