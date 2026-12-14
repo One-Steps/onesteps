@@ -14,7 +14,7 @@ if (!(await getNewsYears()).includes(year)) return Astro.rewrite('/404');
 const items = await getNewsByYear(year);
 ---
 
-<Base title={`お知らせ（${year}年）`} description={`One StepSの${year}年のお知らせ一覧です。`}>
+<Base title={`お知らせ（${year}年）`} description={`One StepSの${year}年のお知らせ一覧です。`} ogImage="/images/og/news.jpg">
 	<PageHeader />
 	<NewsArchive items={items} activeYear={year} />
 	<Footer />

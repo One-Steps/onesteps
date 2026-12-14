@@ -12,6 +12,7 @@
     "astro": "astro",
     "test": "vitest run",
     "tour:import": "node scripts/import-tour.mjs",
+    "og:make": "node scripts/make-og.mjs",
     "data:migrate": "node scripts/migrate-to-blob.mjs"
   },
   "dependencies": {

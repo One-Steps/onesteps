@@ -23,7 +23,11 @@ if (!site) {
 
 const canonical = new URL(Astro.url.pathname, site);
 const fullTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
-const ogImageUrl = ogImage ? new URL(ogImage, site).href : undefined;
+/** 画像を指定しないページは、ブランドの既定画像（1200x630）をリンクカードに出す。 */
+const DEFAULT_OG_IMAGE = '/images/og/default.jpg';
+const ogImageUrl = new URL(ogImage || DEFAULT_OG_IMAGE, site).href;
+/** 自サイトで用意した画像は大きさが決まっているので、先に伝えると SNS が素早く表示できる。 */
+const ogImageIsOurs = new URL(ogImageUrl).pathname.startsWith('/images/og/');
 const logoUrl = new URL('/icon-512.png', site).href;
 const jsonLd = {
 	'@context': 'https://schema.org',
@@ -73,11 +77,14 @@ const jsonLd = {
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical.href} />
-		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
-		<meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+		<meta property="og:image" content={ogImageUrl} />
+		{ogImageIsOurs && <meta property="og:image:width" content="1200" />}
+		{ogImageIsOurs && <meta property="og:image:height" content="630" />}
+		<meta property="og:image:alt" content={fullTitle} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={fullTitle} />
 		<meta name="twitter:description" content={description} />
-		{ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+		<meta name="twitter:image" content={ogImageUrl} />
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 		<slot name="head" />
 	</head>

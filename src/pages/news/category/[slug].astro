@@ -16,7 +16,7 @@ const items = await getNewsByCategory(slug);
 const label = category.label;
 ---
 
-<Base title={`お知らせ（${label}）`} description={`One StepSのお知らせ一覧（${label}）です。`}>
+<Base title={`お知らせ（${label}）`} description={`One StepSのお知らせ一覧（${label}）です。`} ogImage="/images/og/news.jpg">
 	<PageHeader />
 	<NewsArchive items={items} activeCategory={slug} />
 	<Footer />

@@ -10,7 +10,7 @@ export const prerender = false;
 const items = await getPublicPosts();
 ---
 
-<Base title="お知らせ" description="One StepSの最新のお知らせ一覧です。">
+<Base title="お知らせ" description="One StepSの最新のお知らせ一覧です。" ogImage="/images/og/news.jpg">
 	<PageHeader />
 	<NewsArchive items={items} />
 	<Footer />

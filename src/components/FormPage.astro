@@ -9,12 +9,13 @@ interface Props {
 	/** パンくずの現在ページ名 */
 	crumb: string;
 	noindex?: boolean;
+	ogImage?: string;
 }
 
-const { title, description, crumb, noindex = false } = Astro.props;
+const { title, description, crumb, noindex = false, ogImage } = Astro.props;
 ---
 
-<Base title={title} description={description} noindex={noindex}>
+<Base title={title} description={description} noindex={noindex} ogImage={ogImage}>
 	<div class="shell">
 		<PageHeader />
 		<main class="page">
