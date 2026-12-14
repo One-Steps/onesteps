@@ -1,5 +1,5 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import Heading from '../ManufacturingHeading.astro';
 
 /**
  * プロジェクト例。これまでの支援をもとにした「想定」であり、特定の企業の成果ではない。
@@ -8,7 +8,9 @@ import SectionHeading from '../training/SectionHeading.astro';
 const cases = [
 	{
 		dept: '営業',
-		title: '売上効率を高める、業務プロセスの改善',
+		image: '/images/consulting-sales.webp',
+		title: '商談の準備を短くし、顧客と話す時間を増やす',
+		support: '営業担当者ごとに異なる商談準備の手順を整理。顧客情報の収集や提案書の下書きをAIに任せ、担当者が提案内容を磨く流れをつくります。',
 		rows: [
 			{
 				before: '商談前の情報集め、提案資料、議事録、フォロー連絡を、個人ごとに手作業で行っている',
@@ -28,7 +30,9 @@ const cases = [
 	},
 	{
 		dept: 'コールセンター',
-		title: '入電数を減らす',
+		image: '/images/consulting-support.webp',
+		title: '同じ質問で何度も電話がかかる状況を変える',
+		support: '問い合わせ履歴を分類し、電話が集中する理由を特定。お客様が自分で解決できるFAQと、担当者に回答候補を示す仕組みを整えます。',
 		rows: [
 			{
 				before: '問い合わせの多くが電話で入り、同じ内容が繰り返される',
@@ -48,7 +52,9 @@ const cases = [
 	},
 	{
 		dept: '製造現場',
-		title: 'AI化の検討プロジェクト',
+		image: '/images/consulting-factory.webp',
+		title: '熟練者の判断を整理し、AIで補える作業を探す',
+		support: '現場で判断の根拠を聞き取り、作業記録と照らし合わせます。候補の中から一つの工程に絞って検証し、本開発に進むかを判断します。',
 		rows: [
 			{
 				before: 'AIを使いたいが、どの業務から始めるか決まらない',
@@ -71,43 +77,50 @@ const cases = [
 
 <section class="cases" id="cases" aria-labelledby="cases-heading">
 	<div class="container">
-		<SectionHeading ghost="CASES" id="cases-heading" title="プロジェクト例：既存の業務プロセスと比べて" lead="AI化で、業務プロセスはどう変わるか。" />
+		<Heading label="Projects" id="cases-heading" lead="業務のどこを変え、何を指標に効果を測るのか。3つの部門を例にご紹介します。">プロジェクト例</Heading>
 
 		<div class="stack">
 			{
-				cases.map((c) => (
+				cases.map((c, i) => (
 					<article class="case">
 						<header class="case__head">
-							<span class="case__dept">{c.dept}</span>
-							<h3 class="case__title">{c.title}</h3>
+							<img src={c.image} alt="" width="800" height="450" loading="lazy" decoding="async" />
+							<div>
+								<span class="case__dept">CASE 0{i + 1}　/　{c.dept}</span>
+								<h3 class="case__title">{c.title}</h3>
+								<p>{c.support}</p>
+							</div>
 						</header>
+						<details>
+							<summary>業務の変化と評価指標を見る</summary>
 
-						<div class="compare">
-							<p class="compare__label compare__label--before" aria-hidden="true">既存の業務プロセス</p>
-							<span class="compare__gap" aria-hidden="true"></span>
-							<p class="compare__label compare__label--after" aria-hidden="true">AI化後の業務プロセス（想定）</p>
+							<div class="compare">
+								<p class="compare__label compare__label--before">既存の業務プロセス</p>
+								<span class="compare__gap" aria-hidden="true"></span>
+								<p class="compare__label compare__label--after">AI化後の業務プロセス（想定）</p>
 
-							{c.rows.map((r) => (
-								<>
-									<p class="cell cell--before" data-label="既存の業務プロセス">{r.before}</p>
-									<span class="arrow" aria-hidden="true">
-										<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-									</span>
-									<p class="cell cell--after" data-label="AI化後の業務プロセス（想定）">{r.after}</p>
-								</>
-							))}
-						</div>
-
-						<div class="results">
-							<div class="results__box">
-								<p class="results__label">期待できる効果</p>
-								<ul>{c.effects.map((e) => <li>{e}</li>)}</ul>
+								{c.rows.map((r) => (
+									<>
+										<p class="cell cell--before" data-label="既存の業務プロセス">{r.before}</p>
+										<span class="arrow" aria-hidden="true">
+											<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+										</span>
+										<p class="cell cell--after" data-label="AI化後の業務プロセス（想定）">{r.after}</p>
+									</>
+								))}
 							</div>
-							<div class="results__box results__box--metrics">
-								<p class="results__label">効果を測る指標</p>
-								<ul class="pills">{c.metrics.map((m) => <li>{m}</li>)}</ul>
+
+							<div class="results">
+								<div class="results__box">
+									<p class="results__label">期待できる効果</p>
+									<ul>{c.effects.map((e) => <li>{e}</li>)}</ul>
+								</div>
+								<div class="results__box results__box--metrics">
+									<p class="results__label">効果を測る指標</p>
+									<ul class="pills">{c.metrics.map((m) => <li>{m}</li>)}</ul>
+								</div>
 							</div>
-						</div>
+						</details>
 					</article>
 				))
 			}
@@ -121,14 +134,12 @@ const cases = [
 
 <style>
 	.cases {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 112px;
-		background: var(--color-surface);
+		padding: var(--mfg-space) var(--mfg-gutter);
+		background: #fff;
 	}
 
 	.container {
-		max-width: 1040px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
 	}
 
@@ -138,18 +149,58 @@ const cases = [
 	}
 
 	.case {
-		padding: 34px 36px 32px;
+		padding: clamp(20px, 3vw, 32px);
+		border: 1px solid #e1e4f5;
 		border-radius: 16px;
 		background: #fff;
 		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
 	}
 
 	.case__head {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 14px;
+		display: grid;
+		grid-template-columns: 35% 1fr;
+		gap: 32px;
 		align-items: center;
 	}
+
+	img {
+		width: 100%;
+		height: auto;
+		border-radius: 12px;
+	}
+
+	.case__head p {
+		font-size: .9rem;
+		line-height: 1.85;
+		margin: 10px 0 0;
+	}
+
+	details { margin-top: 18px; border-top: 1px solid #e1e4f5; padding-top: 12px; }
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		justify-content: center;
+		min-height: 44px;
+		list-style: none;
+		color: var(--color-primary);
+		font-weight: 700;
+		font-size: .88rem;
+		cursor: pointer;
+	}
+	summary::-webkit-details-marker { display: none; }
+	summary::after {
+		content: '+';
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: white;
+	}
+	details[open] summary::after { content: '−'; }
+	summary:hover { text-decoration: underline; }
 
 	.case__dept {
 		padding: 3px 14px;
@@ -162,7 +213,7 @@ const cases = [
 	}
 
 	.case__title {
-		margin: 0;
+		margin: 12px 0 0;
 		font-size: clamp(1.1rem, 2.2vw, 1.4rem);
 		font-weight: 800;
 		line-height: 1.5;
@@ -292,9 +343,7 @@ const cases = [
 	}
 
 	@media (max-width: 800px) {
-		.cases {
-			padding: 64px 20px 76px;
-		}
+		.case__head { grid-template-columns: 1fr; gap: 20px; }
 
 		.case {
 			padding: 24px 18px 22px;

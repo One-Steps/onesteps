@@ -32,7 +32,7 @@ const { lp } = Astro.props;
 					</svg>
 				</a>
 			) : (
-				<a class="btn btn--light" href={inLp(lp, lp.contact)}>研修を相談する</a>
+				<a class="btn btn--light" href={inLp(lp, lp.contact)}>{lp.variant === 'training' ? '研修を相談する' : 'お問い合わせ'}</a>
 			)
 		}
 		<a class="btn btn--primary" href={inLp(lp, lp.download)}>

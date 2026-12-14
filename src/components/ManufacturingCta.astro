@@ -1,36 +1,43 @@
 ---
 import ManufacturingHeading from './ManufacturingHeading.astro';
 import { documents } from '../config/contact';
+import { getLpPage } from '../config/lp-pages';
+import { lpContact } from '../config/lp-contact';
 
-/** 資料ができるまでは「Coming soon」。documents.manufacturing.href に公開パスを入れると、ボタンが出る */
-const documentReady = documents.manufacturing.href !== '';
+const lp = getLpPage(Astro.url.pathname);
+const copy = lpContact[lp.variant];
+const manufacturing = lp.variant === 'manufacturing';
+const documentReady = Boolean(documents[lp.variant].href);
+const lead = manufacturing
+	? '資料のダウンロード、または貴社のデータでの検証をご依頼いただけます。'
+	: `${lp.label}のサービス資料とご相談の窓口です。`;
 
-/** 製造業LPの最後の導線。資料ダウンロード／貴社データでの検証／お問い合わせ。 */
 const cards = [
 	{
 		id: 'download',
 		title: '資料ダウンロード',
-		text: 'サービスの概要、各エージェントの機能、導入の進め方をまとめた資料です。',
+		text: copy.overview,
 		button: '資料をダウンロードする',
-		href: '/ai-for-manufacturing/download',
+		href: lp.download,
 		// 書類
 		icon: '<path d="M14 6h16l8 8v28a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M30 6v8h8"/><path d="M18 24h12M18 30h12M18 36h7"/>',
 	},
 	{
-		id: 'verification',
-		title: '貴社のデータで検証を依頼',
-		text: '実際の図面・工程・発注データを使って、AIでどこまでできるかを確かめます。',
-		button: '検証を依頼する',
-		href: '/contact?type=verification-manufacturing',
-		// データ → AI → 確認
-		icon: '<ellipse cx="12" cy="14" rx="6" ry="3"/><path d="M6 14v10c0 1.7 2.7 3 6 3s6-1.3 6-3V14"/><path d="M6 24v8c0 1.7 2.7 3 6 3s6-1.3 6-3v-8"/><path d="M22 24h6"/><path d="m25 21 3 3-3 3"/><circle cx="37" cy="24" r="8"/><path d="m33.5 24.3 2.6 2.6 4.6-5"/>',
+		id: 'consultation',
+		title: copy.title,
+		text: copy.text,
+		button: copy.button,
+		href: manufacturing ? '/contact?type=verification-manufacturing' : lp.contact,
+		icon: manufacturing
+			? '<ellipse cx="12" cy="14" rx="6" ry="3"/><path d="M6 14v10c0 1.7 2.7 3 6 3s6-1.3 6-3V14"/><path d="M6 24v8c0 1.7 2.7 3 6 3s6-1.3 6-3v-8"/><path d="M22 24h6"/><path d="m25 21 3 3-3 3"/><circle cx="37" cy="24" r="8"/><path d="m33.5 24.3 2.6 2.6 4.6-5"/>'
+			: '<path d="M10 7h28a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H22L11 42v-8h-1a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5zM14 17h20M14 24h13"/>',
 	},
 ];
 ---
 
-<section class="cta" id="cta" aria-labelledby="cta-heading">
-	<div class="container">
-		<ManufacturingHeading id="cta-heading" label="Contact" lead="資料のダウンロード、または貴社のデータでの検証をご依頼いただけます。">
+<section class="cta" id={manufacturing ? 'cta' : 'contact'} aria-labelledby="cta-heading">
+	<div class="container" id="download">
+		<ManufacturingHeading id="cta-heading" label="Contact" {lead}>
 			お問い合わせ
 		</ManufacturingHeading>
 

@@ -1,9 +1,9 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import Heading from '../ManufacturingHeading.astro';
 import LpPartnerCards from '../LpPartnerCards.astro';
 
 /**
- * 支援経験。写真は AI研修ページと同じものを使う。
+ * 協業。写真は AI研修ページと同じものを使う。
  * 記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。slug が変わったときは、ここの href を直す。
  */
 const partners = [
@@ -27,100 +27,23 @@ const partners = [
 	},
 ];
 
-const examples = ['営業', 'コールセンター', '製造現場'];
 ---
 
 <section class="experience" id="experience" aria-labelledby="experience-heading">
 	<div class="container">
-		<SectionHeading ghost="EXPERIENCE" id="experience-heading" title="支援経験" lead="業種を問わず、現場の業務から一緒に考えます。" />
-
-		<div class="intro">
-			<p class="intro__text">
-				製造現場をはじめ、業務の異なる企業様の支援に携わってきました。業種や部門が変わっても、業務の洗い出しから効果の測定まで、同じ考え方で進めます。
-			</p>
-			<div class="examples">
-				<p class="examples__label">支援の例</p>
-				<ul class="examples__list">
-					{examples.map((e) => <li>{e}</li>)}
-					<li class="examples__etc">など</li>
-				</ul>
-			</div>
-		</div>
-
-		<LpPartnerCards partners={partners} />
+		<Heading label="Partners" id="experience-heading" lead="パートナー企業の業務知識とOne StepSのAI開発力を組み合わせ、課題の整理から現場への定着まで支援します。">協業</Heading>
+		<LpPartnerCards partners={partners} tone="white" />
 	</div>
 </section>
 
 <style>
 	.experience {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 112px;
-		background: #fff;
+		padding: var(--mfg-space) var(--mfg-gutter);
+		background: var(--color-surface);
 	}
 
 	.container {
-		max-width: 1040px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
-	}
-
-	.intro {
-		margin: 0 auto 40px;
-		max-width: 760px;
-		text-align: center;
-	}
-
-	.intro__text {
-		margin: 0;
-		font-size: 0.95rem;
-		line-height: 2;
-		text-align: left;
-	}
-
-	.examples {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 18px;
-		align-items: center;
-		justify-content: center;
-		margin-top: 24px;
-	}
-
-	.examples__label {
-		margin: 0;
-		font-size: 0.85rem;
-		font-weight: 800;
-	}
-
-	.examples__list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-		align-items: center;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.examples__list li {
-		padding: 8px 18px;
-		border: 1.5px solid var(--color-primary);
-		border-radius: 999px;
-		color: var(--color-primary);
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-
-	.examples__list .examples__etc {
-		padding: 0;
-		border: 0;
-		color: inherit;
-		font-weight: 700;
-	}
-
-	@media (max-width: 800px) {
-		.experience {
-			padding: 64px 20px 76px;
-		}
 	}
 </style>

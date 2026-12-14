@@ -1,17 +1,22 @@
 ---
 import FormPage from '../components/FormPage.astro';
 import ContactForm from '../components/ContactForm.astro';
+import LpContactFields from '../components/LpContactFields.astro';
 import { clients } from '../config/clients';
 import { inquiryTypes, isDocumentType } from '../config/contact';
+import { lpPages } from '../config/lp-pages';
+import { lpContact } from '../config/lp-contact';
 
 // ?type=verification-manufacturing のように、お問い合わせ内容をあらかじめ選んだ状態で開ける
 export const prerender = false;
 
 const requested = Astro.url.searchParams.get('type') ?? '';
 const defaultType = inquiryTypes.some((t) => t.value === requested && !isDocumentType(t.value)) ? requested : undefined;
+const lp = lpPages.find((item) => item.serviceId === defaultType || (!defaultType && item.path === Astro.url.searchParams.get('from')));
+const service = lp && lp.variant !== 'manufacturing' ? lpContact[lp.variant] : undefined;
 
 const logos = clients.slice(0, 8);
-const topics = [
+const topics = service?.contents ?? [
 	'貴社データでの検証のご依頼',
 	'製造業向け AIソリューションのご相談',
 	'サービスに関するお問い合わせ',
@@ -36,7 +41,7 @@ const topics = [
 			}
 		</ul>
 
-		<img class="photo" src="/images/business/ai-for-manufacturing.jpg" alt="" width="960" height="540" loading="lazy" decoding="async" />
+		<img class="photo" src={service?.photo ?? '/images/business/ai-for-manufacturing.jpg'} alt="" width="960" height="540" loading="lazy" decoding="async" />
 
 		<ul class="topics">
 			{
@@ -50,7 +55,9 @@ const topics = [
 		</ul>
 	</Fragment>
 
-	<ContactForm defaultType={defaultType} />
+	<ContactForm defaultType={defaultType}>
+		<LpContactFields slot="extra" defaultType={defaultType} />
+	</ContactForm>
 </FormPage>
 
 <style>

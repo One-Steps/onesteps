@@ -7,7 +7,7 @@ import ClientMarquee from '../components/ClientMarquee.astro';
 import DevSolution from '../components/development/DevSolution.astro';
 import DemoShowcase from '../components/demo/DemoShowcase.astro';
 import LpFaq from '../components/LpFaq.astro';
-import LpContact from '../components/LpContact.astro';
+import LpCta from '../components/ManufacturingCta.astro';
 import DevStrength from '../components/development/DevStrength.astro';
 import DevProcess from '../components/development/DevProcess.astro';
 import DevWorks from '../components/development/DevWorks.astro';
@@ -15,7 +15,7 @@ import DevPartners from '../components/development/DevPartners.astro';
 import SectionHeading from '../components/ManufacturingHeading.astro';
 import '../styles/solution-lp.css';
 
-// お問い合わせフォームの結果（?contact=）を読むため、リクエストのたびに作る
+// 管理画面で更新された開発実績を反映する。
 export const prerender = false;
 
 const faqs = [
@@ -60,15 +60,8 @@ const faqs = [
 		<LpFaq faqs={faqs}>
 			<SectionHeading slot="heading" label="FAQ" id="faq-heading">よくある質問</SectionHeading>
 		</LpFaq>
+		<LpCta />
 	</main>
-	<LpContact
-		downloadType="document-development"
-		contactType="ai-development"
-		title="まずは、AIに任せたい業務を聞かせてください。"
-		lead="何から決めるかの整理から、ご一緒します。"
-		interests={['開発したいAIの相談', '業務のどこをAIに任せるかの整理', '情報の取り扱い・セキュリティ', 'PMO・推進体制', 'その他']}
-		messagePlaceholder="AIに任せたい業務、いま困っていることなど、わかる範囲でご記入ください。"
-	/>
 	<LpOrigin />
 	<Footer />
 </Base>

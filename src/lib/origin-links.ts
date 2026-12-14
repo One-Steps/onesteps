@@ -1,3 +1,5 @@
+import { lpPages } from '../config/lp-pages';
+
 /**
  * LP から別のページ（デモギャラリー・お知らせ・お問い合わせ・資料ダウンロード）へ移るとき、
  * 「どの LP の、どの節から来たか」（?from=&at=）をリンクに付ける。
@@ -12,7 +14,7 @@ export function isOriginTarget(pathname: string): boolean {
 		pathname === '/news' ||
 		pathname.startsWith('/news/') ||
 		pathname === '/contact' ||
-		pathname === '/ai-for-manufacturing/download'
+		lpPages.some((lp) => lp.download === pathname)
 	);
 }
 

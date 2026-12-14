@@ -1,142 +1,106 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import Heading from '../ManufacturingHeading.astro';
 
-/** 支援の形：課題の整理から、1年を通した伴走まで。番号は使わない。 */
-const forms = [
-	{
-		title: '課題整理・壁打ち',
-		text: '何から始めるかが決まっていない段階で、現状の悩みを一緒に整理します。',
-		// 吹き出し
-		icon: '<path d="M7 9h34a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H22l-9 8v-8H7a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z"/><path d="M15 18h18M15 25h11"/>',
-	},
-	{
-		title: '構想・ロードマップ策定',
-		text: '取り組む業務を絞り、進め方と効果の見立てをまとめます。',
-		// 地図
-		icon: '<path d="M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4V11z"/><path d="M18 7v30M30 11v30"/>',
-	},
-	{
-		title: '実行支援・伴走',
-		text: '検証、開発、定着、効果測定まで、プロジェクト全体に伴走します。',
-		// 循環
-		icon: '<path d="M39 20a15 15 0 0 0-27-5"/><path d="M9 7v8h8"/><path d="M9 28a15 15 0 0 0 27 5"/><path d="M39 41v-8h-8"/>',
-	},
+const phases = [
+	{ name: '現状把握', task: '現場にヒアリングし、作業の流れと課題を整理', decision: '対象業務を選ぶ' },
+	{ name: '構想・計画', task: '必要なデータと体制を確認し、費用と効果を試算', decision: '検証の予算を決める' },
+	{ name: '実証・評価', task: '実データで試作し、精度と削減できる工数を評価', decision: '本開発の可否を判断' },
+	{ name: '導入・改善', task: '開発を管理し、現場の声と運用実績をもとに改善', decision: '継続・展開を判断' },
+];
+const plans = [
+	{ name: '課題整理・壁打ち', range: '現状把握', end: 1 },
+	{ name: 'ロードマップ策定', range: '現状把握〜計画', end: 2 },
+	{ name: '実行支援・伴走', range: '現状把握〜導入後の改善', end: 4 },
 ];
 ---
 
-<section class="forms" id="forms" aria-labelledby="forms-heading">
-	<div class="container">
-		<SectionHeading ghost="STYLE" id="forms-heading" title="支援の形" lead="課題の整理から、1年を通した伴走まで。" />
-
-		<ul class="list">
-			{
-				forms.map((f) => (
-					<li class="form">
-						<div class="form__icon" aria-hidden="true">
-							<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={f.icon} />
-						</div>
-						<h3 class="form__title">{f.title}</h3>
-						<p class="form__text">{f.text}</p>
+<section id="forms" aria-labelledby="forms-heading">
+	<Heading label="Engagement" id="forms-heading" lead="まずは課題の整理だけでも、導入後の改善まで通してでも。社内の進み具合に合わせて支援範囲を決めます。">支援の形</Heading>
+	<div class="process">
+		<div class="flow">
+			<div class="labels" aria-hidden="true"><b>プロジェクトの流れ</b><span>One StepSの支援</span><span>貴社の判断</span></div>
+			<ol>
+				{phases.map((phase, i) => (
+					<li>
+						<h3><small>0{i + 1}</small>{phase.name}</h3>
+						<p><span>One StepSの支援</span>{phase.task}</p>
+						<strong><span>貴社の判断</span>{phase.decision}</strong>
 					</li>
-				))
-			}
-		</ul>
+				))}
+			</ol>
+		</div>
+		<h3 class="caption">支援範囲の例</h3>
+		{plans.map((plan) => (
+			<div class="plan">
+				<b>{plan.name}</b>
+				<div class="track">
+					<span style={`grid-column: span ${plan.end}`}>{plan.range}</span>
+				</div>
+			</div>
+		))}
 	</div>
+	<p class="note">すでに検証中のプロジェクトにも参加できます。最長1年の伴走にも対応します。</p>
 </section>
 
 <style>
-	.forms {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 112px;
-		background: var(--color-surface);
+	section { padding: var(--mfg-space) var(--mfg-gutter); background: linear-gradient(#f3f4fb 62%, white 62%); }
+	.process {
+		max-width: var(--mfg-width);
+		margin: auto;
+		padding: clamp(20px, 3vw, 36px);
+		border-radius: 18px;
+		background: white;
+		box-shadow: 0 8px 36px rgb(45 49 114 / 10%);
 	}
-
-	.container {
-		max-width: 1040px;
-		margin: 0 auto;
-	}
-
-	/* 3つの形を、矢印でつなぐ */
-	.list {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 28px;
+	.flow, .plan { display: grid; grid-template-columns: 17% 1fr; gap: 12px; }
+	.labels, li { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+	.flow { grid-template-rows: auto auto auto; row-gap: 0; }
+	.labels { align-items: center; font-size: .85rem; font-weight: 700; }
+	.labels span { color: var(--color-gray); }
+	ol, .track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 6px; }
+	ol { grid-row: span 3; grid-template-rows: subgrid; list-style: none; margin: 0; padding: 0; }
+	li { background: var(--color-surface); }
+	li h3 {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		justify-content: center;
 		margin: 0;
-		padding: 0;
-		list-style: none;
+		padding: 14px 8px;
+		background: #4949c7;
+		color: white;
+		font-size: 1rem;
+		clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%, 13px 50%);
 	}
-
-	.form {
-		position: relative;
-		padding: 32px 26px 34px;
-		border-radius: 16px;
-		background: #fff;
-		text-align: center;
-		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
-	}
-
-	.form:not(:last-child)::after {
-		content: '';
-		position: absolute;
-		top: 62px;
-		right: -19px;
-		z-index: 1;
-		width: 14px;
-		height: 14px;
-		border-top: 3px solid var(--color-primary);
-		border-right: 3px solid var(--color-primary);
-		border-radius: 2px;
-		transform: rotate(45deg);
-	}
-
-	.form__icon {
-		display: grid;
-		place-items: center;
-		width: 80px;
-		height: 80px;
-		margin: 0 auto;
-		border-radius: 50%;
-		background: var(--color-surface);
-		color: var(--color-primary);
-	}
-
-	.form__title {
-		margin: 20px 0 0;
-		color: var(--color-primary);
-		font-size: 1.15rem;
-		font-weight: 800;
-		line-height: 1.6;
-	}
-
-	.form__text {
-		margin: 12px 0 0;
-		font-size: 0.88rem;
-		line-height: 1.9;
-		text-align: left;
-	}
-
-	@media (max-width: 800px) {
-		.forms {
-			padding: 64px 20px 76px;
+	li:first-child h3 { clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%); }
+	li:nth-child(2) h3 { background: #3d3cb6; }
+	li:nth-child(3) h3 { background: #3030a3; }
+	li:last-child h3 { background: #22247d; }
+	small { color: #b6f8f3; }
+	li p { margin: 0; padding: 20px 16px; font-size: .88rem; line-height: 1.8; }
+	strong { padding: 12px 6px; text-align: center; color: var(--color-primary); background: #e8ebff; font-size: .87rem; }
+	li span { display: none; }
+	.caption { margin: 24px 0 16px; padding-top: 20px; border-top: 1px solid #dfe3f4; font-size: .95rem; }
+	.plan { align-items: center; margin-top: 10px; font-size: .86rem; }
+	.track { background: var(--color-surface); border-radius: 6px; }
+	.track span { background: #e3e7ff; color: #303299; padding: 8px; text-align: center; border-radius: 6px; font-weight: 700; }
+	.plan:nth-last-child(2) span { background: #c5ceff; }
+	.plan:last-child span { color: white; background: var(--color-primary); }
+	.note { margin: 24px auto 0; font-size: .9rem; text-align: center; text-wrap: balance; }
+	@media (max-width: 860px) {
+		.labels { display: none; }
+		.flow, ol, li { display: block; }
+		li { position: relative; border-radius: 10px; }
+		li + li { margin-top: 20px; }
+		li + li::before {
+			content: ''; position: absolute; top: -16px; left: calc(50% - 7px);
+			border: 7px solid transparent; border-top: 9px solid #9ca3eb;
 		}
-
-		.list {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 30px;
-		}
-
-		/* 縦に並ぶときは、矢印を下向きに */
-		.form:not(:last-child)::after {
-			top: auto;
-			right: auto;
-			bottom: -22px;
-			left: calc(50% - 7px);
-			transform: rotate(135deg);
-		}
-
-		.form {
-			padding: 26px 22px 28px;
-		}
+		li h3, li:first-child h3 { clip-path: none; border-radius: 10px 10px 0 0; padding: 8px; }
+		li p, strong { display: block; padding: 10px 16px; text-align: left; }
+		li span { display: block; font-size: .72rem; font-weight: 700; margin-bottom: 2px; }
+		.plan { display: block; }
+		.track { margin-top: 6px; }
+		.track span { font-size: .76rem; padding: 6px 0; }
 	}
 </style>

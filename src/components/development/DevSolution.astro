@@ -50,7 +50,7 @@ const examples = [
 const items = examples.map(({ demoSlugs, ...example }, index) => ({
 	...example,
 	no: String(index + 1).padStart(2, '0'),
-	cta: { label: '開発について相談する', href: '#contact' },
+	cta: { label: '開発について相談する', href: '/contact?type=ai-development' },
 	related: demos.filter((demo) => demoSlugs.includes(demo.slug)),
 }));
 ---

@@ -1,0 +1,67 @@
+---
+import FormPage from '../../components/FormPage.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { documents } from '../../config/contact';
+import { lpPages } from '../../config/lp-pages';
+import { lpContact } from '../../config/lp-contact';
+
+export const prerender = false;
+
+const lp = lpPages.find((page) => page.download === Astro.url.pathname);
+if (!lp) return Astro.rewrite('/404');
+const copy = lpContact[lp.variant];
+const document = documents[lp.variant];
+---
+
+<FormPage title={`資料ダウンロード｜${lp.label}`} description={copy.overview} crumb="資料ダウンロード" ogImage={copy.ogImage}>
+	<Fragment slot="left">
+		<p class="service">{lp.label}</p>
+		<h1>資料ダウンロード</h1>
+		<p>{copy.overview}</p>
+		<img src={copy.photo} width="960" height="540" alt="" />
+		<h2>資料でご紹介する内容</h2>
+		<ul>{copy.contents.map((item) => <li>{item}</li>)}</ul>
+		<a class="back" href={lp.path}>{lp.label}のページへ戻る</a>
+	</Fragment>
+	{document.href ? (
+		<ContactForm
+			fixedType={`document-${lp.variant}`}
+			hideEmployees
+			showMessage={false}
+			submitLabel="資料をダウンロードする"
+			doneTitle="お申し込みありがとうございます"
+			doneText="下のボタンから資料をダウンロードできます。"
+			doneHref={document.href}
+			doneHrefLabel="資料をダウンロードする"
+			cautionStrong="営業目的のお申し込みはお断りしております。"
+			cautionText="お預かりした個人情報は、資料のご案内とご連絡にのみ利用します。"
+		/>
+	) : (
+		<div class="soon" role="status">
+			<svg viewBox="0 0 48 48" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+				<path d="M10 5h19l9 9v29H10zM29 5v9h9M17 22h14M17 28h14M17 34h8" />
+			</svg>
+			<h2>Coming soon</h2>
+			<p>資料は現在準備中です。<br />ご相談・ご質問はお問い合わせからお送りください。</p>
+			<a href={lp.contact}>お問い合わせはこちら</a>
+		</div>
+	)}
+</FormPage>
+
+<style>
+	h1, h2, p { margin: 0; }
+	h1 { color: var(--color-primary); font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.3; }
+	h2 { margin-top: 28px; font-size: 1rem; }
+	p { margin-top: 20px; font-size: .9rem; line-height: 1.9; }
+	.service { margin: 0 0 12px; color: var(--color-gray); font-size: .82rem; font-weight: 700; }
+	img { margin-top: 24px; width: 100%; height: auto; aspect-ratio: 16/8; object-fit: cover; border-radius: 16px; }
+	ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); list-style: none; gap: 12px; padding: 0; }
+	li { display: flex; align-items: center; gap: 10px; border: 1px solid #adafe9; border-radius: 8px; padding: 12px; font-size: .85rem; }
+	li::before { content: '✓'; color: var(--color-primary); font-weight: bold; }
+	.back { color: var(--color-primary); font-size: .84rem; text-decoration: underline; }
+	.soon { text-align: center; border-radius: 24px; padding: 56px 24px; background: var(--color-surface); }
+	.soon svg, .soon h2 { color: var(--color-primary); }
+	.soon h2 { margin-top: 12px; font-size: 1.6rem; }
+	.soon a { display: inline-block; margin-top: 24px; padding: 14px 24px; border-radius: 40px; background: var(--color-primary); color: white; font-size: .9rem; font-weight: 700; }
+	.soon a:hover { background: var(--color-primary-dark); }
+</style>

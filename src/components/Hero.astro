@@ -1,6 +1,6 @@
 ---
 interface Props {
-	variant?: 'home' | 'manufacturing' | 'development' | 'training';
+	variant?: 'home' | 'manufacturing' | 'development' | 'training' | 'consulting';
 }
 
 import { getLpPage } from '../config/lp-pages';
@@ -41,6 +41,13 @@ const config = {
 		sub: 'AIをつくる前に、',
 		main: '任せる範囲を決める。',
 	},
+	consulting: {
+		...getLpPage('/ai-for-consulting'),
+		video: '/videos/ai-consulting.mp4',
+		poster: '/images/ai-consulting-poster.jpg',
+		sub: 'One StepS AIコンサルティング',
+		main: 'AI活用を、戦略から実行まで。',
+	},
 	training: {
 		...getLpPage('/ai-for-training'),
 		video: '/videos/ai-training.mp4',
@@ -51,7 +58,7 @@ const config = {
 }[variant];
 ---
 
-<div class:list={['page', { 'page--lp': lp, 'page--training': variant === 'training' }]}>
+<div class:list={['page', `page--${variant}`, { 'page--lp': lp }]}>
 	<section class="hero" aria-label="メインビジュアル">
 		<video
 			class="hero__video"
@@ -91,9 +98,9 @@ const config = {
 						</svg>
 					</a>
 				)}
-				{variant === 'training' && (
+				{(variant === 'training' || variant === 'consulting') && (
 					<a class="btn btn--light" href={config.contact}>
-						<span>研修を相談する</span>
+						<span>{variant === 'training' ? '研修を相談する' : 'お問い合わせ'}</span>
 						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6" /></svg>
 					</a>
 				)}
@@ -161,6 +168,10 @@ const config = {
 	/* 横長の画面でも、講師の顔がナビに重ならない位置で切り抜く。 */
 	.page--training .hero__video {
 		object-position: center 36%;
+	}
+
+	.page--consulting .hero__video {
+		object-position: 40% 35%;
 	}
 
 	/* ヘッダー */
@@ -434,6 +445,10 @@ const config = {
 		.page--training .catch__main {
 			font-size: min(6.45vw, 2.6rem);
 		}
+
+		.page--consulting .catch__main {
+			font-size: min(calc((100vw - 54px) / 15), 2.6rem);
+		}
 	}
 
 	@media (max-width: 520px) {
@@ -455,7 +470,7 @@ const config = {
 			font-size: min(3.2vw, 0.8rem);
 		}
 
-		.page--training .header:not(.is-pinned) .btn {
+		:is(.page--training, .page--consulting) .header:not(.is-pinned) .btn {
 			padding-inline: 1.7vw;
 		}
 
