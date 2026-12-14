@@ -62,6 +62,7 @@ const nav = [
 
 <script>
 	import { resolveLpOrigin } from '../config/lp-pages';
+	import { tagLinks } from '../lib/origin-links';
 
 	const origin = resolveLpOrigin(location.search);
 	if (origin) {
@@ -80,16 +81,8 @@ const nav = [
 			a.textContent = origin.label;
 		}
 
-		// デモギャラリー・お知らせの中で移動しても、戻り先を引き継ぐ
-		for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-			const url = new URL(a.getAttribute('href') ?? '', location.href);
-			const inGallery = url.pathname === '/demos' || url.pathname.startsWith('/demos/');
-			const inNews = url.pathname === '/news' || url.pathname.startsWith('/news/');
-			if (url.origin !== location.origin || !(inGallery || inNews) || url.searchParams.has('from')) continue;
-			url.searchParams.set('from', origin.path);
-			if (origin.at) url.searchParams.set('at', origin.at);
-			a.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
-		}
+		// デモギャラリー・お知らせ・お問い合わせの中で移動しても、戻り先を引き継ぐ
+		tagLinks('a[href]', origin.path, () => origin.at || undefined);
 	}
 </script>
 

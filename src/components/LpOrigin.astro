@@ -1,21 +1,13 @@
 ---
 /**
- * LP に置く。LP の中のデモ・お知らせへのリンクに「どの LP の、どの節から来たか」（?from=&at=）を付ける。
- * 移動先のページ（PageHeader）が、それを読んで、元の LP に戻るリンクを出す。
+ * LP に置く。LP の中の、デモ・お知らせ・お問い合わせ・資料ダウンロードへのリンクに、
+ * 「どの LP の、どの節から来たか」（?from=&at=）を付ける。
+ * 移動先のページ（PageHeader）が、それを読んで、元の LP のヘッダーと戻るリンクを出す。
  */
 ---
 
 <script>
-	const from = location.pathname;
-	const links = document.querySelectorAll<HTMLAnchorElement>('main a[href]');
-	for (const a of links) {
-		const url = new URL(a.getAttribute('href') ?? '', location.href);
-		const toGallery = url.pathname === '/demos' || url.pathname.startsWith('/demos/');
-		const toNews = url.pathname === '/news' || url.pathname.startsWith('/news/');
-		if (url.origin !== location.origin || !(toGallery || toNews)) continue;
-		url.searchParams.set('from', from);
-		const at = a.closest('section[id]')?.id;
-		if (at) url.searchParams.set('at', at);
-		a.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
-	}
+	import { tagLinks } from '../lib/origin-links';
+
+	tagLinks('main a[href], header a[href]', location.pathname, (a) => a.closest('section[id]')?.id);
 </script>

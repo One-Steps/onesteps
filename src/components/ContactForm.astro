@@ -1,5 +1,6 @@
 ---
 import { employeeSizes, inquiryGroups } from '../config/contact';
+import { resolveLpOrigin } from '../config/lp-pages';
 
 interface Props {
 	/** プルダウンの初期選択（例：?type=verification-manufacturing） */
@@ -42,6 +43,8 @@ const {
 const result = Astro.url.searchParams.get('contact');
 const sent = result === 'sent';
 const failed = result === 'error';
+/** どの LP から来たか（?from=&at=） */
+const origin = resolveLpOrigin(Astro.url.searchParams);
 ---
 
 <div class="panel">
@@ -157,6 +160,15 @@ const failed = result === 'error';
 
 		<!-- 自動投稿ボット対策の欄（人には見えません。入力しないでください） -->
 		<input type="hidden" name="returnTo" value={Astro.url.pathname} />
+		{
+			// LP から来たとき、JavaScript なしで送っても、結果の表示で元の LP に戻れるようにする
+			origin && (
+				<>
+					<input type="hidden" name="from" value={origin.path} />
+					<input type="hidden" name="at" value={origin.at} />
+				</>
+			)
+		}
 		<div class="hp" aria-hidden="true">
 			<label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 		</div>

@@ -19,7 +19,7 @@ const { title, description, crumb, noindex = false } = Astro.props;
 		<PageHeader />
 		<main class="page">
 			<nav class="crumb" aria-label="パンくずリスト">
-				<a href="/">ホーム</a>
+				<a href="/" data-origin-home>ホーム</a>
 				<span aria-hidden="true">›</span>
 				<span aria-current="page">{crumb}</span>
 			</nav>

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { createInquiry, notifyInquiry, parseContactForm } from '../../lib/cms/inquiries';
+import { resolveLpOrigin } from '../../config/lp-pages';
 import { isCrossSite } from '../../lib/origin';
 
 export const prerender = false;
@@ -32,9 +33,11 @@ const RETURN_PAGES = new Set(['/contact', '/ai-for-manufacturing/download', '/ai
 
 export const POST: APIRoute = async ({ request, url, clientAddress, redirect }) => {
 	let back = '/';
+	/** LP から来たときは、結果の表示でも元の LP に戻れるように ?from=&at= を引き継ぐ */
+	let carry = '';
 	const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
 	const done = (ok: boolean, status: number, body: Record<string, unknown> = {}) =>
-		wantsJson ? Response.json({ ok, ...body }, { status, headers: { 'Cache-Control': 'no-store' } }) : redirect(`${back}?contact=${ok ? 'sent' : 'error'}${back === '/' || LP_ANCHOR_PAGES.has(back) ? '#contact' : ''}`, 303);
+		wantsJson ? Response.json({ ok, ...body }, { status, headers: { 'Cache-Control': 'no-store' } }) : redirect(`${back}?contact=${ok ? 'sent' : 'error'}${carry}${back === '/' || LP_ANCHOR_PAGES.has(back) ? '#contact' : ''}`, 303);
 
 	if (isCrossSite(request, url)) return new Response('Forbidden', { status: 403 });
 
@@ -47,6 +50,8 @@ export const POST: APIRoute = async ({ request, url, clientAddress, redirect }) 
 
 	const returnTo = String(form.get('returnTo') ?? '');
 	if (RETURN_PAGES.has(returnTo)) back = returnTo;
+	const origin = resolveLpOrigin(new URLSearchParams({ from: String(form.get('from') ?? ''), at: String(form.get('at') ?? '') }));
+	if (origin) carry = `&from=${encodeURIComponent(origin.path)}${origin.at ? `&at=${encodeURIComponent(origin.at)}` : ''}`;
 
 	// 自動投稿ボット対策：人には見えない欄が埋まっていたら、成功したように見せて捨てる
 	if (String(form.get('website') ?? '') !== '') return done(true, 200);
