@@ -1,5 +1,11 @@
 ---
 import FactoryWindow from './FactoryWindow.astro';
+
+interface Props {
+	training?: boolean;
+}
+
+const { training = false } = Astro.props;
 ---
 
 <svg viewBox="0 0 440 490" width="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -23,15 +29,31 @@ import FactoryWindow from './FactoryWindow.astro';
 	<path d="M259 266h20v30h-20z" fill="#828ec0" />
 	<path d="M243 291h53l9 6h-71z" fill="#485284" />
 	<rect x="182" y="168" width="174" height="112" rx="8" fill="#262b53" />
-	<rect x="190" y="176" width="158" height="96" rx="3" fill="#404983" />
-	<path d="M202 185h16" stroke="#c0cafa" stroke-width="4" stroke-dasharray=".1 7" />
-	<path d="M222 197v66" stroke="#606da5" stroke-width="2" />
-	<path d="M201 201h10m-10 11h7m-7 11h10m-10 11h8" stroke="#9eabe9" stroke-width="4" />
-	<g stroke-width="5">
-		<path d="M234 202h28m-17 12h33m-17 12h15m-42 24h44" stroke="#63d5d7" />
-		<path d="M271 202h39m-21 12h26m-30 12h43m-83 12h50" stroke="#abb3fc" />
-		<path class="cursor" d="M286 249v3" stroke="white" />
-	</g>
+	{training ? (
+		<g>
+			<rect x="190" y="176" width="158" height="96" rx="3" fill="#f7f9ff" />
+			<rect x="236" y="185" width="102" height="20" rx="10" fill="#4848cb" />
+			<path d="M249 195h72" stroke="white" stroke-width="4" />
+			<circle cx="210" cy="223" r="11" fill="#33b3b9" />
+			<path d="m210 215 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="white" />
+			<path d="M230 218h86m-86 10h57" stroke="#8e9ddc" stroke-width="5" />
+			<rect x="200" y="243" width="137" height="20" rx="10" fill="white" stroke="#c3cdef" />
+			<path class="cursor" d="M213 249v8" stroke="#3433c2" stroke-width="2" />
+			<path d="M319 248l10 5-10 5 2-5z" fill="#3433c2" />
+		</g>
+	) : (
+		<g>
+			<rect x="190" y="176" width="158" height="96" rx="3" fill="#404983" />
+			<path d="M202 185h16" stroke="#c0cafa" stroke-width="4" stroke-dasharray=".1 7" />
+			<path d="M222 197v66" stroke="#606da5" stroke-width="2" />
+			<path d="M201 201h10m-10 11h7m-7 11h10m-10 11h8" stroke="#9eabe9" stroke-width="4" />
+			<g stroke-width="5">
+				<path d="M234 202h28m-17 12h33m-17 12h15m-42 24h44" stroke="#63d5d7" />
+				<path d="M271 202h39m-21 12h26m-30 12h43m-83 12h50" stroke="#abb3fc" />
+				<path class="cursor" d="M286 249v3" stroke="white" />
+			</g>
+		</g>
+	)}
 	<path d="M118 305h13v121h-13zm222 0h13v121h-13z" fill="#737fb0" />
 	<rect x="97" y="297" width="274" height="13" rx="4" fill="#596699" />
 	<path d="M165 296h71" stroke="#293154" stroke-width="6" />

@@ -1,0 +1,79 @@
+---
+interface Props {
+	icon: 'meeting' | 'orders' | 'mail' | 'delivery' | 'inspection';
+}
+
+const { icon } = Astro.props;
+---
+
+<svg viewBox="0 0 96 96" width="92" height="92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	<circle cx="48" cy="48" r="46" fill="#f0f3ff" />
+	<ellipse cx="48" cy="79" rx="31" ry="3" fill="#d5dcf8" />
+	{icon === 'meeting' && (
+		<g>
+			<rect x="24" y="19" width="43" height="57" rx="4" fill="#8e9ce4" transform="rotate(-11 45 48)" />
+			<rect x="27" y="17" width="44" height="58" rx="4" fill="white" stroke="#555cc9" stroke-width="2" />
+			<path d="M36 28h15" stroke="#3433c2" stroke-width="4" />
+			<path d="M36 38h25m-25 7h20m-20 7h22m-22 7h15" stroke="#a3b0e1" stroke-width="3" />
+			<path d="M55 47h22q7 0 7 7v10q0 7-7 7H64l-10 7v-7q-6 0-6-7V54q0-7 7-7" fill="#1aa5b1" />
+			<path d="M58 59h17" stroke="white" stroke-width="4" stroke-dasharray=".1 8" />
+		</g>
+	)}
+	{icon === 'orders' && (
+		<g>
+			<rect x="14" y="20" width="60" height="45" rx="5" fill="white" stroke="#4649b8" stroke-width="2" />
+			<path d="M14 31v-6q0-5 5-5h50q5 0 5 5v6z" fill="#5154ca" />
+			<path d="M22 26h12" stroke="white" stroke-width="3" stroke-dasharray=".1 5" />
+			<path d="M21 40h45M21 48h45M21 56h45M36 35v25m15-25v25" stroke="#c7cff1" stroke-width="2" />
+			<path d="M22 48h44" stroke="#23b3b4" stroke-width="4" />
+			<path d="m47 51 17-8 18 8v21l-18 8-17-8z" fill="#ffcb84" />
+			<path d="m64 59 18-8v21l-18 8z" fill="#ee9847" />
+			<path d="m47 51 17 8 18-8-18-8z" fill="#ffe4ae" />
+			<path d="m55 47 18 8v8" stroke="#b77436" stroke-width="4" stroke-linecap="butt" />
+			<path d="m51 65 7 3" stroke="white" stroke-width="3" />
+		</g>
+	)}
+	{icon === 'mail' && (
+		<g>
+			<path d="m16 39 28-22q4-3 8 0l28 22v31H16z" fill="#343596" />
+			<rect x="26" y="24" width="44" height="46" rx="4" fill="white" stroke="#9ba8e7" stroke-width="1.6" />
+			<path d="M35 34h13" stroke="#4246c8" stroke-width="4" />
+			<path d="M35 42h26m-26 7h21" stroke="#a1b0e3" stroke-width="3" />
+			<path d="m16 39 32 23 32-23v30q0 6-6 6H22q-6 0-6-6z" fill="#727aeb" />
+			<path d="m17 73 31-21 31 21q-1 2-5 2H22q-4 0-5-2" fill="#494ec6" />
+			<circle cx="72" cy="29" r="15" fill="#18a4ad" stroke="#f0f3ff" stroke-width="3" />
+			<path d="m64 28 16-6-6 15-3-6z" fill="white" />
+		</g>
+	)}
+	{icon === 'delivery' && (
+		<g>
+			<rect x="22" y="18" width="52" height="48" rx="6" fill="white" stroke="#6977d7" stroke-width="2" />
+			<path d="M22 31v-7q0-6 6-6h40q6 0 6 6v7z" fill="#4849c7" />
+			<path d="M34 14v8m28-8v8" stroke="#343968" stroke-width="4" />
+			<path d="M32 40h35m-35 9h35" stroke="#acb7eb" stroke-width="5" stroke-dasharray="1 10" />
+			<path d="M42 40h2" stroke="#ffad49" stroke-width="6" />
+			<rect x="12" y="48" width="40" height="24" rx="3" fill="#23b4b6" />
+			<path d="M52 54h14l10 11v7H52z" fill="#545ad6" />
+			<path d="M56 58h8l5 6H56z" fill="white" />
+			<path d="M9 56h22m-18 6h10" stroke="#e1faff" stroke-width="3" />
+			<path d="M27 73h.1m35 0h.1" stroke="#303664" stroke-width="13" />
+			<path d="M27 73h.1m35 0h.1" stroke="white" stroke-width="5" />
+		</g>
+	)}
+	{icon === 'inspection' && (
+		<g>
+			<rect x="19" y="18" width="45" height="58" rx="5" fill="#5256c7" />
+			<rect x="24" y="24" width="35" height="47" rx="2" fill="white" />
+			<path d="M33 27v-9h5a4 4 0 0 1 8 0h5v9z" fill="#353c69" />
+			<path d="M30 36h21m-21 8h17m-17 8h16m-16 8h12" stroke="#aeb9e9" stroke-width="3" />
+			<path d="m65 60 14 14" stroke="#363c75" stroke-width="8" />
+			<circle cx="56" cy="51" r="16" fill="#d8faf9" stroke="#19a6ae" stroke-width="5" />
+			<path d="m49 51 5 5 9-10" stroke="#166d80" stroke-width="3" />
+			<path d="M70 30l5-6m-1 13 8-2" stroke="#ffad46" stroke-width="3" />
+		</g>
+	)}
+</svg>
+
+<style>
+	svg { flex: none; width: clamp(70px, 7.5vw, 92px); height: auto; }
+</style>
