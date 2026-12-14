@@ -40,10 +40,26 @@ export const inquiryGroups: { label: string; options: Option[] }[] = [
 	{ label: '協業について', options: inquiryTypes.filter((t) => t.value === 'partnership') },
 ];
 
-/** 製造業向け資料。ファイルを用意したら href に公開パスを入れる（例：'/docs/manufacturing.pdf'）。 */
-export const manufacturingDocument = {
-	title: '製造業特化 AIソリューション サービス資料',
-	href: '' as string,
+/**
+ * 各サービスの資料。ファイルを用意したら href に公開パスを入れる（例：'/docs/manufacturing.pdf'）。
+ * href が空の間は、サイトのどこでも「Coming soon」と表示し、申し込みは受け付けない。
+ */
+export const documents = {
+	manufacturing: { title: '製造業特化 AIソリューション サービス資料', href: '' as string },
+	development: { title: 'One StepS オーダーメイドAI開発 サービス資料', href: '' as string },
+	consulting: { title: 'One StepS AIコンサルティング サービス資料', href: '' as string },
+	training: { title: 'One StepS AI研修 サービス資料', href: '' as string },
+};
+
+/** 製造業向け資料（資料ダウンロードのページで使う） */
+export const manufacturingDocument = documents.manufacturing;
+
+/** 資料の申し込み（type が document- のもの）ごとの資料。 */
+export const documentByType: Record<string, { title: string; href: string }> = {
+	'document-manufacturing': documents.manufacturing,
+	'document-development': documents.development,
+	'document-consulting': documents.consulting,
+	'document-training': documents.training,
 };
 
 /** 「従業員数」の選択肢 */
@@ -56,3 +72,12 @@ export const employeeSizes: Option[] = [
 	{ value: '1001-5000', label: '1,001〜5,000名' },
 	{ value: '5001+', label: '5,001名以上' },
 ];
+
+/**
+ * お問い合わせ・資料ダウンロード・開発のご相談が届いたとき、メールで知らせる宛先。
+ * 環境変数 CONTACT_TO_EMAIL（カンマ区切り）を設定すると、そちらを優先する。
+ */
+export const inquiryRecipients: string[] = ['ryota.tayama@onesteps.net', 'shiita.ishigaki@onesteps.net'];
+
+/** 通知メールの差出人。Resend で認証済みのドメインのアドレスにする（CONTACT_FROM_EMAIL で上書き可）。 */
+export const inquirySender = 'One StepS お問い合わせ <noreply@onesteps.net>';

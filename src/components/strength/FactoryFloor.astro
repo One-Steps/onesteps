@@ -1,0 +1,108 @@
+---
+import FactoryWindow from './FactoryWindow.astro';
+---
+
+<svg viewBox="0 0 440 490" width="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+	<FactoryWindow />
+	<path fill="#cfd7f5" d="M0 385h213l39 22H0z" />
+	<ellipse cx="316" cy="435" rx="79" ry="9" fill="#cfd7f5" />
+
+	<!-- 部品図の読み取り -->
+	<path class="data" d="M212 124h-32q-12 0-12 12v52m135-19v63" stroke="#7675e2" stroke-width="3" stroke-dasharray="3 9" />
+	<rect x="212" y="67" width="152" height="104" rx="10" fill="#fff" stroke="#a1aeeb" stroke-width="2" />
+	<path d="M222 67h132q10 0 10 10v6H212v-6q0-10 10-10" fill="#7675e2" />
+	<path stroke="white" stroke-width="4" stroke-dasharray=".1 7" d="M222 75h15" />
+	<g stroke="#5756cd" stroke-width="1.8">
+		<path d="m234 135 26 13 25-13v-11l-10-5v-12l-14-7-15 8v11l-12 6z" fill="#d9dffd" />
+		<path d="m234 125 26 13 25-14m-25 14v10m-14-29 14 7 15-7m-29-11 14 7 15-8m-15 8v11" />
+		<ellipse cx="260.5" cy="107.5" rx="5" ry="2.5" fill="white" />
+		<path d="M227 104V94h10m46 0h10v10m0 42v10h-10m-46 0h-10v-10" />
+	</g>
+	<path class="scan" d="M225 95h70" stroke="#15b8bf" stroke-width="3" />
+	<path d="M320 104h29m-29 20h20m-20 20h26" stroke="#bdc9ed" stroke-width="5" />
+	<path d="m304 103 3 3 6-7m-9 24 3 3 6-7m-9 24 3 3 6-7" stroke="#3433c2" stroke-width="3" />
+
+	<!-- ロボットアームと搬送ライン -->
+	<path d="M43 355v-31l8-21h72l8 21v31" fill="#5455ce" />
+	<path d="M43 324h88v10H43z" fill="#3433c2" />
+	<path d="M62 291 22 196l49-18 42 96z" fill="#3837bb" />
+	<path d="M79 282 44 198" stroke="#7778ed" stroke-width="22" />
+	<circle cx="86" cy="284" r="30" fill="#292991" />
+	<circle cx="86" cy="284" r="22" fill="#fff" />
+	<circle cx="86" cy="284" r="12" fill="#adbaf0" />
+	<path d="M48 167C32 125 107 120 143 174" stroke="#505a95" stroke-width="6" />
+	<path d="M48 167C32 125 107 120 143 174" stroke="#b8c4ee" stroke-width="6" stroke-dasharray="2 6" />
+	<g class="arm">
+		<path d="m51 157 128 23q20 4 18 23t-24 21L44 215z" fill="#4846d0" />
+		<path d="m57 168 107 19-8 18-102-13z" fill="#7979ed" />
+		<path d="M153 204h41l-5 44h-31z" fill="#3334b5" />
+		<circle cx="173" cy="201" r="22" fill="#ededff" />
+		<circle cx="173" cy="201" r="14" fill="#acb9ef" />
+		<circle cx="173" cy="201" r="7" fill="#fff" />
+		<path d="M159 240h29v15h-29z" fill="#383f74" />
+		<path d="M151 249h45v11h-45z" fill="#7784b8" />
+		<path d="m159 260-8 13 7 12m30-25 8 13-7 12" stroke="#31375e" stroke-width="7" />
+	</g>
+	<circle cx="49" cy="186" r="33" fill="#3433c2" />
+	<circle cx="49" cy="186" r="23" fill="#eff2ff" />
+	<circle cx="49" cy="186" r="14" fill="#a8b7ee" />
+	<circle cx="49" cy="186" r="7" fill="#fff" />
+	<path d="M18 359v38h18v-38m151 0v38h18v-38" fill="#636eaa" />
+	<path d="M11 397h32m137 0h32" stroke="#323963" stroke-width="6" />
+	<rect x="-24" y="337" width="255" height="33" rx="16" fill="#424b80" />
+	<path d="M4 353h215" stroke="#b4c2ed" stroke-dasharray=".1 26" stroke-width="18" />
+	<path d="M4 353h215" stroke="#6976b1" stroke-dasharray=".1 26" stroke-width="7" />
+	<path d="M148 337v-16h9v-21h32v21h10v16z" fill="#7786bd" />
+	<path d="M157 300h32v8h-32zm-9 21h51v5h-51z" fill="#b3c1ed" />
+	<path d="M169 308h11v13h-11z" fill="#56639c" />
+
+	<!-- 図面とタブレットを確認する現場担当者 -->
+	<path d="M281 418q-4 6-16 9-5 2-4 7l36 1 1-17zm60 3-14 8q-5 2-4 7h35l-2-16z" fill="#20254c" />
+	<path d="M288 317h47l-18 46-17 60h-22l9-66z" fill="#303762" />
+	<path d="M301 320h47l3 48 8 57h-23l-16-54z" fill="#464f86" />
+	<path d="M333 347h14v17h-14z" fill="#394276" />
+	<path d="M320 236v19l-19 2-1-19" fill="#edaa85" />
+	<path d="M291 218q-1 7-6 13l5 2q0 15 10 13l15-4 10-17-10-17z" fill="#ffc9a1" />
+	<path d="M294 237q4 1 6-2" stroke="#b86758" stroke-width="1.4" />
+	<circle cx="295" cy="226" r="1.6" fill="#20254c" />
+	<path d="M296 217q10 2 13 13l4-2q7-1 4 6l-3 2 5 6q16-8 10-32l-25-6z" fill="#222b54" />
+	<path d="M287 214q3-23 25-22 21 1 22 26l-46-2z" fill="#fff" stroke="#b5bfe3" stroke-width="1.6" />
+	<path d="M318 195q6 5 6 19m-20-23q9 0 11 13" stroke="#ccd6f4" stroke-width="5" />
+	<path d="m281 214 53 3" stroke="#3433c2" stroke-width="5" />
+	<path d="m292 255-24 36-22-4-3 16q26 11 36 5l19-14z" fill="#6065cf" />
+	<path d="M300 248q-13 4-15 25l-3 58 70-2-8-58q-2-16-23-22l-13 8z" fill="#8291e7" />
+	<path d="m300 247 8 10-8 11-7-15zm8 10 15-12 9 7-13 16z" fill="#5055c2" />
+	<path d="m307 263-2 61m-18-49h14v12h-14" stroke="#535ec2" stroke-width="2" />
+	<path d="M279 324h73v8h-73z" fill="#5963c9" />
+	<path d="m232 269 30 1 20 37h-30z" fill="#252d57" />
+	<path d="m233 269 20 37h19" stroke="#5c688f" stroke-width="3" />
+	<circle cx="254" cy="284" r="3.5" fill="#b7c5e8" />
+	<path d="M245 287q-14-9-12 1l7 11 10 1zm43 11-14-5-7-6q-5-2-3 4l3 5-12 2q-4 5 5 8l28 4z" fill="#ffc9a1" />
+	<path d="M330 266q3 22-11 34l-34-3-3 16q36 9 47 2 18-14 16-40z" fill="#6d7ada" />
+	<path d="m282 296-2 17 7 1 3-17z" fill="#5057b6" />
+	<path d="M328 272h17v6h-17z" fill="#e4ebff" />
+</svg>
+
+<style>
+	svg { display: block; }
+	@media (prefers-reduced-motion: no-preference) {
+		.arm {
+			transform-origin: 49px 186px;
+			animation: reach 6s ease-in-out infinite;
+		}
+		.scan { animation: scan 4s ease-in-out infinite; }
+		.data { animation: flow 2s linear infinite; }
+	}
+	@keyframes reach {
+		0%, 100% { transform: rotate(-5deg); }
+		45%, 65% { transform: rotate(4deg); }
+	}
+	@keyframes scan {
+		0%, 100% { opacity: 0; }
+		20%, 80% { opacity: 1; }
+		90%, 100% { transform: translateY(60px); }
+	}
+	@keyframes flow {
+		to { stroke-dashoffset: -24; }
+	}
+</style>

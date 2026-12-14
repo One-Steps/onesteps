@@ -1,10 +1,10 @@
 ---
 const services = [
-	{ label: 'One StepS AI for 製造', href: '/ai-for-manufacturing' },
+	{ label: '受入検査AI/図面読み取り部品抽出 AI for 製造', href: '/ai-for-manufacturing' },
 	{ label: 'One StepS オーダーメイドAI開発', href: '/ai-development' },
 	{ label: 'One StepS AIコンサルティング', href: '/ai-for-consulting' },
 	{ label: 'One StepS AI研修', href: '/ai-for-training' },
-	{ label: 'スライドAI SellPro', href: '/#sellpro' },
+	{ label: 'スライドAI SellPro', href: 'https://sellpro.jp/' },
 ];
 
 const about = [
@@ -33,7 +33,11 @@ const year = 2026;
 			<nav class="col" aria-label="事業内容">
 				<p class="col__title">事業内容</p>
 				<ul>
-					{services.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+					{services.map((s) => (
+						<li>
+							<a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{s.label}</a>
+						</li>
+					))}
 				</ul>
 			</nav>
 

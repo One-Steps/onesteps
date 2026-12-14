@@ -55,6 +55,7 @@ export const services: Service[] = [
 	},
 	{
 		id: 'sellpro',
+		href: 'https://sellpro.jp/',
 		image: '/images/business/sellpro.png',
 		imageKind: 'logo',
 		title: 'スライドAI SellPro',

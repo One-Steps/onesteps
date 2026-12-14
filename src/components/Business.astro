@@ -39,9 +39,10 @@ const ringText = 'One StepS ・ One StepS ・ One StepS ・ One StepS ・ One St
 				{
 					services.map((s) => {
 						const Tag = s.href ? 'a' : 'div';
+						const external = s.href?.startsWith('http');
 						return (
 							<li class="item" id={s.id}>
-								<Tag class="item__inner" href={s.href}>
+								<Tag class="item__inner" href={s.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
 									<div class:list={['item__thumb', s.imageKind === 'logo' && 'is-logo']} aria-hidden="true">
 										<img src={s.image} alt="" loading="lazy" decoding="async" />
 									</div>

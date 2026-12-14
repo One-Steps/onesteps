@@ -1,284 +1,34 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import Strengths from '../ManufacturingStrength.astro';
+import DeveloperDesk from '../strength/DeveloperDesk.astro';
+import ProductionTeam from '../strength/ProductionTeam.astro';
 
-/** 任せ方：AI・システム・人の役割分担 */
-const roles = [
-	{
-		who: 'AI',
-		does: '読む・書く・提案する',
-		// 火花（生成）
-		icon: '<path d="M24 6v8M24 34v8M6 24h8M34 24h8M12 12l5.5 5.5M30.5 30.5 36 36M36 12l-5.5 5.5M17.5 30.5 12 36"/><circle cx="24" cy="24" r="4"/>',
-	},
-	{
-		who: 'システム',
-		does: '計算する・判定する・権限を管理する',
-		// 歯車に近い設定アイコン
-		icon: '<rect x="8" y="10" width="32" height="28" rx="3"/><path d="M8 18h32M16 26h6M16 31h10"/>',
-	},
-	{
-		who: '人',
-		does: '確認する・承認する・例外を決める',
-		// 人とチェック
-		icon: '<circle cx="24" cy="15" r="7"/><path d="M9 41c0-8 6.5-13 15-13s15 5 15 13"/><path d="m18 34 4 4 8-9"/>',
-	},
-];
-
-/** それ以外の強み。番号は使わない。 */
 const strengths = [
 	{
-		title: '金融機関との開発で培った、情報の取り扱い方。',
-		body: 'どの情報をAIに渡すか、誰が見られるか、何をしたかをどう記録するか、どのクラウド・モデルを使うか。最初に設計します。ご要件や社内規程に合わせて、構成を決めます。',
-		// 鍵付きの盾
-		icon: '<path d="M24 5 9 11v12c0 10 6.5 17 15 20 8.5-3 15-10 15-20V11L24 5z"/><rect x="17" y="21" width="14" height="11" rx="2"/><path d="M20 21v-3a4 4 0 0 1 8 0v3"/>',
+		no: '01',
+		reason: 'AI・システム・人の役割を分けて',
+		benefit: '判断の根拠を確かめられる設計に。',
+		label: 'AIに任せる範囲の決め方',
+		body: '例えば図面の見積りでは、AIが施工範囲を読み取り、システムが単価表に沿って金額を計算します。担当者が図面と内訳を見比べ、必要な箇所を直してから確定できる画面をつくります。',
 	},
 	{
-		title: '開発のアイデア段階から、技術サポートとして入る。',
-		body: '「何を作るべきか」が決まっていない段階から参加します。優先順位づけ、ベンダーの選定・調整、開発ディレクション、社内への定着まで、発注者様の側に立つPMOとしても支援します。',
-		// 電球
-		icon: '<path d="M24 6a12 12 0 0 0-7 21.8V32h14v-4.2A12 12 0 0 0 24 6z"/><path d="M18 37h12M20 42h8"/>',
+		no: '02',
+		reason: '現場の担当者と一緒に試すから',
+		benefit: '今の業務に合う仕組みをつくれる。',
+		label: '構想から定着までの支援',
+		body: 'まず普段お使いの帳票や画面を見ながら、どの作業を改善するかを一緒に決めます。実際のデータで試作し、担当者の声を反映して本開発へ。発注者側のPMOとして、ベンダー選定や進行管理、社内への定着も支援します。',
 	},
 	{
-		title: 'お客様の一員のように、業務の中に入る。',
-		body: '業務を深く知るために、現場のヒアリングと、データ・資料のご共有をいただきながら、チームの一員として進めます。',
-		// 人々
-		icon: '<circle cx="17" cy="16" r="6"/><circle cx="33" cy="18" r="5"/><path d="M5 40c0-7 5.5-11 12-11s12 4 12 11"/><path d="M31 30c5 0 11 3 11 9"/>',
+		no: '03',
+		reason: '金融機関との開発経験を活かし',
+		benefit: '社内規程に合わせてデータを管理。',
+		label: 'セキュリティと権限の設計',
+		body: 'AIに渡してよい情報と、誰が何を閲覧・承認できるかを開発前に整理します。利用するクラウドやAIモデル、既存システムとの接続方法、操作履歴の残し方まで、貴社の情報管理の基準に合わせて設計します。',
 	},
 ];
 ---
 
-<section class="strength" id="strength" aria-labelledby="strength-heading">
-	<div class="container">
-		<SectionHeading ghost="STRENGTH" id="strength-heading" title="One StepSのオーダーメイドAI開発の強み。" />
-
-		<div class="feature">
-			<h3 class="feature__title">AIに任せる範囲を、最初に一緒に決める。</h3>
-
-			<ul class="roles">
-				{
-					roles.map((r) => (
-						<li class="role">
-							<div class="role__icon" aria-hidden="true">
-								<svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={r.icon} />
-							</div>
-							<p class="role__who">{r.who}</p>
-							<p class="role__does">{r.does}</p>
-						</li>
-					))
-				}
-			</ul>
-
-			<p class="example">
-				<span class="example__label">実例</span>
-				ある業務で、AIに集計まで任せたところ、数え間違いが一定の頻度で出ました。そこで、計算はルールで確実に行い、AIは対話と要約に専念する形に分けました。
-			</p>
-		</div>
-
-		<ul class="list">
-			{
-				strengths.map((s) => (
-					<li class="card">
-						<div class="card__icon" aria-hidden="true">
-							<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
-						</div>
-						<div class="card__body">
-							<h3 class="card__title">{s.title}</h3>
-							<p class="card__text">{s.body}</p>
-						</div>
-					</li>
-				))
-			}
-		</ul>
-	</div>
-</section>
-
-<style>
-	.strength {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 112px;
-		background: #fff;
-	}
-
-	.container {
-		max-width: 960px;
-		margin: 0 auto;
-	}
-
-	/* 任せ方の図 */
-	.feature {
-		padding: 36px 36px 32px;
-		border-radius: 16px;
-		background: linear-gradient(165deg, #17163f 0%, #2a29a3 55%, #3433c2 100%);
-		color: #fff;
-	}
-
-	.feature__title {
-		margin: 0;
-		font-size: clamp(1.2rem, 2.4vw, 1.55rem);
-		font-weight: 800;
-		line-height: 1.5;
-		text-align: center;
-	}
-
-	.roles {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 16px;
-		margin: 28px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.role {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 22px 18px 24px;
-		border-radius: 14px;
-		background: #fff;
-		color: var(--color-text, #1a1a3a);
-		text-align: center;
-	}
-
-	.role__icon {
-		display: grid;
-		place-items: center;
-		width: 56px;
-		height: 56px;
-		border-radius: 50%;
-		background: var(--color-surface);
-		color: var(--color-primary);
-	}
-
-	.role__who {
-		margin: 12px 0 0;
-		color: var(--color-primary);
-		font-size: 1.2rem;
-		font-weight: 800;
-	}
-
-	.role__does {
-		margin: 6px 0 0;
-		font-size: 0.88rem;
-		font-weight: 600;
-		line-height: 1.8;
-	}
-
-	.example {
-		margin: 24px 0 0;
-		padding: 16px 20px;
-		border-radius: 12px;
-		background: rgb(255 255 255 / 0.12);
-		font-size: 0.86rem;
-		line-height: 1.95;
-		text-wrap: pretty;
-	}
-
-	.example__label {
-		display: inline-block;
-		margin-right: 10px;
-		padding: 1px 12px;
-		border-radius: 999px;
-		background: #fff;
-		color: var(--color-primary);
-		font-size: 0.74rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-	}
-
-	.list {
-		display: grid;
-		gap: 16px;
-		margin: 16px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.card {
-		display: grid;
-		grid-template-columns: 88px minmax(0, 1fr);
-		gap: 28px;
-		align-items: center;
-		padding: 30px 36px;
-		border-radius: 16px;
-		background: var(--color-surface);
-	}
-
-	.card__icon {
-		display: grid;
-		place-items: center;
-		width: 88px;
-		height: 88px;
-		border-radius: 50%;
-		background: #fff;
-		color: var(--color-primary);
-	}
-
-	.card__title {
-		margin: 0;
-		color: var(--color-primary);
-		font-size: clamp(1.1rem, 2.2vw, 1.4rem);
-		font-weight: 800;
-		line-height: 1.5;
-	}
-
-	.card__text {
-		margin: 12px 0 0;
-		font-size: 0.86rem;
-		line-height: 1.95;
-		text-wrap: pretty;
-	}
-
-	@media (max-width: 720px) {
-		.strength {
-			padding: 64px 20px 76px;
-		}
-
-		.feature {
-			padding: 26px 18px 22px;
-		}
-
-		.roles {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 10px;
-		}
-
-		/* 縦に並ぶときは、アイコンと文章を横に */
-		.role {
-			display: grid;
-			grid-template-columns: 56px minmax(0, 1fr);
-			column-gap: 14px;
-			align-items: center;
-			padding: 14px 16px;
-			text-align: left;
-		}
-
-		.role__icon {
-			grid-row: 1 / 3;
-		}
-
-		.role__who {
-			margin: 0;
-		}
-
-		.role__does {
-			margin: 2px 0 0;
-		}
-
-		.card {
-			grid-template-columns: 1fr;
-			gap: 16px;
-			padding: 24px 22px 28px;
-		}
-
-		.card__icon {
-			width: 64px;
-			height: 64px;
-		}
-
-		.card__icon svg {
-			width: 34px;
-			height: 34px;
-		}
-	}
-</style>
+<Strengths context="オーダーメイドAI開発で、" items={strengths}>
+	<DeveloperDesk slot="left" />
+	<ProductionTeam slot="right" office />
+</Strengths>

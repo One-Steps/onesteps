@@ -1,5 +1,5 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import SectionHeading from '../ManufacturingHeading.astro';
 import { getPublicWorks } from '../../lib/cms/works';
 
 /**
@@ -12,7 +12,7 @@ const works = await getPublicWorks();
 
 <section class="works" id="works" aria-labelledby="works-heading">
 	<div class="container">
-		<SectionHeading ghost="WORKS" id="works-heading" title="開発実績" lead="業界を問わず、現場の業務に合わせて開発してきました。" />
+		<SectionHeading label="Works" id="works-heading" lead="業界を問わず、現場の業務に合わせて開発してきました。">開発実績</SectionHeading>
 
 		{works.length === 0 && <p class="empty">開発実績は準備中です。</p>}
 
@@ -98,12 +98,12 @@ const works = await getPublicWorks();
 	.works {
 		position: relative;
 		overflow: hidden;
-		padding: 88px 24px 112px;
+		padding: var(--mfg-space) var(--mfg-gutter);
 		background: #fff;
 	}
 
 	.container {
-		max-width: 1040px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
 	}
 
@@ -366,10 +366,6 @@ const works = await getPublicWorks();
 	}
 
 	@media (max-width: 640px) {
-		.works {
-			padding: 64px 20px 76px;
-		}
-
 		.list {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 32px;

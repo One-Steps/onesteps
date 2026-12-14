@@ -15,7 +15,7 @@ npm run dev                # http://localhost:4321
 
 - `ADMIN_PASSWORD` が空でもサイトは動きます。管理画面にログインできないだけです。
 - お知らせ・資料・アップロード画像は `data/` に保存されます (git 管理外)。最初は空なので、お知らせなどは管理画面から足して確かめてください。
-- お問い合わせを送ると、管理画面の「お問い合わせ」に残ります。メールでも通知するのは `.env` で Resend を設定したときだけです (未設定ならメールは出ません)。
+- お問い合わせを送ると、管理画面の「お問い合わせ」に残ります。あわせて `ryota.tayama@onesteps.net` と `shiita.ishigaki@onesteps.net` にメールで届きます (お問い合わせ・資料ダウンロード・開発のご相談すべて)。送るには `.env` に `RESEND_API_KEY` が必要で、Resend で `onesteps.net` のドメイン認証を済ませておきます。宛先は `CONTACT_TO_EMAIL` で変えられます。
 - URL の末尾に `/` を付けると 404 になります (`trailingSlash: 'never'`)。`/demos` のように開いてください。
 
 本番と同じ形で確かめるときは、`npm run build` → `node dist/server/entry.mjs` (または `npm run preview`) で起動します。

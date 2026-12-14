@@ -1,175 +1,290 @@
 ---
-/** 製造業LP「当社の特徴」セクション。文言の編集はここだけで済む。 */
-const strengths = [
+import FactoryFloor from './strength/FactoryFloor.astro';
+import ProductionTeam from './strength/ProductionTeam.astro';
+import ManufacturingHeading from './ManufacturingHeading.astro';
+
+interface Props {
+	context?: string;
+	items?: { no: string; reason: string; benefit: string; label: string; body: string }[];
+}
+
+const { context = '製造業のAI開発で、', items } = Astro.props;
+const strengths = items ?? [
 	{
 		no: '01',
-		title: 'AIは提案、判定はルール、確定は人。',
-		body: '読む・書く・段取りするのはAI。計算や条件の判定はルールで行い、確定は人が承認します。答えには根拠をあわせて表示し、操作と判断の履歴を記録します。',
-		// 人が確認して確定する（チェックの付いた書類）
-		icon: '<path d="M14 6h16l8 8v28a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M30 6v8h8"/><path d="m18 28 5 5 9-10"/>',
+		reason: 'AIが提案と根拠を示すから',
+		benefit: '最後は人が、納得して判断できる。',
+		label: 'AIと人の役割分担',
+		body: '図面の読み取りや段取りの提案はAIが担い、計算や条件の判定には決められたルールを使います。担当者が提案の根拠を確認して承認できるようにし、操作と判断の履歴を残します。',
 	},
 	{
 		no: '02',
-		title: '業務への組み込み方から一緒に考える。',
-		body: 'AIをつくる前に、「どの業務に、どう組み込むか」を一緒に考えます。現地現物で業務を見て、任せる業務の選び方、AIと人の役割分担、小さく始める範囲まで整理します。導入後の定着まで、伴走します。',
-		// 現場から目的地までの道のり（ルートとピン）
-		icon: '<circle cx="14" cy="36" r="4"/><path d="M18 36h14a6 6 0 0 0 0-12H20a6 6 0 0 1 0-12h10"/><path d="M36 8a5 5 0 0 1 5 5c0 4-5 9-5 9s-5-5-5-9a5 5 0 0 1 5-5z"/><circle cx="36" cy="13" r="1.6"/>',
+		reason: '現場の手順に合わせて設計するから',
+		benefit: '今の仕事に、無理なく組み込める。',
+		label: '現場に合わせたAI開発',
+		body: '開発の前に現場に足を運び、作業の流れや、担当者が何を見て判断しているかを伺います。AIに任せる作業と人が担う作業を一緒に整理し、小さく試すところから現場への定着まで支援します。',
 	},
 	{
 		no: '03',
-		title: 'セキュリティを、最初から設計に入れる。',
-		body: '金融機関など、情報管理の厳しい業界でのAI開発の経験をもとに、お客様の環境に合わせて設計します。どの情報をAIに渡してよいか、誰が何を承認できるか、止められる・戻せる・記録が残る仕組みまで最初に決めます。',
-		// 鍵付きの盾
-		icon: '<path d="M24 5 9 11v12c0 10 6.5 17 15 20 8.5-3 15-10 15-20V11L24 5z"/><rect x="17" y="21" width="14" height="11" rx="2"/><path d="M20 21v-3a4 4 0 0 1 8 0v3"/>',
+		reason: '導入前にデータの扱いを決めるから',
+		benefit: '機密情報に配慮して、AIを使える。',
+		label: 'セキュリティへの取り組み',
+		body: '図面や発注データのどこまでをAIに渡せるか、誰が閲覧・承認できるかを最初に決めます。金融機関などでのAI開発経験を活かし、お客様の環境に合わせて、処理の停止や取り消し、操作履歴の記録まで設計します。',
 	},
 ];
 ---
 
 <section class="strength" id="strength" aria-labelledby="strength-heading">
-	<p class="ghost" aria-hidden="true">STRENGTH</p>
-
-	<div class="container">
-		<header class="heading">
-			<h2 class="heading__ja" id="strength-heading">当社の特徴</h2>
-		</header>
-
+	<ManufacturingHeading id="strength-heading" label="Our Strengths">
+		{context}<span class="reason-title">One StepSが選ばれる理由</span>
+	</ManufacturingHeading>
+	<div class="scene">
+		<div class="art art--floor" aria-hidden="true"><slot name="left"><FactoryFloor /></slot></div>
 		<ol class="list">
 			{
 				strengths.map((s) => (
 					<li class="card">
-						<div class="card__icon" aria-hidden="true">
-							<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
-						</div>
-						<div class="card__body">
-							<p class="card__no">{s.no}</p>
-							<h3 class="card__title">{s.title}</h3>
-							<p class="card__text">{s.body}</p>
-						</div>
+						<span class="card__no" aria-hidden="true">{s.no}</span>
+						<h3>{s.reason}<strong>{s.benefit}</strong></h3>
+						<details>
+							<summary>{s.label}<span class="toggle" aria-hidden="true" /></summary>
+							<p>{s.body}</p>
+						</details>
 					</li>
 				))
 			}
 		</ol>
+		<div class="art art--team" aria-hidden="true"><slot name="right"><ProductionTeam /></slot></div>
 	</div>
 </section>
 
 <style>
 	.strength {
-		position: relative;
-		overflow: hidden;
-		padding: 104px 24px 120px;
+		overflow: clip;
+		padding-block: var(--mfg-space);
 		background: var(--color-surface);
 	}
 
-	/* 背景の大きな英字 */
-	.ghost {
-		position: absolute;
-		top: 28px;
-		right: -2vw;
-		margin: 0;
-		color: var(--color-primary);
-		font-size: clamp(3rem, 13vw, 10rem);
-		font-weight: 800;
-		letter-spacing: 0.02em;
-		line-height: 1;
-		opacity: 0.1;
-		white-space: nowrap;
-		pointer-events: none;
-		user-select: none;
+	.reason-title {
+		display: inline-block;
 	}
 
-	.container {
+	.scene {
+		display: grid;
+		grid-template-columns: 1fr clamp(490px, 48vw, 640px) 1fr;
+		align-items: center;
+		max-width: 1720px;
+		margin: auto;
+		isolation: isolate;
+	}
+
+	.art {
 		position: relative;
-		max-width: 960px;
-		margin: 0 auto;
+		pointer-events: none;
 	}
 
-	.heading {
-		margin-bottom: 48px;
-		text-align: center;
-	}
-
-	.heading__ja {
-		margin: clamp(32px, 6vw, 72px) 0 0;
-		color: var(--color-primary);
-		font-size: clamp(1.7rem, 3.4vw, 2.2rem);
-		font-weight: 800;
-		letter-spacing: 0.04em;
+	/* 左右の工場の床を、カードの開閉時も同じ高さでつなぐ。 */
+	.art--floor::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 74% auto -100vh min(0px, 860px - 50vw);
+		width: 100vw;
+		background: #e6eafa;
 	}
 
 	.list {
 		display: grid;
-		gap: 16px;
+		gap: 18px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.card {
-		display: grid;
-		grid-template-columns: 88px minmax(0, 1fr);
-		gap: 28px;
-		align-items: center;
-		padding: 32px 36px;
+		position: relative;
+		padding: 24px 56px;
 		border-radius: 16px;
 		background: #fff;
-		box-shadow: 0 6px 24px -14px rgb(52 51 194 / 0.3);
-	}
-
-	.card__icon {
-		display: grid;
-		place-items: center;
-		width: 88px;
-		height: 88px;
-		border-radius: 50%;
-		background: var(--color-surface);
-		color: var(--color-primary);
+		box-shadow: 0 6px 20px rgb(39 43 107 / 0.05);
+		text-align: center;
 	}
 
 	.card__no {
-		margin: 0 0 6px;
-		color: var(--color-primary);
-		font-size: 0.8rem;
+		position: absolute;
+		top: 58px;
+		left: 0;
+		transform: translateY(-50%);
+		padding: 10px 16px 10px 12px;
+		border-radius: 0 50px 50px 0;
+		background: var(--color-primary);
+		color: white;
+		font-size: 1.2rem;
 		font-weight: 800;
-		letter-spacing: 0.1em;
+		font-variant-numeric: tabular-nums;
 	}
 
-	.card__title {
+	.card h3 {
 		margin: 0;
-		color: var(--color-primary);
-		font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+		font-size: clamp(1.12rem, 1.6vw, 1.42rem);
 		font-weight: 800;
-		line-height: 1.5;
+		line-height: 1.48;
+		word-break: auto-phrase;
 	}
 
-	.card__text {
-		margin: 12px 0 0;
+	.card strong {
+		display: block;
+		color: var(--color-primary);
+		font-size: 1.08em;
+		font-weight: inherit;
+	}
+
+	summary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 14px;
+		min-height: 44px;
+		margin-top: 16px;
+		padding: 8px 16px 8px 22px;
+		border: 1px solid #d8daeb;
+		border-radius: 100px;
+		list-style: none;
 		font-size: 0.86rem;
-		line-height: 1.95;
+		font-weight: 700;
+		cursor: pointer;
 	}
 
-	@media (max-width: 720px) {
-		.strength {
-			padding: 72px 20px 80px;
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:is(:hover, :focus-visible), details[open] summary {
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+	}
+
+	.toggle {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background: var(--color-primary);
+	}
+
+	.toggle::before, .toggle::after {
+		content: '';
+		grid-area: 1 / 1;
+		width: 10px;
+		height: 2px;
+		background: white;
+	}
+
+	.toggle::after {
+		transform: rotate(90deg);
+	}
+
+	details[open] .toggle::after {
+		display: none;
+	}
+
+	details p {
+		margin: 20px 0 0;
+		padding-top: 16px;
+		border-top: 1px solid #e6eafa;
+		text-align: left;
+		font-size: 0.94rem;
+		line-height: 1.9;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.card {
+				animation: reveal linear both;
+				animation-timeline: view();
+				animation-range: entry 0% entry 60%;
+			}
+		}
+	}
+
+	@keyframes reveal {
+		from { opacity: 0; transform: translateY(16px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@media (min-width: 861px) and (max-height: 800px) {
+		.card {
+			padding-block: 20px;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.scene {
+			grid-template-columns: 1fr 1fr;
 		}
 
-		.heading {
-			margin-bottom: 32px;
+		.art {
+			width: min(100%, 320px);
+		}
+
+		.art--team {
+			justify-self: end;
+		}
+
+		.list {
+			grid-area: 2 / 1 / 3 / -1;
+			gap: 28px;
+			width: min(100% - 32px, 560px);
+			margin: 16px auto 0;
 		}
 
 		.card {
+			padding: 28px 10px 20px;
+		}
+
+		.card__no {
+			top: 0;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			padding: 4px 14px;
+			border-radius: 50px;
+			font-size: 0.94rem;
+		}
+
+		.card h3 {
+			font-size: clamp(0.88rem, 4.4vw, 1.2rem);
+		}
+
+		details p {
+			margin-inline: 10px;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.strength {
+			padding-bottom: 0;
+		}
+
+		.scene {
 			grid-template-columns: 1fr;
-			gap: 16px;
-			padding: 24px 22px 28px;
 		}
 
-		.card__icon {
-			width: 64px;
-			height: 64px;
+		.art {
+			width: min(78%, 320px);
 		}
 
-		.card__icon svg {
-			width: 34px;
-			height: 34px;
+		.art--floor::before {
+			display: none;
+		}
+
+		.art--team::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset: 74% 0 0 auto;
+			width: 100vw;
+			background: #e6eafa;
 		}
 	}
 </style>

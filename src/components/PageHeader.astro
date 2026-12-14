@@ -1,4 +1,8 @@
 ---
+import LpBarHeader from './LpBarHeader.astro';
+import LpHeader from './LpHeader.astro';
+import { inLp, lpPages } from '../config/lp-pages';
+
 const nav = [
 	{ label: '事業内容', href: '/#service' },
 	{ label: 'デモ', href: '/demos' },
@@ -8,6 +12,33 @@ const nav = [
 ];
 ---
 
+<!--
+	LP（?from=）から来たときは、そのサービスのヘッダーに切り替える。
+	表示の切り替えは、描画の前に data-lp を付けて CSS で行う（一瞬、別のヘッダーが見えるのを防ぐ）。
+-->
+<script is:inline define:vars={{ paths: lpPages.map((p) => p.path) }}>
+	const from = new URLSearchParams(location.search).get('from');
+	if (paths.includes(from)) document.documentElement.dataset.lp = from;
+</script>
+<style
+	is:inline
+	set:html={'.lp-header{display:none}html[data-lp] .default-header{display:none}' +
+		lpPages.map((p) => `html[data-lp="${p.path}"] .lp-header[data-lp="${p.path}"]{display:contents}`).join('')}
+></style>
+
+{
+	lpPages.map((lp) => (
+		<div class="lp-header" data-lp={lp.path}>
+			{lp.kind === 'bar' ? (
+				<LpBarHeader lp={lp} />
+			) : (
+				<LpHeader name={lp.label} nav={lp.nav.map((n) => ({ ...n, href: inLp(lp, n.href) }))} contactHref={inLp(lp, lp.contact)} logoHref={lp.path} />
+			)}
+		</div>
+	))
+}
+
+<div class="default-header">
 <header class="header">
 	<a class="logo" href="/" aria-label="OneStepS トップページ">
 		<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
@@ -22,8 +53,66 @@ const nav = [
 		<a class="btn btn--light" href="/#contact">お問い合わせ</a>
 	</div>
 </header>
+</div>
+
+<!-- LP から来たときだけ、下のスクリプトが中身を入れて表示する -->
+<p class="origin" data-origin-bar hidden>
+	<a href="/"></a>
+</p>
+
+<script>
+	import { resolveLpOrigin } from '../config/lp-pages';
+
+	const origin = resolveLpOrigin(location.search);
+	if (origin) {
+		// 「LP に戻る」リンク
+		const bar = document.querySelector<HTMLElement>('[data-origin-bar]');
+		const back = bar?.querySelector('a');
+		if (bar && back) {
+			back.href = origin.href;
+			back.textContent = `← ${origin.label}に戻る`;
+			bar.hidden = false;
+		}
+
+		// パンくずの「ホーム」→ 元の LP
+		for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-origin-home]')) {
+			a.href = origin.href;
+			a.textContent = origin.label;
+		}
+
+		// デモギャラリー・お知らせの中で移動しても、戻り先を引き継ぐ
+		for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+			const url = new URL(a.getAttribute('href') ?? '', location.href);
+			const inGallery = url.pathname === '/demos' || url.pathname.startsWith('/demos/');
+			const inNews = url.pathname === '/news' || url.pathname.startsWith('/news/');
+			if (url.origin !== location.origin || !(inGallery || inNews) || url.searchParams.has('from')) continue;
+			url.searchParams.set('from', origin.path);
+			if (origin.at) url.searchParams.set('at', origin.at);
+			a.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
+		}
+	}
+</script>
 
 <style>
+	.origin {
+		margin: 0;
+		padding: 10px 24px;
+		background: #f1f1fb;
+		border-block: 1px solid rgb(52 51 194 / 0.12);
+	}
+	.origin[hidden] {
+		display: none;
+	}
+	.origin a {
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.origin a:hover {
+		text-decoration: underline;
+	}
+
 	.header {
 		display: flex;
 		align-items: center;
@@ -96,6 +185,10 @@ const nav = [
 	}
 
 	@media (max-width: 960px) {
+		.origin {
+			padding: 10px 16px;
+		}
+
 		.nav,
 		.btn--primary {
 			display: none;

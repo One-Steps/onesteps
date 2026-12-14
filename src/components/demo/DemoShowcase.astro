@@ -1,28 +1,37 @@
 ---
 /**
- * トップページ・製造業LP に置くデモの一覧。src/config/demos.ts の全件を、ギャラリーと同じカードで並べる。
+ * トップページ・製造業LP・AI開発LPに置くデモの一覧。ギャラリーと同じカードで並べる。
  * デモを demos.ts に足せば、ここにも自動で並ぶ
  */
 import { demos } from '../../config/demos';
 import DemoCard from './DemoCard.astro';
+import ManufacturingHeading from '../ManufacturingHeading.astro';
 
 interface Props {
+	variant?: 'home' | 'lp';
 	/** 見出しの下の一文 */
 	lead?: string;
 }
 
+const lp = Astro.props.variant === 'lp';
 const { lead = '業務に合わせてつくったAIの画面を、クリックしながらガイドに沿ってご覧いただけます。' } = Astro.props;
 ---
 
-<section class="showcase" id="demos" aria-labelledby="showcase-heading">
+<section class:list={['showcase', { lp }]} id="demos" aria-labelledby="showcase-heading">
 	<div class="container">
-		<header class="heading">
-			<p class="heading__en">
-				<span class="heading__main" id="showcase-heading">Demo</span>
-			</p>
-			<p class="heading__ja">／ デモ画面</p>
-		</header>
-		<p class="lead">{lead}</p>
+		{lp ? (
+			<ManufacturingHeading id="showcase-heading" label="Demo" {lead}>デモ画面</ManufacturingHeading>
+		) : (
+			<>
+				<header class="heading">
+					<p class="heading__en">
+						<span class="heading__main" id="showcase-heading">Demo</span>
+					</p>
+					<p class="heading__ja">／ デモ画面</p>
+				</header>
+				<p class="lead">{lead}</p>
+			</>
+		)}
 
 		<ul class="cards">
 			{
@@ -127,5 +136,15 @@ const { lead = '業務に合わせてつくったAIの画面を、クリック�
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+
+	.lp {
+		padding: var(--mfg-space) var(--mfg-gutter);
+		background: var(--color-surface);
+		border-bottom: 1px solid #dfe1ee;
+	}
+
+	.lp .container {
+		max-width: var(--mfg-width);
 	}
 </style>

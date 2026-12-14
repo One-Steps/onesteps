@@ -67,9 +67,10 @@ function download(id: string, title: string, status: DownloadItem['status'], hre
 }
 
 export const seedDownloads: DownloadItem[] = [
-	download('dummy-1', '資料タイトルが入ります（ダミー）', 'published', '#download'),
-	download('dummy-2', '資料タイトルが入ります。長い場合は折り返して表示されます（ダミー）', 'published', '#download'),
-	download('coming-soon', '', 'comingSoon'),
+	// 資料はこれから用意する。管理画面で「公開」の資料を追加・編集すると、その資料が表示される
+	download('coming-soon-1', '', 'comingSoon'),
+	download('coming-soon-2', '', 'comingSoon'),
+	download('coming-soon-3', '', 'comingSoon'),
 ];
 
 export const seedSettings: SiteSettings = {

@@ -1,0 +1,61 @@
+---
+import SolutionList from '../ManufacturingSolution.astro';
+import { demos } from '../../config/demos';
+
+const examples = [
+	{
+		id: 'knowledge-search',
+		en: 'KNOWLEDGE SEARCH',
+		title: '社内資料を検索して答えるAI',
+		lead: '質問を入力すると、マニュアルや過去の対応記録から、出典付きの回答案を作ります。',
+		features: [
+			{ label: '社内の言葉で検索', text: '製品名や略称を手がかりに、複数の資料から該当箇所を探します。' },
+			{ label: '回答の根拠を確認', text: '担当者は回答案と参照した資料を見比べ、内容を確かめてからお客様に回答できます。' },
+			{ label: '使いながら改善', text: '答えられなかった質問をまとめ、担当者が確認した回答を次回からの検索に活かします。' },
+		],
+		image: '/images/manufacturing/custom-development.webp',
+		imageAlt: '社内資料をもとにした回答と、未回答の質問から作成した改善案の画面',
+		demoSlugs: ['answer-and-improve'],
+	},
+	{
+		id: 'drawing-estimate',
+		en: 'DOCUMENT AI',
+		title: '図面読み取り・積算AI',
+		lead: '図面PDFを取り込むと、施工範囲を図面上に示し、必要な部材と概算金額を一覧にします。',
+		features: [
+			{ label: '図面から範囲を抽出', text: '部屋や壁、開口部を読み取り、担当者が画面上で確認・修正できるようにします。' },
+			{ label: '自社の基準で計算', text: '部材の寸法や単価、割付ルールを反映して、数量と金額を計算します。' },
+			{ label: '見積りの根拠を共有', text: '割付図と数量の内訳を並べて、どこに何を使うかを確認できます。' },
+		],
+		image: '/images/manufacturing/drawing-agent.webp',
+		imageAlt: '施工範囲を色分けした平面図と部材の数量・概算見積りの画面',
+		demoSlugs: ['drawing-layout-estimate', 'elevation-layout-quantity'],
+	},
+	{
+		id: 'procurement',
+		en: 'WORKFLOW AUTOMATION',
+		title: '調達・発注AIエージェント',
+		lead: '仕入先への納期確認から発注案の作成まで、メールと発注データをつないで支援します。',
+		features: [
+			{ label: '納期の変更を把握', text: '仕入先から届いた返信を読み取り、発注記録と照合して変更点を示します。' },
+			{ label: '発注のタイミングを提案', text: '在庫や過去の納入実績をもとに、いつまでに何を発注するかを理由とともに示します。' },
+			{ label: '承認の手順に合わせて連携', text: '既存システムの更新や仕入先への連絡は、社内の承認ルールに沿って進めます。' },
+		],
+		image: '/images/manufacturing/order-agent.webp',
+		imageAlt: '部品ごとの推奨発注日と、在庫・納期から計算した理由を確認する画面',
+		demoSlugs: ['procurement-agent', 'order-timing-forecast', 'co-order-analysis'],
+	},
+];
+
+const items = examples.map(({ demoSlugs, ...example }, index) => ({
+	...example,
+	no: String(index + 1).padStart(2, '0'),
+	cta: { label: '開発について相談する', href: '#contact' },
+	related: demos.filter((demo) => demoSlugs.includes(demo.slug)),
+}));
+---
+
+<SolutionList
+	lead="オーダーメイドAI開発は、貴社の資料やデータ、業務ルールに合わせて専用のAIシステムをつくるサービスです。担当者が結果を確認する画面や、既存システムとの連携まで設計します。"
+	{items}
+/>

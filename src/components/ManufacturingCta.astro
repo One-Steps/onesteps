@@ -1,4 +1,10 @@
 ---
+import ManufacturingHeading from './ManufacturingHeading.astro';
+import { documents } from '../config/contact';
+
+/** 資料ができるまでは「Coming soon」。documents.manufacturing.href に公開パスを入れると、ボタンが出る */
+const documentReady = documents.manufacturing.href !== '';
+
 /** 製造業LPの最後の導線。資料ダウンロード／貴社データでの検証／お問い合わせ。 */
 const cards = [
 	{
@@ -24,10 +30,9 @@ const cards = [
 
 <section class="cta" id="cta" aria-labelledby="cta-heading">
 	<div class="container">
-		<header class="heading">
-			<h2 class="heading__title" id="cta-heading">まずは資料・貴社データでの検証から</h2>
-			<p class="heading__lead">資料のダウンロード、または貴社のデータでの検証をご依頼いただけます。</p>
-		</header>
+		<ManufacturingHeading id="cta-heading" label="Contact" lead="資料のダウンロード、または貴社のデータでの検証をご依頼いただけます。">
+			お問い合わせ
+		</ManufacturingHeading>
 
 		<ul class="cards">
 			{
@@ -38,10 +43,14 @@ const cards = [
 						</div>
 						<h3 class="card__title">{c.title}</h3>
 						<p class="card__text">{c.text}</p>
-						<a class="btn btn--primary" href={c.href}>
-							<span>{c.button}</span>
-							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-						</a>
+						{c.id === 'download' && !documentReady ? (
+							<span class="btn btn--soon" role="status">Coming soon（近日公開予定）</span>
+						) : (
+							<a class="btn btn--primary" href={c.href}>
+								<span>{c.button}</span>
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+							</a>
+						)}
 					</li>
 				))
 			}
@@ -59,39 +68,20 @@ const cards = [
 
 <style>
 	.cta {
-		padding: 96px 24px 104px;
-		background:
-			radial-gradient(50% 70% at 12% 0%, rgb(122 99 238 / 0.14), transparent 70%),
-			linear-gradient(180deg, #e9ecfb, #f1f2fd);
+		padding: var(--mfg-space) var(--mfg-gutter);
+		background: #fff;
 	}
 
 	.container {
-		max-width: 960px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
-	}
-
-	.heading {
-		text-align: center;
-	}
-
-	.heading__title {
-		margin: 0;
-		font-size: clamp(1.5rem, 3.4vw, 2.1rem);
-		font-weight: 800;
-		line-height: 1.5;
-	}
-
-	.heading__lead {
-		margin: 16px 0 0;
-		font-size: 0.92rem;
-		line-height: 1.9;
 	}
 
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 24px;
-		margin: 48px 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -100,11 +90,10 @@ const cards = [
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 40px 32px 36px;
+		padding: var(--mfg-panel-padding);
 		border-radius: 16px;
-		background: #fff;
+		background: var(--color-surface);
 		text-align: center;
-		box-shadow: 0 20px 40px -28px rgb(52 51 194 / 0.4);
 	}
 
 	.card__icon {
@@ -113,7 +102,7 @@ const cards = [
 		width: 88px;
 		height: 88px;
 		border-radius: 50%;
-		background: #eef0fd;
+		background: #fff;
 		color: var(--color-primary);
 	}
 
@@ -148,6 +137,12 @@ const cards = [
 			border-color 0.2s;
 	}
 
+	.btn--soon {
+		background: #e6e5f5;
+		color: var(--color-gray);
+		cursor: default;
+	}
+
 	.btn--primary {
 		background: linear-gradient(100deg, #3433c2 0%, #7a63ee 50%, #3433c2 100%);
 		background-size: 200% 100%;
@@ -180,23 +175,15 @@ const cards = [
 		font-weight: 700;
 	}
 
-	@media (max-width: 760px) {
-		.cta {
-			padding: 72px 20px 80px;
-		}
-
+	@media (max-width: 800px) {
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
-			margin-top: 36px;
-		}
-
-		.card {
-			padding: 32px 22px 28px;
 		}
 
 		.btn {
 			width: 100%;
 			min-width: 0;
+			padding-inline: 12px;
 		}
 
 		.other {

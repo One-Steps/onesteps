@@ -1,0 +1,123 @@
+---
+import FactoryWindow from './FactoryWindow.astro';
+
+interface Props {
+	office?: boolean;
+}
+
+const { office = false } = Astro.props;
+---
+
+<svg viewBox="0 0 440 490" width="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+	<g transform="translate(440 0) scale(-1 1)"><FactoryWindow /></g>
+	<ellipse cx="226" cy="391" rx="84" ry="9" fill="#d1d9f5" />
+	<ellipse cx="132" cy="437" rx="77" ry="9" fill="#cfd7f5" />
+	<ellipse cx="342" cy="435" rx="74" ry="9" fill="#cfd7f5" />
+
+	<!-- 工程表と稼働状況を表示する大型モニター -->
+	<path d="M212 247h28v139h-28z" fill="#95a5d9" />
+	<path d="M212 249h9v137h-9z" fill="#7c8dc4" />
+	<path d="M170 383h112l12 8H158z" fill="#6170a7" />
+	<rect x="93" y="84" width="266" height="177" rx="11" fill="#343963" />
+	<rect x="101" y="92" width="250" height="158" rx="4" fill="#fff" />
+	<path d="M105 92h242q4 0 4 4v17H101V96q0-4 4-4" fill="#3433c2" />
+	<path d="M114 103h40" stroke="#fff" stroke-width="5" />
+	<path d="M321 103h18" stroke="#aeb5fb" stroke-width="4" stroke-dasharray=".1 7" />
+	<rect x="113" y="125" width="125" height="71" rx="5" fill="#eff2ff" />
+	<path d="M135 125v71m20-71v71m20-71v71m20-71v71m20-71v71" stroke="#d9e0fb" />
+	<g class="schedule" stroke-width="8">
+		<path d="M123 136h36m2 31h36" stroke="#6b6ae3" />
+		<path d="M145 152h38m4 31h38" stroke="#5dc4d1" />
+	</g>
+	<path d="M120 211h67m-67 11h98m-98 11h80" stroke="#d4dbf7" stroke-width="5" />
+	<circle cx="294" cy="159" r="26" stroke="#d5dffc" stroke-width="13" />
+	<circle cx="294" cy="159" r="26" stroke="#6566dc" stroke-width="13" stroke-dasharray="102 164" stroke-linecap="butt" transform="rotate(-90 294 159)" />
+	<circle cx="294" cy="159" r="26" stroke="#5dc4d1" stroke-width="13" stroke-dasharray="33 164" stroke-linecap="butt" transform="rotate(136 294 159)" />
+	<path d="M252 234v-12m13 12v-21m13 21v-16m13 16v-28m13 28v-16m13 16v-24" stroke-width="8" stroke="#a6aff5" />
+	<circle cx="349" cy="97" r="25" fill="#fff" />
+	<circle cx="349" cy="97" r="21" fill="#3433c2" />
+	<path class="check" d="m339 97 7 7 13-15" stroke="white" stroke-width="4" />
+
+	<!-- モニターを指して説明するエンジニア -->
+	<path d="m112 414-4 14h14l6-15m25 2 4 13h13l-3-16" fill="#ffc6a0" />
+	<path d="m107 426 15 1 16 7q3 5-5 5h-29zm49 0 14-1 16 9q3 4-4 4h-29z" fill="#20254c" />
+	<path d="M108 312h45l-9 56-15 52-26-2 10-53z" fill="#2d335b" />
+	<path d="M120 317h49l-3 50 8 52-26 2-14-54z" fill="#414a79" />
+	<path d="M118 230q-21-12-27 12c-3 13 0 30-11 35 31 6 37-10 33-29q-1-8 7-9" fill="#292d51" />
+	<circle cx="115" cy="232" r="6" fill="#6c6ee9" />
+	<path d="M123 232h19v31h-19z" fill="#efaa87" />
+	<path d="M127 223q1-17 19-16l10 7 2 10 4 6-4 2q0 14-10 13l-13-3z" fill="#ffc6a0" />
+	<circle cx="153" cy="224" r="1.5" fill="#282c53" />
+	<path d="M155 236q-4 1-6-2" stroke="#b56753" stroke-width="1.4" />
+	<path d="M146 211q-5 13-14 14-5-5-7 1-1 6 6 7l-5 12c-22-3-25-35-2-44q22-8 35 15-7 1-13-5" fill="#292d51" />
+	<circle cx="129" cy="233" r="2" fill="#fff" />
+	<path d="M123 248q-16 3-21 16l-11 43 16 16 19-32z" fill="#3335aa" />
+	<path d="M121 248q-16 6-13 33l-9 49 41 3 6-12 5 12 24-4-9-59q-4-18-24-20z" fill="#4547cb" />
+	<path d="m122 249 20 5 7 50z" fill="white" />
+	<path d="m120 246 27 58-31-35 8-3-11-4zm23 4 6 54 5-38-6-1 4-5z" fill="#777cee" />
+	<path d="m121 252 14 38 8-37" stroke="#2c3059" stroke-width="2" />
+	<rect x="125" y="287" width="22" height="16" rx="2" fill="#fff" />
+	<path d="M129 293h14m-14 5h8" stroke="#96a2da" stroke-width="2" />
+	<path d="m155 263 36-11 20-29 12 7-14 37-43 22z" fill="#565adb" />
+	<path d="m209 226 3-13 12-14q4-4 5 1l-6 10 7 5-3 8-7 7z" fill="#ffc6a0" />
+	<path d="m207 228 14 7 3-5-14-7z" fill="#fff" />
+	<path d="M109 316h18" stroke="#3433a5" stroke-width="3" />
+
+	<!-- 画面を確認する業務担当者 -->
+	<path d="m302 417-20 12q-3 5 4 5h34l1-16zm58 3-15 10q-5 6 4 6h32l-3-16z" fill="#20254c" />
+	<path d="M310 315h46l-16 59-17 49h-26l12-61z" fill="#393e68" />
+	<path d="M326 319h48l-1 45 9 60h-25l-18-55z" fill="#535e92" />
+	<path d="M353 346h17v23h-17z" fill="#404a7a" />
+	<path d="M353 352h17" stroke="#6975a7" stroke-width="2" />
+	<path d="M326 229h20v24h-20z" fill="#eda581" />
+	<path d="M316 210q-2 10-7 16l5 2q0 14 10 13l18-6 9-21z" fill="#ffc6a0" />
+	<circle cx="319" cy="220" r="1.5" fill="#222b54" />
+	<path d="M317 232q4 1 6-2" stroke="#b96e55" stroke-width="1.4" />
+	<path d="M321 210q10 1 12 14l5-3q6-1 3 6l-4 3 8 8q12-8 11-31z" fill="#262b53" />
+	{office ? (
+		<g>
+			<path d="M314 216q-8-18 9-22 13-10 27 1 13 2 5 22l-14 3-14-14q-4 9-13 10" fill="#262b53" />
+			<path d="M314 216h12v8q-7 5-11 0zm12 3 12 1" stroke="#424b80" stroke-width="2" />
+		</g>
+	) : (
+		<g>
+			<path d="M312 208q1-22 22-22 21 0 24 24z" fill="#fff" stroke="#b6c0e5" stroke-width="1.6" />
+			<path d="M341 189q6 3 7 17m-19-21q7 1 9 13" stroke="#cbd5ef" stroke-width="5" />
+			<path d="m305 209 54 2" stroke="#3433c2" stroke-width="5" />
+		</g>
+	)}
+	<path d="M323 247q-10 0-17 18l-12 24-23-11-7 13q30 25 42 18l22-26z" fill="#7789ce" />
+	<path d="M264 291q-10-5-11-12l-3-11q2-5 6 2l5 6 1-5q3-3 6 9z" fill="#ffc6a0" />
+	<path d="M325 243q-13 4-14 28l-6 60 72-2-8-65q-1-14-24-21l-9 7z" fill="#97a7e6" />
+	<path d="m325 240 10 10-9 11-7-15zm10 10 11-11 13 7-15 16z" fill="#5369b2" />
+	<path d="m334 257-3 68m-16-51h13v13h-13" stroke="#697dc2" stroke-width="2" />
+	<path d="M305 323h72v8h-72z" fill="#657bbf" />
+	<path d="m275 267 35 3 18 40-35-2z" fill="#323860" />
+	<path d="m275 267 19 40 31 2" stroke="#6472a2" stroke-width="3" />
+	<path d="m330 301-13-6-8-9q-6-1-3 6l4 5-13 2q-6 4 5 8l27 5z" fill="#ffc6a0" />
+	<path d="M354 267q-2 19-8 31l-20 1-3 16q28 6 39-3 17-15 7-48" fill="#8396d7" />
+	<path d="m323 298 8 1-3 17-8-1z" fill="#546bb0" />
+	<path d="M354 267h17v6h-17z" fill="#eaf0ff" />
+</svg>
+
+<style>
+	svg { display: block; }
+	@media (prefers-reduced-motion: no-preference) {
+		.schedule {
+			transform-origin: 120px 0;
+			animation: draw 7s ease-in-out infinite;
+		}
+		.check {
+			stroke-dasharray: 36;
+			animation: approve 7s ease-in-out infinite;
+		}
+	}
+	@keyframes draw {
+		0%, 100% { transform: scaleX(.65); }
+		35%, 80% { transform: scaleX(1); }
+	}
+	@keyframes approve {
+		0%, 25%, 100% { stroke-dashoffset: 36; }
+		40%, 85% { stroke-dashoffset: 0; }
+	}
+</style>

@@ -1,0 +1,166 @@
+---
+import { inLp, type LpPage } from '../config/lp-pages';
+
+/**
+ * 製造業向け・オーダーメイドAI開発のLPと同じヘッダー（ロゴ・目次・デモを見る・資料ダウンロード）。
+ * デモギャラリーやお知らせなど、LP の外のページで、そのサービスから来たときに使う。
+ */
+interface Props {
+	lp: LpPage;
+}
+
+const { lp } = Astro.props;
+---
+
+<header class="bar">
+	<a class="logo" href={lp.path} aria-label={`${lp.label}のトップ`}>
+		<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
+	</a>
+	<div class="right">
+		<nav class="nav" aria-label={`${lp.label}の目次`}>
+			<ul>
+				{lp.nav.map((n) => <li><a href={inLp(lp, n.href)}>{n.label}</a></li>)}
+			</ul>
+		</nav>
+		{
+			lp.demos && (
+				<a class="btn btn--light" href={inLp(lp, '#demos')}>
+					<span>デモを見る</span>
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<circle cx="12" cy="12" r="9" />
+						<path d="M10 8v8l6-4z" fill="currentColor" stroke="none" />
+					</svg>
+				</a>
+			)
+		}
+		<a class="btn btn--primary" href={inLp(lp, lp.download)}>
+			<span>資料ダウンロード</span>
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />
+			</svg>
+		</a>
+	</div>
+</header>
+
+<style>
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 64px;
+		padding: 10px 24px;
+		background: #fff;
+		box-shadow: 0 3px 16px rgb(31 33 64 / 0.1);
+	}
+
+	.logo img {
+		width: min(27vw, 132px);
+		height: auto;
+		mix-blend-mode: multiply;
+	}
+
+	.right {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.nav ul {
+		display: flex;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav a {
+		display: block;
+		padding: 8px min(1vw, 16px);
+		border-radius: 8px;
+		font-size: 0.8rem;
+		font-weight: 700;
+		white-space: nowrap;
+		transition: background-color 0.2s;
+	}
+
+	.nav a:hover {
+		background: rgb(52 51 194 / 0.1);
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 44px;
+		padding-inline: min(2.5vw, 16px);
+		border-radius: 12px;
+		font-size: 0.8rem;
+		font-weight: 700;
+		white-space: nowrap;
+		transition: background-color 0.2s;
+	}
+
+	.btn--primary {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	.btn--primary:hover {
+		background: var(--color-primary-dark);
+	}
+
+	.btn--light {
+		background: var(--color-surface);
+		color: var(--color-primary);
+		box-shadow: 0 0 0 1px rgb(52 51 194 / 0.15);
+	}
+
+	/* 幅が足りないときは、目次を 2 行目に移す */
+	@media (max-width: 1000px) {
+		.bar {
+			flex-wrap: wrap;
+			gap: 4px 8px;
+			padding: 8px 12px 4px;
+		}
+
+		.right {
+			display: contents;
+		}
+
+		.logo {
+			margin-right: auto;
+		}
+
+		.nav {
+			order: 1;
+			width: 100%;
+		}
+
+		.nav ul {
+			justify-content: space-evenly;
+		}
+
+		.nav a {
+			padding: 8px 0;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.btn {
+			padding-inline: 2.5vw;
+			font-size: min(3.2vw, 0.8rem);
+		}
+
+		.btn svg {
+			display: none;
+		}
+
+		.nav a {
+			font-size: min(3.15vw, 0.8rem);
+		}
+	}
+</style>

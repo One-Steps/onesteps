@@ -1,0 +1,164 @@
+---
+/**
+ * サービスごとのLP（AI研修・AIコンサルティング・オーダーメイドAI開発・製造業向け）の上部のヘッダー。
+ * ロゴ、サービス名、ページ内の目次、お問い合わせのボタンを並べる。
+ */
+interface Props {
+	/** ロゴの横に出すサービス名 */
+	name: string;
+	/** ページ内の目次。href は各セクションの id（例：#strength） */
+	nav: { label: string; href: string }[];
+	/** お問い合わせボタンの行き先。ページ内にフォームがあれば #contact */
+	contactHref?: string;
+	/** ロゴの行き先。他のページ（デモ・お知らせ）から使うときは、そのサービスのページにする */
+	logoHref?: string;
+}
+
+const { name, nav, contactHref = '#contact', logoHref = '/' } = Astro.props;
+---
+
+<header class="header">
+	<a class="logo" href={logoHref} aria-label={logoHref === '/' ? 'OneStepS トップページ' : `${name}のトップ`}>
+		<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
+	</a>
+	<p class="header__name">{name}</p>
+	<nav class="nav" aria-label="このページの目次">
+		<ul>
+			{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+		</ul>
+	</nav>
+	<a class="header__contact" href={contactHref}>お問い合わせ</a>
+</header>
+
+<style>
+	.header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 16px;
+		padding: 16px 28px;
+		background: #fff;
+	}
+
+	.logo img {
+		width: 148px;
+		height: auto;
+		mix-blend-mode: multiply;
+	}
+
+	/* ロゴの横に、サービス名と、ページ内の目次を並べる */
+	.header__name {
+		margin: 0 0 0 4px;
+		padding-left: 18px;
+		border-left: 1.5px solid #d9dbee;
+		color: var(--color-text);
+		font-size: 0.9rem;
+		font-weight: 800;
+		white-space: nowrap;
+	}
+
+	.nav {
+		margin: 0 0 0 auto;
+	}
+
+	.nav ul {
+		display: flex;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav a {
+		display: block;
+		padding: 8px 12px;
+		border-radius: 8px;
+		color: var(--color-text);
+		font-size: 0.85rem;
+		font-weight: 700;
+		white-space: nowrap;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.nav a:hover {
+		background: var(--color-surface);
+		color: var(--color-primary);
+	}
+
+	.header__contact {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		height: 44px;
+		padding: 0 18px;
+		border: 1.5px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.header__contact:hover {
+		background: var(--color-primary);
+		color: #fff;
+	}
+
+	/* 幅が足りないときは、目次を2行目に移し、横にスクロールして選べるようにする */
+	@media (max-width: 1240px) {
+		.header__contact {
+			margin-left: auto;
+		}
+
+		.nav {
+			order: 3;
+			width: 100%;
+			margin: 12px -28px 0;
+			padding: 0 28px;
+			width: calc(100% + 56px);
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+
+		.nav::-webkit-scrollbar {
+			display: none;
+		}
+
+		.nav a {
+			border: 1px solid #d9dbee;
+			border-radius: 999px;
+			padding: 7px 14px;
+		}
+	}
+
+	@media (max-width: 720px) {
+		/* サービス名は、ヒーローの見出しの上に同じ表記があるので隠す */
+		.header__name {
+			display: none;
+		}
+
+		.header {
+			padding: 12px 16px;
+		}
+
+		.logo img {
+			width: 118px;
+		}
+
+		.header__contact {
+			height: 40px;
+			padding: 0 14px;
+			font-size: 0.78rem;
+		}
+
+		.nav {
+			margin: 10px -16px 0;
+			padding: 0 16px;
+			width: calc(100% + 32px);
+		}
+	}
+</style>

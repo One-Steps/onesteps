@@ -1,6 +1,7 @@
-import { employeeSizes, employeesOptionalTypes, inquiryTypes } from '../../config/contact';
+import { employeeSizes, employeesOptionalTypes, inquiryRecipients, inquirySender, inquiryTypes } from '../../config/contact';
 import { validateContact, type ContactErrors, type ContactInput } from '../contact';
 import { env } from './env';
+import { buildInquiryMail } from './inquiry-mail';
 import { FILES } from './paths';
 import { mutateJson, readJson } from './store';
 import { randomId } from './validators';
@@ -142,47 +143,51 @@ export function formatDateTime(iso: string): string {
 	return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}`;
 }
 
+/** 通知メールの宛先。CONTACT_TO_EMAIL（カンマ区切り）があればそれを、なければ既定の担当者を使う。 */
+export function inquiryRecipientList(): string[] {
+	const fromEnv = (env('CONTACT_TO_EMAIL') ?? '')
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean);
+	return fromEnv.length > 0 ? fromEnv : inquiryRecipients;
+}
+
 /**
- * 受付をメールでも知らせる（任意）。
- * 環境変数 RESEND_API_KEY・CONTACT_TO_EMAIL・CONTACT_FROM_EMAIL が揃っているときだけ送る。
- * 失敗しても、受付自体は成功として扱う。
+ * 受付をメールでも担当者に知らせる（Resend を使用）。
+ * RESEND_API_KEY が未設定のときは送らない。送れなかった場合も、受付自体は成功として扱う
+ * （内容は管理画面の「お問い合わせ」に残っている）。失敗はサーバーのログに出す。
  */
 export async function notifyInquiry(inquiry: Inquiry): Promise<void> {
 	const key = env('RESEND_API_KEY');
-	const to = env('CONTACT_TO_EMAIL');
-	const from = env('CONTACT_FROM_EMAIL');
-	if (!key || !to || !from) return;
+	if (!key) {
+		console.warn(`[contact] RESEND_API_KEY が未設定のため、通知メールを送っていません（受付番号 ${inquiry.id}）。`);
+		return;
+	}
 
-	const text = [
-		'お問い合わせフォームから新しい問い合わせがありました。',
-		'',
-		`受付日時：${formatDateTime(inquiry.createdAt)}`,
-		`お名前：${inquiry.lastName} ${inquiry.firstName}`,
-		`メールアドレス：${inquiry.email}`,
-		`電話番号：${inquiry.phone}`,
-		`会社名：${inquiry.company}`,
-		`部署名：${inquiry.department}`,
-		`従業員数：${inquiry.employeesLabel}`,
-		`お問い合わせ内容：${inquiry.typeLabel}`,
-		'',
-		'【ご相談内容の詳細】',
-		inquiry.message || '（記入なし）',
-	].join('\n');
+	const { subject, text } = buildInquiryMail(inquiry);
+	const payload = JSON.stringify({
+		from: env('CONTACT_FROM_EMAIL') || inquirySender,
+		to: inquiryRecipientList(),
+		reply_to: inquiry.email,
+		subject,
+		text,
+	});
 
-	try {
-		await fetch('https://api.resend.com/emails', {
-			method: 'POST',
-			headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				from,
-				to: to.split(',').map((s) => s.trim()).filter(Boolean),
-				reply_to: inquiry.email,
-				subject: `【お問い合わせ】${inquiry.company} ${inquiry.lastName} ${inquiry.firstName} 様（${inquiry.typeLabel}）`,
-				text,
-			}),
-			signal: AbortSignal.timeout(8000),
-		});
-	} catch {
-		// メールが送れなくても、管理画面には残っているので問題なし
+	// 一時的な失敗（通信エラー・5xx）は、1 回だけやり直す
+	for (let attempt = 1; attempt <= 2; attempt++) {
+		try {
+			const res = await fetch('https://api.resend.com/emails', {
+				method: 'POST',
+				headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+				body: payload,
+				signal: AbortSignal.timeout(6000),
+			});
+			if (res.ok) return;
+			const detail = (await res.text().catch(() => '')).slice(0, 300);
+			console.error(`[contact] 通知メールの送信に失敗しました（受付番号 ${inquiry.id}／HTTP ${res.status}）${detail}`);
+			if (res.status < 500) return;
+		} catch (error) {
+			console.error(`[contact] 通知メールの送信でエラーが起きました（受付番号 ${inquiry.id}／${attempt} 回目）`, error);
+		}
 	}
 }

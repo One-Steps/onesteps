@@ -1,6 +1,16 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
 import LpPartnerCards from '../LpPartnerCards.astro';
+import ManufacturingHeading from '../ManufacturingHeading.astro';
+
+interface Props {
+	variant?: 'development' | 'manufacturing';
+}
+
+const manufacturing = Astro.props.variant === 'manufacturing';
+const title = manufacturing ? '協業・提携' : '提携';
+const lead = manufacturing
+	? 'パートナーとともに、製造現場の課題整理からAIの開発・定着まで支援します。'
+	: '開発から定着まで、パートナーとも進めます。';
 
 /**
  * 提携。記事のリンクは、管理画面（お知らせ）の記事の slug に合わせる。
@@ -10,7 +20,9 @@ const partners = [
 	{
 		tag: '業務提携',
 		name: 'オーイーシー様',
-		text: '公共・民間の幅広い顧客基盤と、現場の業務への理解を持つオーイーシー様と、PoCや本格開発から、社内への定着、研修まで、一貫して支援する提携です。',
+		text: manufacturing
+			? 'オーイーシー様が公共・民間の幅広い分野で培った業務知識と、One StepSのAI開発力を組み合わせ、実証実験から本格導入、現場での活用に向けた研修まで支援します。'
+			: '公共・民間の幅広い顧客基盤と、現場の業務への理解を持つオーイーシー様と、PoCや本格開発から、社内への定着、研修まで、一貫して支援する提携です。',
 		image: '/images/training/oec.webp',
 		imageAlt: 'オーイーシー様の代表と One StepS の代表',
 		href: '/news/dummy-6',
@@ -19,7 +31,9 @@ const partners = [
 	{
 		tag: '業務提携',
 		name: 'ホンダトレーディング様',
-		text: 'AI開発と、自社ツールSellProで、鉄鋼事業部様と協業しています。課題の整理から、現場での活用まで、一緒に進めています。',
+		text: manufacturing
+			? '本田技研工業株式会社の子会社であるホンダトレーディング様と、製造業でのAI活用を推進しています。技術の継承や需要予測など、現場の課題に合わせてAI開発・コンサルティング・研修を共同で提供します。'
+			: 'AI開発と、自社ツールSellProで、鉄鋼事業部様と協業しています。課題の整理から、現場での活用まで、一緒に進めています。',
 		image: '/images/training/honda-trading.webp',
 		imageAlt: 'ホンダトレーディング様のオフィスで、担当の皆様と One StepS のメンバー',
 		href: '/news/dummy-5',
@@ -28,29 +42,25 @@ const partners = [
 ];
 ---
 
-<section class="partners" id="partners" aria-labelledby="partners-heading">
+<section class:list={['partners', { manufacturing }]} id="partners" aria-labelledby="partners-heading">
 	<div class="container">
-		<SectionHeading ghost="PARTNERS" id="partners-heading" title="提携" lead="開発から定着まで、パートナーとも進めます。" />
-		<LpPartnerCards partners={partners} tone="white" />
+		<ManufacturingHeading id="partners-heading" label="Partners" {lead}>{title}</ManufacturingHeading>
+		<LpPartnerCards partners={manufacturing ? partners.toReversed() : partners} tone={manufacturing ? 'white' : 'surface'} />
 	</div>
 </section>
 
 <style>
 	.partners {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 112px;
+		padding: var(--mfg-space) var(--mfg-gutter);
+		background: #fff;
+	}
+
+	.manufacturing {
 		background: var(--color-surface);
 	}
 
 	.container {
-		max-width: 1040px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
-	}
-
-	@media (max-width: 800px) {
-		.partners {
-			padding: 64px 20px 76px;
-		}
 	}
 </style>

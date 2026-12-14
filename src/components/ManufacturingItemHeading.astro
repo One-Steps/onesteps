@@ -1,0 +1,84 @@
+---
+interface Props {
+	no: string;
+	label: string;
+	title: string;
+	lead?: string;
+	problem?: string;
+}
+
+const { no, label, title, lead, problem } = Astro.props;
+---
+
+<header>
+	<p class="label"><span>{no}</span>{label}</p>
+	<h3>{title}</h3>
+	{lead && <p class="lead">{lead}</p>}
+	{problem && <p class="problem"><span>課題</span>{problem}</p>}
+</header>
+
+<style>
+	.label {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0;
+		color: var(--color-gray);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+	}
+
+	.label span {
+		color: var(--color-primary);
+		font-size: 0.9rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+	}
+
+	h3 {
+		margin: 12px 0 0;
+		font-size: clamp(1.25rem, 2.05vw, 1.65rem);
+		font-weight: 800;
+		line-height: 1.45;
+		text-wrap: balance;
+		word-break: auto-phrase;
+	}
+
+	.lead {
+		margin: 16px 0 0;
+		font-weight: 700;
+		line-height: 1.7;
+	}
+
+	.problem {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin: 20px 0 0;
+		padding: 16px;
+		border-radius: 12px;
+		background: #fff;
+		font-size: 0.88rem;
+		line-height: 1.9;
+	}
+
+	.problem span {
+		flex: none;
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--color-primary);
+		color: #fff;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	@media (max-width: 520px) {
+		.problem {
+			flex-direction: column;
+			gap: 8px;
+			padding: 14px;
+		}
+	}
+</style>

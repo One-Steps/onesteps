@@ -1,6 +1,7 @@
 ---
 import ContactForm from './ContactForm.astro';
 import SectionHeading from './training/SectionHeading.astro';
+import { documentByType } from '../config/contact';
 
 /**
  * サービスごとのLP（AI研修・AIコンサルティングなど）の最後に置く、
@@ -36,6 +37,9 @@ const {
 	cautionText = 'お預かりした個人情報は、ご相談への対応と資料のご案内にのみ利用します。',
 } = Astro.props;
 
+/** 資料ができるまでは、「資料ダウンロード」のタブに Coming soon を出す（config/contact.ts の documents に href を入れると、フォームが出る） */
+const documentReady = (documentByType[downloadType]?.href ?? '') !== '';
+
 /** タブごとの文言。最初に表示するのは「資料ダウンロード」（スクリプトが切り替える） */
 const copy = {
 	download: {
@@ -55,7 +59,7 @@ const copy = {
 } as const;
 ---
 
-<section class="apply" id="contact" aria-labelledby="apply-heading" data-copy={JSON.stringify(copy)}>
+<section class="apply" id="contact" aria-labelledby="apply-heading" data-copy={JSON.stringify(copy)} data-doc-ready={String(documentReady)} data-soon={documentReady ? undefined : ''}>
 	<!-- 「資料ダウンロード」ボタンの行き先（同じ場所に着く） -->
 	<span class="anchor" id="download"></span>
 
@@ -69,6 +73,15 @@ const copy = {
 
 		<div id="apply-panel" role="tabpanel" aria-labelledby="tab-download">
 			<p class="hint" id="apply-hint">{copy.download.hint}</p>
+
+			<div class="soon" role="status">
+				<span class="soon__icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path><path d="M4 5.5V21.5M9 3v7l2.5-1.5L14 10V3"></path></svg>
+				</span>
+				<p class="soon__title">Coming soon</p>
+				<p class="soon__text">資料は現在準備中です。公開までしばらくお待ちください。<br />ご相談・ご質問は、お問い合わせからお送りください。</p>
+				<a class="soon__btn" href="#contact">お問い合わせはこちら</a>
+			</div>
 
 			<ContactForm
 				fixedType={copy.download.type}
@@ -170,6 +183,8 @@ const copy = {
 				done.hidden = true;
 				form.hidden = false;
 			}
+			// 資料がまだ無いあいだは、「資料ダウンロード」のタブにフォームを出さず、Coming soon を見せる
+			section.toggleAttribute('data-soon', section.dataset.docReady === 'false' && kind === 'download');
 		};
 
 		const current = (): Kind => (tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.kind as Kind) ?? 'download';
@@ -209,6 +224,60 @@ const copy = {
 </script>
 
 <style>
+	/* ---------- 資料の準備中（Coming soon） ---------- */
+	.soon {
+		display: none;
+	}
+	.apply[data-soon] .soon {
+		display: grid;
+		justify-items: center;
+		gap: 12px;
+		margin-top: 20px;
+		padding: 48px 24px;
+		border: 1px solid rgb(255 255 255 / 0.28);
+		border-radius: 20px;
+		background: rgb(255 255 255 / 0.1);
+		text-align: center;
+	}
+	.apply[data-soon] #apply-hint,
+	.apply[data-soon] :global(#contact-form),
+	.apply[data-soon] :global(#contact-done),
+	.apply[data-soon] :global(#contact-alert) {
+		display: none;
+	}
+	.soon__icon {
+		display: grid;
+		place-items: center;
+		width: 60px;
+		height: 60px;
+		border-radius: 18px;
+		background: rgb(255 255 255 / 0.16);
+	}
+	.soon__title {
+		margin: 4px 0 0;
+		font-size: 1.6rem;
+		font-weight: 800;
+	}
+	.soon__text {
+		margin: 0;
+		font-size: 0.9rem;
+		line-height: 1.9;
+		opacity: 0.9;
+	}
+	.soon__btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		margin-top: 8px;
+		padding: 0 28px;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--color-primary);
+		font-size: 0.9rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
 	.apply {
 		position: relative;
 		overflow: hidden;

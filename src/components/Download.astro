@@ -2,7 +2,9 @@
 import { getPublicDownloads } from '../lib/cms/downloads';
 import { getSettings } from '../lib/cms/settings';
 
-const [downloads, settings] = await Promise.all([getPublicDownloads(), getSettings()]);
+const [publicDownloads, settings] = await Promise.all([getPublicDownloads(), getSettings()]);
+// 資料が 1 件もないときは、空にせず「Coming soon」を 1 枚出す（資料を公開すると、その資料が出る）
+const downloads = publicDownloads.length > 0 ? publicDownloads : [{ id: 'coming-soon', status: 'comingSoon' as const, title: '', description: '', image: '', href: '' }];
 /** 外部サイトやアップロードした資料は、新しいタブで開く。 */
 const opensInNewTab = (href: string) => /^https?:\/\//.test(href) || href.startsWith('/uploads/');
 ---

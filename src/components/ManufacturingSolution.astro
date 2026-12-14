@@ -1,12 +1,14 @@
 ---
 /**
- * 製造業LP「SOLUTION」セクション。
+ * 製造業LP・AI開発LPのソリューション。指定がなければ製造業向けの内容を表示する。
  * 画像・デモ画面は `image` にパスを入れるだけで差し替わる（未設定のときは仮の枠を表示）。
  *   例）image: '/images/manufacturing/drawing.jpg'
  * デモ画面ページができたら、cta.href をそのページに変える。
  * 「関連するデモ」は src/config/demos.ts の solutions から自動で並ぶ (デモ側に、このソリューションの id を書く)。
  */
-import { demosForSolution, type ManufacturingSolutionId } from '../config/demos';
+import { demosForSolution, type Demo, type ManufacturingSolutionId } from '../config/demos';
+import ManufacturingHeading from './ManufacturingHeading.astro';
+import ManufacturingItemHeading from './ManufacturingItemHeading.astro';
 
 interface Feature {
 	label?: string;
@@ -14,7 +16,7 @@ interface Feature {
 }
 
 interface Solution {
-	id: ManufacturingSolutionId;
+	id: string;
 	no: string;
 	en: string;
 	title: string;
@@ -32,9 +34,15 @@ interface Solution {
 	caption?: string;
 	image?: string;
 	imageAlt?: string;
+	related?: Demo[];
 }
 
-const solutions: Solution[] = [
+interface Props {
+	lead?: string;
+	items?: Solution[];
+}
+
+const manufacturingSolutions: (Solution & { id: ManufacturingSolutionId })[] = [
 	{
 		id: 'drawing-agent',
 		no: '01',
@@ -126,34 +134,24 @@ const solutions: Solution[] = [
 		imageAlt: '答えられなかった質問を AI がまとめ、困っていたことと足すべき情報を書き出したデモ画面',
 	},
 ];
+
+const { lead, items } = Astro.props;
+const solutions: Solution[] = items ?? manufacturingSolutions.map((s) => ({
+	...s,
+	related: demosForSolution(s.id),
+}));
 ---
 
 <section class="solution" id="solution" aria-labelledby="solution-heading">
 	<div class="container">
-		<header class="heading">
-			<p class="heading__en">
-				<span class="heading__main" id="solution-heading">Solution</span>
-			</p>
-			<p class="heading__ja">／ ソリューション</p>
-		</header>
+		<ManufacturingHeading id="solution-heading" label="Solution" {lead}>ソリューション</ManufacturingHeading>
 
 		<ol class="list">
 			{
 				solutions.map((s) => (
 					<li class="row" id={s.id}>
+						<ManufacturingItemHeading no={s.no} label={s.en} title={s.title} lead={s.lead} problem={s.problem} />
 						<div class="row__text">
-							<p class="no">{s.no}</p>
-							<p class="en">{s.en}</p>
-							<h3 class="title">{s.title}</h3>
-							<p class="lead">{s.lead}</p>
-
-							{s.problem && (
-								<p class="problem">
-									<span class="problem__tag">課題</span>
-									<span>{s.problem}</span>
-								</p>
-							)}
-
 							{s.intro && (
 								<div class="intro">
 									{s.intro.map((p) => (
@@ -190,13 +188,23 @@ const solutions: Solution[] = [
 							</div>
 
 							{s.caption && <p class="caption">{s.caption}</p>}
+						</div>
 
-							{/* このソリューションの実例のデモ (src/config/demos.ts の solutions で決まる) */}
-							{demosForSolution(s.id).length > 0 && (
+						<div class="row__examples">
+							<div class="row__media">
+								{s.image ? (
+									<img src={s.image} alt={s.imageAlt ?? s.title} width="1440" height="900" loading="lazy" decoding="async" />
+								) : (
+									<div class="placeholder" role="img" aria-label={`${s.title}のデモ画面（準備中）`}>
+										<span>画像・デモ画面 準備中</span>
+									</div>
+								)}
+							</div>
+							{s.related && s.related.length > 0 && (
 								<div class="related">
 									<p class="related__label">関連するデモ</p>
 									<ul class="related__list">
-										{demosForSolution(s.id).map((d) => (
+										{s.related.map((d) => (
 											<li>
 												<a href={`/demos/${d.slug}`}>
 													<img src={d.thumbnail} alt="" width="1440" height="900" loading="lazy" decoding="async" />
@@ -209,15 +217,6 @@ const solutions: Solution[] = [
 							)}
 						</div>
 
-						<div class="row__media">
-							{s.image ? (
-								<img src={s.image} alt={s.imageAlt ?? s.title} width="1440" height="900" loading="lazy" decoding="async" />
-							) : (
-								<div class="placeholder" role="img" aria-label={`${s.title}のデモ画面（準備中）`}>
-									<span>画像・デモ画面 準備中</span>
-								</div>
-							)}
-						</div>
 					</li>
 				))
 			}
@@ -227,44 +226,19 @@ const solutions: Solution[] = [
 
 <style>
 	.solution {
-		padding: 104px 24px 120px;
+		padding: var(--mfg-space) var(--mfg-gutter);
 		background: #fff;
 	}
 
 	.container {
-		max-width: 1120px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
-	}
-
-	/* ---------- 見出し ---------- */
-	.heading {
-		display: flex;
-		align-items: flex-end;
-		gap: 14px;
-		margin-bottom: 56px;
-	}
-
-	.heading__en {
-		margin: 0;
-		line-height: 1;
-	}
-
-	.heading__main {
-		display: block;
-		color: var(--color-text);
-		font-size: clamp(2.6rem, 6vw, 4rem);
-		font-weight: 800;
-		letter-spacing: 0.01em;
-	}
-
-	.heading__ja {
-		margin: 0 0 8px;
-		color: var(--color-gray);
-		font-size: 0.8rem;
 	}
 
 	/* ---------- 各ソリューション ---------- */
 	.list {
+		display: grid;
+		gap: 28px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -272,76 +246,18 @@ const solutions: Solution[] = [
 
 	.row {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: 72px;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		column-gap: 36px;
 		align-items: start;
-		padding: 72px 0;
-		border-top: 1px solid rgb(31 33 64 / 0.14);
+		padding: var(--mfg-panel-padding);
+		border-radius: 16px;
+		background: var(--color-surface);
 		scroll-margin-top: 24px;
 	}
 
-	.row:last-child {
-		padding-bottom: 0;
-	}
-
-	/* 偶数番目は、画像を左・文章を右に入れ替える */
-	.row:nth-child(even) .row__media {
-		order: -1;
-	}
-
-	.no {
-		margin: 0 0 14px;
-		color: var(--color-primary);
-		font-size: 0.85rem;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-	}
-
-	.en {
-		margin: 0 0 10px;
-		color: var(--color-gray);
-		font-size: 0.7rem;
-		font-weight: 600;
-		letter-spacing: 0.14em;
-	}
-
-	.title {
-		margin: 0;
-		font-size: clamp(1.7rem, 3vw, 2.4rem);
-		font-weight: 800;
-		line-height: 1.35;
-		letter-spacing: 0.01em;
-	}
-
-	.lead {
-		margin: 22px 0 0;
-		font-size: 1.05rem;
-		font-weight: 800;
-		line-height: 1.7;
-	}
-
-	/* 課題 */
-	.problem {
-		display: flex;
-		gap: 14px;
-		align-items: baseline;
-		margin: 24px 0 0;
-		padding: 16px 18px;
-		border-radius: 12px;
-		background: var(--color-surface);
-		font-size: 0.85rem;
-		line-height: 1.9;
-	}
-
-	.problem__tag {
-		flex: none;
-		padding: 2px 10px;
-		border-radius: 999px;
-		background: var(--color-primary);
-		color: #fff;
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
+	.row__examples {
+		grid-area: 1 / 2 / 3 / 3;
 	}
 
 	.intro {
@@ -530,31 +446,19 @@ const solutions: Solution[] = [
 		letter-spacing: 0.08em;
 	}
 
-	@media (max-width: 900px) {
-		.row {
-			gap: 40px;
-		}
-	}
-
 	@media (max-width: 800px) {
-		.solution {
-			padding: 72px 20px 80px;
-		}
-
-		.heading {
-			margin-bottom: 32px;
-		}
-
 		.row {
-			grid-template-columns: 1fr;
-			gap: 28px;
-			padding: 48px 0;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto;
 		}
 
-		/* スマホでは画像を先に見せ、左右の入れ替えはしない */
-		.row__media,
-		.row:nth-child(even) .row__media {
-			order: -1;
+		.row__examples {
+			display: contents;
+		}
+
+		.row__media {
+			grid-row: 2;
+			margin-top: 20px;
 		}
 	}
 </style>

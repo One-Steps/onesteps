@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
+import LpOrigin from '../components/LpOrigin.astro';
+import LpHeader from '../components/LpHeader.astro';
+import { getLpPage } from '../config/lp-pages';
 import TrainingSteps from '../components/training/TrainingSteps.astro';
 import TrainingTools from '../components/training/TrainingTools.astro';
 import TrainingStrength from '../components/training/TrainingStrength.astro';
@@ -12,6 +15,8 @@ import { tools } from '../components/training/tools';
 
 // お問い合わせフォームの結果（?contact=）を読むため、リクエストのたびに作る
 export const prerender = false;
+
+const { nav } = getLpPage('/ai-for-training');
 ---
 
 <Base
@@ -19,12 +24,7 @@ export const prerender = false;
 	description="「AIを学ぶ」から、「自社の業務のAIをつくる」へ。部署や会社の業務を題材に、AIプロジェクトの名前をつけ、AIエージェントをつくる研修です。"
 >
 	<div class="top">
-		<header class="header">
-			<a class="logo" href="/" aria-label="OneStepS トップページ">
-				<img src="/images/oslogo.png" alt="OneStepS" width="900" height="240" />
-			</a>
-			<a class="header__contact" href="#contact">お問い合わせ</a>
-		</header>
+		<LpHeader name="One StepS AI研修" nav={nav} />
 
 		<section class="hero" aria-labelledby="training-heading">
 			<div class="hero__inner">
@@ -77,47 +77,13 @@ export const prerender = false;
 		interests={['進め方', '助成金', '協業・提携', 'その他']}
 		messagePlaceholder="AI研修で実現したいこと、気になっていることなど、わかる範囲でご記入ください。"
 	/>
+	<LpOrigin />
 	<Footer />
 </Base>
 
 <style>
 	.top {
 		background: #fff;
-	}
-
-	.header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 16px 28px;
-		background: #fff;
-	}
-
-	.logo img {
-		width: 148px;
-		height: auto;
-		mix-blend-mode: multiply;
-	}
-
-	.header__contact {
-		display: inline-flex;
-		align-items: center;
-		height: 44px;
-		padding: 0 18px;
-		border: 1.5px solid var(--color-primary);
-		border-radius: 999px;
-		color: var(--color-primary);
-		font-size: 0.85rem;
-		font-weight: 700;
-		transition:
-			background-color 0.2s,
-			color 0.2s;
-	}
-
-	.header__contact:hover {
-		background: var(--color-primary);
-		color: #fff;
 	}
 
 	.hero {
@@ -283,20 +249,6 @@ export const prerender = false;
 	}
 
 	@media (max-width: 720px) {
-		.header {
-			padding: 12px 16px;
-		}
-
-		.logo img {
-			width: 118px;
-		}
-
-		.header__contact {
-			height: 40px;
-			padding: 0 14px;
-			font-size: 0.78rem;
-		}
-
 		.hero {
 			padding: 56px 20px 64px;
 		}

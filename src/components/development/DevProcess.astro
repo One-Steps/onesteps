@@ -1,5 +1,5 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import SectionHeading from '../ManufacturingHeading.astro';
 
 /** 開発の進め方。番号は使わず、矢印でつなぐ。 */
 const steps = [
@@ -38,7 +38,7 @@ const steps = [
 
 <section class="process" id="process" aria-labelledby="process-heading">
 	<div class="container">
-		<SectionHeading ghost="PROCESS" id="process-heading" title="開発の進め方" lead="決めてから、小さく試し、確かめて、つくる。" />
+		<SectionHeading label="Process" id="process-heading" lead="決めてから、小さく試し、確かめて、つくる。">開発の進め方</SectionHeading>
 
 		<ol class="list">
 			{
@@ -63,12 +63,12 @@ const steps = [
 	.process {
 		position: relative;
 		overflow: hidden;
-		padding: 88px 24px 112px;
+		padding: var(--mfg-space) var(--mfg-gutter);
 		background: var(--color-surface);
 	}
 
 	.container {
-		max-width: 1120px;
+		max-width: var(--mfg-width);
 		margin: 0 auto;
 	}
 
@@ -160,10 +160,6 @@ const steps = [
 	}
 
 	@media (max-width: 720px) {
-		.process {
-			padding: 64px 20px 76px;
-		}
-
 		.list {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 30px;
