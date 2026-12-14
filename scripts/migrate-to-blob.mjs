@@ -20,8 +20,11 @@ const force = flag('force');
 const withInquiries = flag('with-inquiries');
 const dir = resolve(option('dir') ?? './data');
 
-if (!dryRun && !process.env.BLOB_READ_WRITE_TOKEN) {
-	console.error('BLOB_READ_WRITE_TOKEN が設定されていません。Vercel の Storage → Blob → .env.local の値を指定してください。');
+const hasCredentials = process.env.BLOB_READ_WRITE_TOKEN || (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN);
+if (!dryRun && !hasCredentials) {
+	console.error(
+		'Blob の認証情報がありません。BLOB_READ_WRITE_TOKEN を指定するか、`vercel link` と `vercel env pull` で BLOB_STORE_ID と VERCEL_OIDC_TOKEN を用意してください。',
+	);
 	process.exit(1);
 }
 
@@ -95,6 +98,8 @@ for (const [file, pathname] of jobs) {
 			contentType,
 			addRandomSuffix: false,
 			allowOverwrite: force,
+			// 認証は読み書きトークンを優先する（なければ環境変数・OIDC から自動で選ばれる）
+			...(process.env.BLOB_READ_WRITE_TOKEN ? { token: process.env.BLOB_READ_WRITE_TOKEN } : {}),
 		});
 		console.log(`  送信: ${pathname}`);
 		sent++;
