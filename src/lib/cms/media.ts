@@ -1,13 +1,15 @@
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import sharp from 'sharp';
-import { FILES, UPLOAD_DIR, UPLOAD_URL_PREFIX } from './paths';
+import { FILES, UPLOAD_URL_PREFIX } from './paths';
+import { storage } from './storage';
 import { mutateJson, readJson } from './store';
 import type { DownloadItem, MediaItem, NewsPost } from './types';
 import { randomId } from './validators';
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 export const MAX_FILE_BYTES = 30 * 1024 * 1024;
+/** ブラウザから直接送る一時ファイルの場所（tmp/<uuid>/<ファイル名>）。大きなファイルを Vercel Blob へ送るときに使う。 */
+export const TEMP_UPLOAD_PATTERN = /^tmp\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/\\]{1,200}$/;
+
 /** 画像は長辺がこれを超えたら縮小して保存する（表示が速くなる）。 */
 const MAX_IMAGE_EDGE = 2400;
 
@@ -137,24 +139,19 @@ export async function saveUpload(file: File): Promise<UploadResult> {
 	}
 
 	const relFile = `${dir}/${stem}.${storedExt}`;
-	const absFile = resolveUpload(relFile);
-	if (!absFile) return { ok: false, error: `${originalName}: 保存先を決められませんでした。` };
-	await fs.mkdir(path.dirname(absFile), { recursive: true });
-	await fs.writeFile(absFile, output);
+	const files = storage();
+	await files.writeFile(relFile, output, mime);
 
 	let thumb = '';
 	if (kind === 'image') {
 		const relThumb = `_thumbs/${dir}/${stem}.webp`;
-		const absThumb = resolveUpload(relThumb);
-		if (absThumb) {
-			await fs.mkdir(path.dirname(absThumb), { recursive: true });
-			await sharp(input)
-				.rotate()
-				.resize({ width: 480, height: 360, fit: 'cover' })
-				.webp({ quality: 72 })
-				.toFile(absThumb);
-			thumb = UPLOAD_URL_PREFIX + relThumb;
-		}
+		const thumbData = await sharp(input)
+			.rotate()
+			.resize({ width: 480, height: 360, fit: 'cover' })
+			.webp({ quality: 72 })
+			.toBuffer();
+		await files.writeFile(relThumb, thumbData, 'image/webp');
+		thumb = UPLOAD_URL_PREFIX + relThumb;
 	}
 
 	const item: MediaItem = {
@@ -195,8 +192,7 @@ export async function deleteMedia(id: string): Promise<boolean> {
 	if (!removed) return false;
 	const targets = [removed.file, removed.thumb ? removed.thumb.slice(UPLOAD_URL_PREFIX.length) : ''];
 	for (const rel of targets) {
-		const abs = rel ? resolveUpload(rel) : null;
-		if (abs) await fs.rm(abs, { force: true });
+		if (rel) await storage().removeFile(rel);
 	}
 	return true;
 }
@@ -211,13 +207,6 @@ export function findUsage(media: MediaItem, posts: NewsPost[], downloads: Downlo
 		if (d.image === media.url || d.href === media.url) used.push(`資料：${d.title || '(近日公開予定)'}`);
 	}
 	return used;
-}
-
-/** UPLOAD_DIR の外に出られないようにパスを解決する。 */
-export function resolveUpload(relative: string): string | null {
-	if (!relative || relative.includes('\0')) return null;
-	const abs = path.resolve(UPLOAD_DIR, relative);
-	return abs.startsWith(UPLOAD_DIR + path.sep) ? abs : null;
 }
 
 export const CONTENT_TYPES: Record<string, string> = {

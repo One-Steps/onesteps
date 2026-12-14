@@ -1,8 +1,7 @@
 import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import { env } from './env';
 import { FILES } from './paths';
+import { storage } from './storage';
 import { mutateJson, readJson } from './store';
 
 export const SESSION_COOKIE = 'kanri_session';
@@ -84,14 +83,19 @@ async function getSecret(): Promise<Buffer> {
 		cachedSecret = Buffer.from(configured);
 		return cachedSecret;
 	}
-	try {
-		cachedSecret = Buffer.from((await fs.readFile(FILES.secret, 'utf8')).trim(), 'hex');
-	} catch {
-		cachedSecret = randomBytes(32);
-		await fs.mkdir(path.dirname(FILES.secret), { recursive: true });
-		await fs.writeFile(FILES.secret, cachedSecret.toString('hex'), { mode: 0o600 });
+	// 環境変数がないときは、保存先に自動作成した鍵を使う（なければ作る）
+	const backend = storage();
+	for (let attempt = 0; attempt < 5; attempt++) {
+		const existing = await backend.readText('secret.key');
+		const hex = existing?.text.trim();
+		if (hex && /^[0-9a-f]{64}$/.test(hex)) {
+			cachedSecret = Buffer.from(hex, 'hex');
+			return cachedSecret;
+		}
+		// 他のサーバーが同時に作った場合は 'conflict' になるので、読み直してそれを使う
+		await backend.writeText('secret.key', randomBytes(32).toString('hex'), existing ? existing.version : null);
 	}
-	return cachedSecret;
+	throw new Error('セッション用の鍵を準備できませんでした。ADMIN_SESSION_SECRET を設定してください。');
 }
 
 async function sign(payload: string): Promise<string> {

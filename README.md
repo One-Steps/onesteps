@@ -1,6 +1,6 @@
 # One StepS コーポレートサイト
 
-One StepS のコーポレートサイトと LP です。Astro 7 のサーバー実行 (`@astrojs/node`) で動き、管理画面 (`/kanri`) からお知らせ・資料・出展情報を編集できます。
+One StepS のコーポレートサイトと LP です。Astro 7 のサーバー実行で動き (自前サーバーは `@astrojs/node`、Vercel は `@astrojs/vercel` を自動で切り替え)、管理画面 (`/kanri`) からお知らせ・資料・出展情報を編集できます。
 デモギャラリー (`/demos`) では、各デモの画面を写したガイドツアー (画面の写し + 吹き出し + 「次へ」) を見られます。
 
 ## 自分の PC で動かす
@@ -19,6 +19,40 @@ npm run dev                # http://localhost:4321
 - URL の末尾に `/` を付けると 404 になります (`trailingSlash: 'never'`)。`/demos` のように開いてください。
 
 本番と同じ形で確かめるときは、`npm run build` → `node dist/server/entry.mjs` (または `npm run preview`) で起動します。
+
+## Vercel に公開する
+
+公開先は `https://onesteps.co.jp` です。`astro.config.mjs` は、Vercel でビルドされるとき (`VERCEL` が設定されているとき) だけ Vercel 用アダプターに切り替わります。
+
+Vercel の関数はファイルを保存しても残らないため、管理画面のデータ (お知らせ・資料・実績・お問い合わせ・アップロード画像) は **Vercel Blob (非公開)** に保存します。`BLOB_READ_WRITE_TOKEN` があると自動で切り替わり、なければ従来どおり `data/` に保存します (`src/lib/cms/storage.ts`)。
+
+1. Vercel でこのリポジトリを Import する (Framework は Astro、そのままで可)。
+2. Storage → **Blob** を作成する。**Access は Private** にし、リージョンは日本 (Tokyo) を選び、このプロジェクトに接続する (`BLOB_READ_WRITE_TOKEN` が自動で入る)。
+3. Settings → Environment Variables に次を入れる。
+
+   | 名前 | 内容 |
+   | --- | --- |
+   | `ADMIN_PASSWORD` | 管理画面の初期パスワード (10 文字以上) |
+   | `ADMIN_SESSION_SECRET` | ログインの署名用の長いランダム文字列 (`openssl rand -hex 32`) |
+   | `RESEND_API_KEY` | お問い合わせメールの送信用 |
+   | `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL` | 任意。宛先・差出人を変えるとき |
+
+4. Settings → Functions の Function Region を日本 (Tokyo `hnd1`) にする。
+5. いまの `data/` の内容を Blob へ移す (任意)。Vercel の Storage → Blob → `.env.local` タブの `BLOB_READ_WRITE_TOKEN` を使う。
+
+   ```sh
+   BLOB_READ_WRITE_TOKEN=... npm run data:migrate -- --dry-run   # 送る内容の確認だけ
+   BLOB_READ_WRITE_TOKEN=... npm run data:migrate                # 実行 (本番にすでにあるものは上書きしない)
+   ```
+
+   パスワード (`auth.json`)・署名の鍵・お問い合わせ履歴は移しません (お問い合わせ履歴は `--with-inquiries` で移せます)。
+
+仕組みの注意:
+
+- 画像・資料は `/uploads/...` で配信します。非公開の Blob から関数が読み出して返し、CDN に長く保存させます。
+- Vercel の関数は 1 回のリクエストが 4.5MB までです。大きなファイルはブラウザから Blob へ直接送り、サーバーで中身を確かめて取り込みます (管理画面が自動で切り替えます)。
+- 複数のサーバーが同時に動くため、保存は「読んだ時点の版」を添えて行い、他で先に更新されていたら読み直してやり直します。
+- お問い合わせの連続送信を防ぐ回数制限と、ログインの試行制限は、サーバーごとの記憶です (Vercel では複数のサーバーに分かれるため、厳密な上限にはなりません)。
 
 ## 動作確認のポイント
 
@@ -120,4 +154,6 @@ public/tours/             取り込んだ画面の写し (WebP)
 scripts/import-tour.mjs   ツアーの取り込み (確かめる中身は import-tour-check.mjs)
 src/components/ManufacturingSolution.astro  製造業LP の SOLUTION (画像は public/images/manufacturing/)
 src/pages/kanri/          管理画面
+src/lib/cms/storage.ts    保存先 (開発は data/、Vercel は Blob) の切り替え
+scripts/migrate-to-blob.mjs  data/ を Vercel Blob へ移す
 ```

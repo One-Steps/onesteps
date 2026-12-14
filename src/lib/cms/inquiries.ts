@@ -102,10 +102,15 @@ export async function createInquiry(input: ContactInput): Promise<CreateResult> 
 		createdAt: now,
 		updatedAt: now,
 	};
-	await mutateJson<Inquiry[]>(FILES.inquiries, () => [], (current) => ({
-		next: [inquiry, ...current].slice(0, MAX_STORED),
-		result: undefined,
-	}));
+	try {
+		await mutateJson<Inquiry[]>(FILES.inquiries, () => [], (current) => ({
+			next: [inquiry, ...current].slice(0, MAX_STORED),
+			result: undefined,
+		}));
+	} catch (error) {
+		// 保存先に一時的な問題があっても、メール通知は送れるようにして問い合わせを取りこぼさない
+		console.error('[inquiry] 保存に失敗しました（メール通知は続行します）', error);
+	}
 	return { ok: true, inquiry };
 }
 

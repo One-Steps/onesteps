@@ -8,6 +8,7 @@ import { listMedia } from '../../lib/cms/media';
 import { countNewInquiries } from '../../lib/cms/inquiries';
 import { isUsingInitialPassword } from '../../lib/cms/auth';
 import { DATA_DIR } from '../../lib/cms/paths';
+import { storage } from '../../lib/cms/storage';
 import { exhibitionPhase, formatBytes, formatNewsDate, postState, todayJst } from '../../lib/cms/types';
 
 export const prerender = false;
@@ -125,7 +126,9 @@ const stateLabel = { live: '公開中', scheduled: '予約中', draft: '下書�
 						<dt>カテゴリ</dt>
 						<dd>{categories.length}件（<a href="/kanri/categories">管理</a>）</dd>
 						<dt>データ保存先</dt>
-						<dd><code class="url">{DATA_DIR}</code></dd>
+						<dd>
+							{storage().kind === 'blob' ? 'Vercel Blob（非公開）' : storage().kind === 'unconfigured' ? '未接続（Vercel の Storage で Blob を接続してください）' : <code class="url">{DATA_DIR}</code>}
+						</dd>
 						<dt>バックアップ</dt>
 						<dd><a href="/kanri/export.json">内容を書き出す（JSON）</a></dd>
 					</dl>
