@@ -1,0 +1,72 @@
+---
+import { tools } from './training/tools';
+
+interface Props {
+	defaultType?: string;
+}
+
+const { defaultType } = Astro.props;
+const interest = Astro.url.searchParams.get('interest');
+const interests = {
+	'ai-development': ['開発したいAIの相談', '業務のどこをAIに任せるかの整理', '情報の取り扱い・セキュリティ', 'PMO・推進体制', 'その他'],
+	'ai-consulting': ['AI活用の進め方・旗振り', '業務プロセスの見直し', 'データ基盤の整備', '効果測定・費用対効果', 'その他'],
+	'ai-training': ['進め方', '助成金', '協業・提携', 'その他'],
+};
+const sizes = ['10名未満', '10〜30名', '31〜50名', '51〜100名', '101名以上', 'まだ決まっていない'];
+---
+
+{Object.entries(interests).map(([type, options]) => (
+	<fieldset data-service-type={type} disabled={type !== defaultType} hidden={type !== defaultType}>
+		{type === 'ai-training' && (
+			<>
+				<label for="participants">参加人数の目安 <small>任意</small></label>
+				<select id="participants" name="participants">
+					<option value="">選択してください</option>
+					{sizes.map((size) => <option value={size}>{size}</option>)}
+				</select>
+				<fieldset>
+					<legend>ご利用中のAIツール <small>任意・複数選択可</small></legend>
+					<div>
+						{[...tools.map((tool) => tool.name), 'その他'].map((name) => (
+							<label><input type="checkbox" name="tools" value={name} />{name}</label>
+						))}
+					</div>
+				</fieldset>
+			</>
+		)}
+		<fieldset>
+			<legend>ご関心 <small>任意・複数選択可</small></legend>
+			<div>
+				{options.map((item) => (
+					<label><input type="checkbox" name="interests" value={item} checked={type === defaultType && item === interest} />{item}</label>
+				))}
+			</div>
+		</fieldset>
+	</fieldset>
+))}
+
+<script>
+	const type = document.querySelector<HTMLSelectElement>('#c-type');
+	if (type) {
+		const groups = document.querySelectorAll<HTMLFieldSetElement>('[data-service-type]');
+		const sync = () => {
+			for (const group of groups) {
+				group.hidden = group.disabled = group.dataset.serviceType !== type.value;
+			}
+		};
+		type.addEventListener('change', sync);
+		sync();
+	}
+</script>
+
+<style>
+	fieldset { padding: 0; margin: 0; min-width: 0; border: 0; font-size: .85rem; font-weight: 700; }
+	fieldset + fieldset, select + fieldset { margin-top: 22px; }
+	legend { padding: 0; }
+	small { margin-left: 6px; padding: 3px 8px; border-radius: 4px; background: #eceef6; color: var(--color-gray); }
+	select { width: 100%; min-height: 48px; margin-top: 8px; background: #fbfbff; padding: 0 12px; border: 1px solid #d5d3ee; border-radius: 10px; font: inherit; font-weight: 400; }
+	div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+	div label { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border: 1px solid #d5d3ee; border-radius: 10px; cursor: pointer; }
+	div label:has(:checked), div label:hover { color: var(--color-primary); border-color: currentColor; background: var(--color-surface); }
+	input { margin: 0; accent-color: var(--color-primary); }
+</style>

@@ -1,20 +1,94 @@
 ---
-import LpFaq from '../LpFaq.astro';
+import Heading from '../ManufacturingHeading.astro';
 
-const faqs = [
+const groups = [
 	{
-		q: '何から相談すればよいですか？',
-		a: '「何から始めるか」が決まっていない段階でも大丈夫です。現状の業務の悩みを伺い、取り組む順番を一緒に整理します。',
+		title: 'ご相談の前に',
+		faqs: [
+			{
+				q: 'AIをどこに使うか決まっていなくても相談できますか？',
+				a: 'はい。「毎月の集計に時間がかかる」「特定の担当者しか判断できない」といった日々のお悩みからお聞かせください。作業の手順を伺い、改善に取り組む順番を一緒に整理します。',
+			},
+			{
+				q: '紙の資料やExcelしかなくても進められますか？',
+				a: 'まず、どの情報がどの形式で残っているかを確認します。紙のデジタル化やExcelの項目の統一など、検証に必要な準備から支援します。',
+			},
+		],
 	},
 	{
-		q: '期間はどれくらいですか？',
-		a: '課題や範囲により異なります。プロジェクトによっては、1年を通して伴走します。',
+		title: '支援範囲・期間',
+		faqs: [
+			{
+				q: 'すでに開発会社が決まっています。途中から依頼できますか？',
+				a: 'はい。貴社の立場で、開発会社の提案と現場の要望を照らし合わせます。要件の見直しや検証結果の評価、進捗管理など、必要な部分から参加します。',
+			},
+			{
+				q: '開発や導入後の運用まで依頼できますか？',
+				a: 'AIエージェントの開発に加え、担当者が結果を確認する手順の作成や社内研修にも対応します。導入後は利用状況を確認し、現場の声をもとに使い方を改善します。',
+			},
+			{
+				q: '支援期間はどれくらいですか？',
+				a: '課題の整理だけか、検証や導入まで含めるかによって変わります。最初に対象業務と社内の体制を伺い、工程ごとの予定をご提案します。最長1年の伴走にも対応しています。',
+			},
+		],
 	},
 	{
-		q: '開発まで依頼できますか？',
-		a: 'はい。AIエージェントの開発から、現場への定着まで、一貫して対応します。',
+		title: '費用・効果測定',
+		faqs: [
+			{
+				q: '費用はどのように決まりますか？',
+				a: '対象となる業務の数やデータの整備状況、検証・開発をどこまで行うかによって異なります。ご相談の際に、ご予算や希望時期があればあわせてお知らせください。',
+			},
+			{
+				q: 'AI導入の費用対効果はどう測りますか？',
+				a: '検証の前に、処理時間や手戻り件数などの指標を決めます。導入前後の同じ作業を比べ、人が確認する手間やシステムの運用費も含めて投資効果を試算します。',
+			},
+		],
 	},
 ];
 ---
 
-<LpFaq faqs={faqs} />
+<section id="faq" aria-labelledby="faq-heading">
+	<Heading label="FAQ" id="faq-heading">よくある質問</Heading>
+	{groups.map((group, i) => (
+		<div class="group">
+			<h3>{group.title}</h3>
+			<div>
+				{group.faqs.map((faq, j) => (
+					<details open={i === 0 && j === 0}>
+						<summary><span aria-hidden="true">Q</span>{faq.q}<i aria-hidden="true"></i></summary>
+						<p><span aria-hidden="true">A</span>{faq.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	))}
+</section>
+
+<style>
+	section { padding: var(--mfg-space) var(--mfg-gutter); background: #fff; border-bottom: 1px solid #e5e7f6; }
+	.group { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 22% 1fr; gap: 24px; }
+	.group + .group { margin-top: 36px; }
+	h3 { margin: 20px 0 0; font-size: 1.1rem; color: var(--color-primary); }
+	details { border: 1px solid #dfe3f4; border-radius: 14px; }
+	details + details { margin-top: 10px; }
+	details[open] { border-color: #b4bbef; background: #f6f7ff; }
+	summary, p { display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding: 20px 24px; }
+	summary { grid-template-columns: 26px 1fr 28px; align-items: center; list-style: none; font-weight: 700; cursor: pointer; border-radius: inherit; }
+	summary::-webkit-details-marker { display: none; }
+	summary:is(:hover, :focus-visible), details[open] summary, summary span { color: var(--color-primary); }
+	span { font: 700 1.35rem/1.3 system-ui, sans-serif; text-align: center; }
+	i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #edf0ff; color: var(--color-primary); }
+	i::before, i::after { content: ''; grid-area: 1 / 1; height: 2px; width: 12px; background: currentColor; }
+	i::after { transform: rotate(90deg); }
+	details[open] i { background: var(--color-primary); color: white; }
+	details[open] i::after { display: none; }
+	p { margin: 0 24px; padding-inline: 0; border-top: 1px solid #dfe3f4; font-size: .92rem; line-height: 1.9; }
+	p span { color: #137b87; }
+	@media (max-width: 780px) {
+		.group { grid-template-columns: 1fr; gap: 12px; }
+		h3 { margin: 0; font-size: 1rem; }
+		summary, p { padding: 16px 12px; gap: 8px; font-size: .9rem; }
+		p { margin: 0 12px; padding-inline: 0; }
+	}
+</style>

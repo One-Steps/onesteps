@@ -10,12 +10,10 @@ import TrainingStrength from '../components/training/TrainingStrength.astro';
 import TrainingPartners from '../components/training/TrainingPartners.astro';
 import TrainingTopics from '../components/training/TrainingTopics.astro';
 import TrainingSubsidy from '../components/training/TrainingSubsidy.astro';
-import LpContact from '../components/LpContact.astro';
-import { tools } from '../components/training/tools';
+import LpCta from '../components/ManufacturingCta.astro';
 import '../styles/solution-lp.css';
 
-// お問い合わせフォームの結果（?contact=）を読むため、リクエストのたびに作る
-export const prerender = false;
+export const prerender = true;
 ---
 
 <Base
@@ -32,17 +30,8 @@ export const prerender = false;
 		<TrainingPartners />
 		<TrainingTopics />
 		<TrainingSubsidy />
+		<LpCta />
 	</main>
-	<LpContact
-		downloadType="document-training"
-		contactType="ai-training"
-		title="まずは、御社の業務を聞かせてください。"
-		lead="どの業務にAIが使えそうか、一緒に整理するところから始めます。"
-		participants={['10名未満', '10〜30名', '31〜50名', '51〜100名', '101名以上', 'まだ決まっていない']}
-		aiTools={[...tools.map((tool) => tool.name), 'その他']}
-		interests={['進め方', '助成金', '協業・提携', 'その他']}
-		messagePlaceholder="AI研修で実現したいこと、気になっていることなど、わかる範囲でご記入ください。"
-	/>
 	<LpOrigin />
 	<Footer />
 </Base>

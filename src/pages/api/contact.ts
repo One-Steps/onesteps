@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { createInquiry, notifyInquiry, parseContactForm } from '../../lib/cms/inquiries';
-import { resolveLpOrigin } from '../../config/lp-pages';
+import { lpPages, resolveLpOrigin } from '../../config/lp-pages';
 import { isCrossSite } from '../../lib/origin';
 
 export const prerender = false;
@@ -25,11 +25,8 @@ function isLimited(key: string): boolean {
 	return false;
 }
 
-/** 送信結果を、ページ上部ではなく「お問い合わせ」のセクションに表示するページ */
-const LP_ANCHOR_PAGES = new Set(['/', '/ai-for-training', '/ai-for-consulting', '/ai-development']);
-
 /** JavaScript なしで送ったとき、結果を表示するページ（許可したものだけ） */
-const RETURN_PAGES = new Set(['/contact', '/ai-for-manufacturing/download', '/ai-for-training', '/ai-for-consulting', '/ai-development']);
+const RETURN_PAGES = new Set(['/contact', ...lpPages.map((lp) => lp.download)]);
 
 export const POST: APIRoute = async ({ request, url, clientAddress, redirect }) => {
 	let back = '/';
@@ -37,7 +34,7 @@ export const POST: APIRoute = async ({ request, url, clientAddress, redirect }) 
 	let carry = '';
 	const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
 	const done = (ok: boolean, status: number, body: Record<string, unknown> = {}) =>
-		wantsJson ? Response.json({ ok, ...body }, { status, headers: { 'Cache-Control': 'no-store' } }) : redirect(`${back}?contact=${ok ? 'sent' : 'error'}${carry}${back === '/' || LP_ANCHOR_PAGES.has(back) ? '#contact' : ''}`, 303);
+		wantsJson ? Response.json({ ok, ...body }, { status, headers: { 'Cache-Control': 'no-store' } }) : redirect(`${back}?contact=${ok ? 'sent' : 'error'}${carry}${back === '/' ? '#contact' : ''}`, 303);
 
 	if (isCrossSite(request, url)) return new Response('Forbidden', { status: 403 });
 

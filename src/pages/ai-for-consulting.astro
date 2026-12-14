@@ -2,8 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import LpOrigin from '../components/LpOrigin.astro';
-import LpHeader from '../components/LpHeader.astro';
-import { getLpPage } from '../config/lp-pages';
+import Hero from '../components/Hero.astro';
 import ClientMarquee from '../components/ClientMarquee.astro';
 import ConsultingProblems from '../components/consulting/ConsultingProblems.astro';
 import ConsultingScope from '../components/consulting/ConsultingScope.astro';
@@ -12,16 +11,10 @@ import ConsultingStrength from '../components/consulting/ConsultingStrength.astr
 import ConsultingCases from '../components/consulting/ConsultingCases.astro';
 import ConsultingExperience from '../components/consulting/ConsultingExperience.astro';
 import ConsultingFaq from '../components/consulting/ConsultingFaq.astro';
-import LpContact from '../components/LpContact.astro';
+import LpCta from '../components/ManufacturingCta.astro';
+import '../styles/solution-lp.css';
 
-// お問い合わせフォームの結果（?contact=）を読むため、リクエストのたびに作る
-export const prerender = false;
-
-const chips = ['業種を問わない支援', '発注者側の立場', '最長1年の伴走にも対応'];
-const arrow =
-	'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>';
-
-const { nav } = getLpPage('/ai-for-consulting');
+export const prerender = true;
 ---
 
 <Base
@@ -29,231 +22,18 @@ const { nav } = getLpPage('/ai-for-consulting');
 	description="AI活用を、戦略から組織づくり、実行まで。「何から始めるか」から「費用対効果の見える化」まで、発注者側の立場で、プロジェクト全体に伴走します。"
 	ogImage="/images/og/ai-consulting.jpg"
 >
-	<div class="top">
-		<LpHeader name="One StepS AIコンサルティング" nav={nav} />
-
-		<section class="hero" aria-labelledby="consulting-heading">
-			<div class="hero__inner">
-				<p class="eyebrow">One StepS AIコンサルティング</p>
-				<h1 id="consulting-heading">
-					<span class="line">AI活用を、戦略から</span>
-					<span class="line">組織づくり、実行まで。</span>
-				</h1>
-				<p class="lead">
-					<span class="lead__topics">「何から始めるか」から<span class="nowrap">「費用対効果の見える化」まで。</span></span>
-					発注者側の立場で、プロジェクト全体に伴走します。
-				</p>
-				<ul class="chips">
-					{chips.map((chip) => <li>{chip}</li>)}
-				</ul>
-				<div class="actions">
-					<a class="btn btn--solid" href="#download">
-						<span>資料ダウンロード</span>
-						<Fragment set:html={arrow} />
-					</a>
-					<a class="btn btn--ghost" href="#contact">
-						<span>相談する</span>
-						<Fragment set:html={arrow} />
-					</a>
-				</div>
-			</div>
-		</section>
-
-		<ClientMarquee />
-	</div>
-
-	<ConsultingProblems />
-	<ConsultingScope />
-	<ConsultingForms />
-	<ConsultingStrength />
-	<ConsultingCases />
-	<ConsultingExperience />
-	<ConsultingFaq />
-	<LpContact
-		downloadType="document-consulting"
-		contactType="ai-consulting"
-		title="まずは、いまの業務の悩みを聞かせてください。"
-		lead="何から始めるかの整理から、ご一緒します。"
-		interests={['AI活用の進め方・旗振り', '業務プロセスの見直し', 'データ基盤の整備', '効果測定・費用対効果', 'その他']}
-		messagePlaceholder="いま困っていること、AI活用で実現したいことなど、わかる範囲でご記入ください。"
-	/>
+	<Hero variant="consulting" />
+	<ClientMarquee />
+	<main class="solution-lp">
+		<ConsultingProblems />
+		<ConsultingScope />
+		<ConsultingForms />
+		<ConsultingStrength />
+		<ConsultingCases />
+		<ConsultingExperience />
+		<ConsultingFaq />
+		<LpCta />
+	</main>
 	<LpOrigin />
 	<Footer />
 </Base>
-
-<style>
-	.top {
-		background: #fff;
-	}
-
-	.hero {
-		position: relative;
-		overflow: hidden;
-		padding: 96px 24px 108px;
-		color: #fff;
-		background:
-			radial-gradient(46% 70% at 86% 30%, rgb(150 160 255 / 0.42), transparent 62%),
-			radial-gradient(40% 55% at 8% 110%, rgb(88 70 210 / 0.55), transparent 70%),
-			linear-gradient(165deg, #17163f 0%, #2a29a3 46%, #3433c2 100%);
-	}
-
-	.hero::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background-image:
-			linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
-			linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
-		background-size: 64px 64px;
-		mask-image: radial-gradient(70% 80% at 72% 40%, #000 15%, transparent 72%);
-		pointer-events: none;
-	}
-
-	.hero__inner {
-		position: relative;
-		max-width: 1080px;
-		margin: 0 auto;
-	}
-
-	.eyebrow {
-		margin: 0 0 18px;
-		color: rgb(255 255 255 / 0.86);
-		font-size: 0.95rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-	}
-
-	.hero h1 {
-		margin: 0;
-		font-size: clamp(2rem, 4.2vw, 3.2rem);
-		font-weight: 800;
-		line-height: 1.34;
-		letter-spacing: 0.02em;
-	}
-
-	/* 行の途中で切れないよう、意味のまとまりごとに改行する */
-	.line {
-		display: block;
-	}
-
-	.lead {
-		max-width: 34em;
-		margin: 28px 0 0;
-		color: rgb(255 255 255 / 0.92);
-		font-size: 1.02rem;
-		line-height: 1.9;
-	}
-
-	.lead__topics {
-		display: block;
-		margin-bottom: 0.15em;
-		font-size: 1.25rem;
-		font-weight: 700;
-	}
-
-	.nowrap {
-		white-space: nowrap;
-	}
-
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-		margin: 24px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.chips li {
-		padding: 8px 14px;
-		border: 1px solid rgb(255 255 255 / 0.28);
-		border-radius: 999px;
-		background: rgb(255 255 255 / 0.12);
-		font-size: 0.82rem;
-		font-weight: 700;
-		line-height: 1.5;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px;
-		margin-top: 36px;
-	}
-
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		height: 56px;
-		padding: 0 22px;
-		border-radius: 999px;
-		font-size: 0.95rem;
-		font-weight: 700;
-		transition:
-			transform 0.2s,
-			background-color 0.2s,
-			border-color 0.2s;
-	}
-
-	.btn:hover {
-		transform: translateY(-1px);
-	}
-
-	.btn svg {
-		transition: transform 0.2s;
-	}
-
-	.btn:hover svg {
-		transform: translateX(3px);
-	}
-
-	.btn--solid {
-		background: #fff;
-		color: var(--color-primary);
-	}
-
-	.btn--solid:hover {
-		background: var(--color-surface);
-	}
-
-	.btn--ghost {
-		border: 1.5px solid rgb(255 255 255 / 0.75);
-		color: #fff;
-	}
-
-	.btn--ghost:hover {
-		background: rgb(255 255 255 / 0.12);
-	}
-
-	@media (max-width: 720px) {
-		.hero {
-			padding: 56px 20px 64px;
-		}
-
-		/* 2行目「組織づくり、実行まで。」が、途中で折り返さない大きさに */
-		.hero h1 {
-			font-size: 1.75rem;
-		}
-
-		.lead {
-			font-size: 0.95rem;
-		}
-
-		.lead__topics {
-			font-size: 1.1rem;
-		}
-
-		.btn {
-			height: 50px;
-			padding: 0 18px;
-			font-size: 0.88rem;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.btn:hover {
-			transform: none;
-		}
-	}
-</style>

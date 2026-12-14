@@ -1,173 +1,130 @@
 ---
-import SectionHeading from '../training/SectionHeading.astro';
+import Heading from '../ManufacturingHeading.astro';
 
-/** 支援領域：戦略から実行まで */
-const groups = [
+const areas = [
 	{
-		title: '戦略立案',
-		// 地図
-		icon: '<path d="M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4V11z"/><path d="M18 7v30M30 11v30"/>',
-		items: ['業務の洗い出しと、取り組む順番の決定', 'AI活用のロードマップ策定', '効果の試算と、費用対効果の見立て'],
+		id: 'strategy', title: '戦略立案', question: 'どの業務から始めるか',
+		items: [
+			'現場の作業を洗い出し、時間と手間がかかる箇所を特定します。',
+			'期待できる効果と実現の難しさを比べ、投資の優先順位を決めます。',
+			'検証から本格導入までの費用とスケジュールを整理します。',
+		],
+		output: '業務の優先順位表・導入ロードマップ',
 	},
 	{
-		title: '組織・基盤の構築',
-		// 組織図
-		icon: '<rect x="16" y="5" width="16" height="10" rx="2"/><rect x="3" y="33" width="16" height="10" rx="2"/><rect x="29" y="33" width="16" height="10" rx="2"/><path d="M24 15v9M11 33v-9h26v9"/>',
-		items: ['旗振り役と、推進体制の設計', '業務プロセスの見直し（BPR）とデジタル化', 'データの収集と、データ基盤の整備', 'AIの利用ルールと、セキュリティの整理'],
+		id: 'foundation', title: '組織・基盤の構築', question: '誰が、何を使って進めるか',
+		items: [
+			'経営・現場・情報システム部門の役割と、意思決定の流れを決めます。',
+			'紙やExcelの業務を見直し、データの収集方法と保管先を整えます。',
+			'AIに渡せる情報の範囲と、閲覧・承認のルールを定めます。',
+		],
+		output: '推進体制図・業務フロー・利用規程',
 	},
 	{
-		title: '実行支援',
-		// 再生
-		icon: '<circle cx="24" cy="24" r="18"/><path d="m20 16 12 8-12 8V16z"/>',
-		items: ['小さな検証と、「できること」「難しいこと」の切り分け', 'ベンダーの選定と、開発の進行管理', '現場への定着', '効果の測定と、経営への報告'],
+		id: 'execution', title: '実行支援', question: '導入して、どう効果を測るか',
+		items: [
+			'実際のデータで小さく試し、精度や作業時間を導入前と比較します。',
+			'ベンダーの提案を比較し、開発の進捗と品質を管理します。',
+			'現場での使い方を整え、運用費を含めた費用対効果を経営に報告します。',
+		],
+		output: '検証レポート・運用手順書・効果報告書',
 	},
 ];
 ---
 
-<section class="scope" id="scope" aria-labelledby="scope-heading">
-	<div class="container">
-		<SectionHeading ghost="SCOPE" id="scope-heading" title="支援領域" lead="戦略から実行まで、全体プロジェクトとして支援します。" />
-
-		<ul class="list">
-			{
-				groups.map((g) => (
-					<li class="group">
-						<div class="group__head">
-							<div class="group__icon" aria-hidden="true">
-								<svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={g.icon} />
+<section id="scope" aria-labelledby="scope-heading">
+	<Heading label="Consulting services" id="scope-heading" lead="経営と現場の間に立ち、AIを使う業務の選定から、導入後の効果測定まで支援します。">支援領域</Heading>
+	<div class="areas">
+		{areas.map((area, i) => (
+			<article id={area.id}>
+				<header>
+					<h3><span>0{i + 1}</span>{area.title}</h3>
+					<p>{area.question}</p>
+				</header>
+				<div class="preview" aria-hidden="true">
+					<div class="sheet">
+						{area.id === 'strategy' && (
+							<div class="roadmap">
+								{['業務調査', '技術検証', '導入準備'].map((task) => <span>{task}</span>)}
 							</div>
-							<h3 class="group__title">{g.title}</h3>
-						</div>
-						<ul class="items">
-							{g.items.map((item) => <li>{item}</li>)}
-						</ul>
-					</li>
-				))
-			}
-		</ul>
-
-		<p class="note">プロジェクトによっては、<span class="nowrap">1年を通して、</span>業務プロセスの改善に伴走します。</p>
+						)}
+						{area.id === 'foundation' && (
+							<div class="org">
+								<b>推進責任者</b>
+								<span>現場</span><span>情シス</span><span>One StepS</span>
+							</div>
+						)}
+						{area.id === 'execution' && (
+							<div class="report">
+								<b>作業時間の比較例</b>
+								<span>導入前</span><span>導入後</span>
+							</div>
+						)}
+					</div>
+				</div>
+				<ul>{area.items.map((item) => <li>{item}</li>)}</ul>
+				<footer><strong>成果物の例</strong>{area.output}</footer>
+			</article>
+		))}
 	</div>
 </section>
 
 <style>
-	.scope {
-		position: relative;
-		overflow: hidden;
-		padding: 88px 24px 112px;
-		background: #fff;
-	}
-
-	.container {
-		max-width: 1120px;
-		margin: 0 auto;
-	}
-
-	.list {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 20px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.group {
-		padding: 28px 26px 30px;
-		border-radius: 16px;
-		background: var(--color-surface);
-	}
-
-	.group__head {
+	section { background: #fff; padding: var(--mfg-space) var(--mfg-gutter); }
+	.areas { max-width: var(--mfg-width); margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+	article {
 		display: flex;
-		gap: 14px;
-		align-items: center;
-		padding-bottom: 18px;
-		border-bottom: 2px solid var(--color-primary);
+		flex-direction: column;
+		padding: clamp(18px, 2vw, 28px);
+		border: 1px solid #dfe3f4;
+		border-radius: 18px;
+		scroll-margin-top: 24px;
+		box-shadow: 0 8px 30px rgb(36 44 118 / 6%);
 	}
-
-	.group__icon {
+	article:target { border-color: var(--color-primary); }
+	h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.25rem; font-weight: 800; }
+	h3 span { color: var(--color-primary); font-size: 1.6rem; letter-spacing: .02em; }
+	header p { margin: 6px 0 18px; font-size: .93rem; font-weight: 700; }
+	.preview {
 		display: grid;
-		flex: none;
 		place-items: center;
-		width: 56px;
-		height: 56px;
-		border-radius: 50%;
-		background: #fff;
-		color: var(--color-primary);
-		box-shadow: 0 6px 18px -10px rgb(52 51 194 / 0.45);
+		height: 170px;
+		background: radial-gradient(#d6dcf6 .8px, transparent 1px) 0 0 / 10px 10px, #eff2ff;
+		border-radius: 12px;
 	}
-
-	.group__title {
-		margin: 0;
-		color: var(--color-primary);
-		font-size: 1.25rem;
-		font-weight: 800;
-		line-height: 1.5;
-	}
-
-	.items {
-		display: grid;
-		gap: 14px;
-		margin: 20px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.items li {
-		position: relative;
-		padding-left: 22px;
-		font-size: 0.9rem;
-		font-weight: 600;
-		line-height: 1.8;
-	}
-
-	.items li::before {
-		content: '';
-		position: absolute;
-		top: 0.7em;
-		left: 2px;
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: var(--color-primary);
-	}
-
-	.note {
-		margin: 40px 0 0;
-		padding: 18px 24px;
-		border: 1.5px solid var(--color-primary);
-		border-radius: 999px;
-		color: var(--color-primary);
-		font-size: 0.95rem;
+	.sheet {
+		width: min(92%, 244px);
+		background: white;
+		border-radius: 8px;
+		border-top: 10px solid #5053cb;
+		padding: 16px 12px;
+		box-shadow: 0 7px 14px #32438b20;
+		color: #374071;
+		font-size: .71rem;
 		font-weight: 700;
-		line-height: 1.7;
-		text-align: center;
 	}
-
-	.nowrap {
-		white-space: nowrap;
-	}
-
-	@media (max-width: 1000px) {
-		.list {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-
-	@media (max-width: 720px) {
-		.scope {
-			padding: 64px 20px 76px;
-		}
-
-		.group {
-			padding: 22px 20px 24px;
-		}
-
-		.note {
-			border-radius: 16px;
-			padding: 16px 18px;
-			font-size: 0.88rem;
-		}
+	.roadmap, .report { display: grid; gap: 12px; }
+	.roadmap { background: linear-gradient(to right, #e5e8f9 1px, transparent 1px) 58px 0 / calc((100% - 58px) / 5) 100% no-repeat; }
+	.roadmap span, .report span { display: grid; grid-template-columns: 58px 1fr; align-items: center; }
+	.roadmap span::after, .report span::after { content: ''; height: 12px; border-radius: 3px; background: #6469de; width: 40%; }
+	.roadmap span:nth-child(2)::after { margin-left: 30%; background: #959cf5; }
+	.roadmap span:last-child::after { margin-left: 60%; background: #27aeb5; }
+	.org { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 4px; text-align: center; }
+	.org b, .org span { position: relative; padding: 6px 0; border-radius: 4px; background: #e6eaff; white-space: nowrap; }
+	.org b { grid-column: 1 / -1; justify-self: center; padding-inline: 14px; color: white; background: #5154ce; }
+	.org span:last-child { background: #cef3f2; color: #135966; }
+	.org span::before, .org b::after { content: ''; position: absolute; bottom: 100%; left: 50%; height: 14px; border-left: 2px solid #aeb8e6; }
+	.org b::after { top: 100%; }
+	.org span:nth-child(3)::after { content: ''; position: absolute; top: -14px; left: calc(-50% - 4px); width: calc(200% + 8px); border-top: 2px solid #aeb8e6; }
+	.report span::after { width: 100%; background: #b6bfeb; }
+	.report span:last-child::after { width: 60%; background: #27aeb5; }
+	ul { flex: 1; list-style: none; margin: 22px 0; padding: 0; }
+	li { display: flex; gap: 10px; font-size: .9rem; line-height: 1.8; }
+	li + li { margin-top: 12px; }
+	li::before { content: ''; flex: none; width: 10px; height: 5px; margin-top: 7px; border: solid var(--color-primary); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+	footer { border-top: 1px solid #dfe3f4; padding-top: 16px; font-size: .86rem; font-weight: 700; }
+	strong { display: block; color: var(--color-primary); margin-bottom: 4px; font-size: .78rem; }
+	@media (max-width: 900px) {
+		.areas { grid-template-columns: 1fr; max-width: 580px; }
 	}
 </style>

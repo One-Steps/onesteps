@@ -1,4 +1,5 @@
 import { services } from './services';
+import type { documents } from './contact';
 
 /**
  * 「戻り先」にできる LP（サービスのページ）。
@@ -13,6 +14,8 @@ export interface LpNavItem {
 
 export interface LpPage {
 	path: string;
+	variant: keyof typeof documents;
+	serviceId: string;
 	/** サービス名（services.ts と同じ） */
 	label: string;
 	/**
@@ -31,12 +34,11 @@ export interface LpPage {
 }
 
 /** サービス（LP）ごとのヘッダーの内容。LP 本体と、デモ・お知らせのページで同じものを使う。 */
-const details: Record<string, Omit<LpPage, 'path' | 'label'>> = {
+const details: Record<string, Omit<LpPage, 'path' | 'label' | 'serviceId' | 'download' | 'contact'>> = {
 	'/ai-for-manufacturing': {
+		variant: 'manufacturing',
 		kind: 'bar',
 		demos: true,
-		download: '/ai-for-manufacturing/download',
-		contact: '/contact',
 		nav: [
 			{ label: 'ソリューション', href: '#solution' },
 			{ label: '当社の特徴', href: '#strength' },
@@ -46,37 +48,34 @@ const details: Record<string, Omit<LpPage, 'path' | 'label'>> = {
 		],
 	},
 	'/ai-development': {
+		variant: 'development',
 		kind: 'bar',
 		demos: true,
-		download: '#download',
-		contact: '#contact',
 		nav: [
 			{ label: 'ソリューション', href: '#solution' },
 			{ label: '強み', href: '#strength' },
 			{ label: '開発実績', href: '#works' },
 			{ label: '提携', href: '#partners' },
-			{ label: 'お問い合わせ', href: '#contact' },
+			{ label: 'お問い合わせ', href: '/contact?type=ai-development' },
 		],
 	},
 	'/ai-for-consulting': {
-		kind: 'simple',
+		variant: 'consulting',
+		kind: 'bar',
 		demos: false,
-		download: '#download',
-		contact: '#contact',
 		nav: [
 			{ label: '支援領域', href: '#scope' },
 			{ label: '支援の形', href: '#forms' },
 			{ label: '強み', href: '#strength' },
 			{ label: 'プロジェクト例', href: '#cases' },
-			{ label: '支援経験', href: '#experience' },
-			{ label: 'よくある質問', href: '#faq' },
+			{ label: '協業', href: '#experience' },
+			{ label: 'FAQ', href: '#faq' },
 		],
 	},
 	'/ai-for-training': {
+		variant: 'training',
 		kind: 'bar',
 		demos: false,
-		download: '#download',
-		contact: '#contact',
 		nav: [
 			{ label: '進め方', href: '#steps' },
 			{ label: 'AIツール', href: '#tools' },
@@ -90,7 +89,14 @@ const details: Record<string, Omit<LpPage, 'path' | 'label'>> = {
 
 export const lpPages: LpPage[] = services
 	.filter((s) => s.href?.startsWith('/ai-'))
-	.map((s) => ({ path: s.href as string, label: s.title, ...details[s.href as string] }));
+	.map((s) => ({
+		path: s.href as string,
+		serviceId: s.id,
+		label: s.title,
+		download: `${s.href}/download`,
+		contact: s.id === 'ai-for-manufacturing' ? '/contact' : `/contact?type=${s.id}`,
+		...details[s.href as string],
+	}));
 
 export function getLpPage(path: string): LpPage {
 	const page = lpPages.find((p) => p.path === path);
