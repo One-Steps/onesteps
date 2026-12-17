@@ -1,6 +1,7 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { displayPath, loadReport } from '../../lib/cms/analytics';
+import { displayPath, loadReport, type TourSummary } from '../../lib/cms/analytics';
+import { demos, getTour } from '../../config/demos';
 
 export const prerender = false;
 
@@ -21,6 +22,27 @@ const maxViews = Math.max(1, ...report.days.map((d) => d.views));
 const maxPageViews = Math.max(1, ...report.pages.map((p) => p.views));
 const nf = new Intl.NumberFormat('ja-JP');
 const shortDay = (day: string) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
+const pct = (n: number, base: number) => (base > 0 ? `${((n / base) * 100).toFixed(1)}%` : '—');
+
+/** デモごとのツアー操作を、表示用の行に直す（到達率は、最初のステップに着いた訪問を 100% とする） */
+function tourRows(t: TourSummary) {
+	const demo = demos.find((d) => d.slug === t.slug);
+	let bodies: string[] = [];
+	try {
+		bodies = getTour(t.slug).steps.map((s) => s.body);
+	} catch {
+		// 取り込みを外したデモでも、数字だけは出す
+	}
+	const base = t.steps[0]?.sessions || Math.max(1, ...t.steps.map((s) => s.sessions));
+	const total = Math.max(t.steps.length, bodies.length);
+	const steps = Array.from({ length: total }, (_, i) => {
+		const c = t.steps[i] ?? { count: 0, sessions: 0 };
+		const body = bodies[i] ?? '';
+		return { n: i + 1, text: body.length > 36 ? `${body.slice(0, 36)}…` : body, ...c, width: Math.min(100, (c.sessions / base) * 100) };
+	});
+	return { title: demo?.title ?? t.slug, found: Boolean(demo), base, steps };
+}
+const tours = report.tours.map((t) => ({ t, ...tourRows(t) }));
 const weekday = (day: string) => '日月火水木金土'[new Date(`${day}T00:00:00Z`).getUTCDay()];
 ---
 
@@ -32,7 +54,7 @@ const weekday = (day: string) => '日月火水木金土'[new Date(`${day}T00:00:
 	<p class="notice">
 		サイトの公開ページが表示された回数です（ページごとに集計）。管理画面へのアクセスと、ログイン中の管理者・ボットのアクセスは数えません。
 		数え始めたのはこの機能を公開した日からで、それ以前の数字はここには出ません（Google アナリティクスでご確認ください）。
-		集計は日本時間で、保存するのは「日付・ページのパス・回数」だけです（IP アドレスや Cookie は使いません）。
+		集計は日本時間で、保存するのは「日付・ページのパス（デモの操作は、デモ名と操作の種類）・回数」だけです（IP アドレスや Cookie は使いません）。
 	</p>
 
 	<section class="stats" aria-label="アクセスの合計">
@@ -134,6 +156,62 @@ const weekday = (day: string) => '日月火水木金土'[new Date(`${day}T00:00:
 			)
 		}
 	</section>
+
+	<section class="card">
+		<div class="card__head">
+			<h2 class="card__title">デモ（ガイドツアー）の操作</h2>
+			<span class="muted">{tours.length}デモ・開始した訪問の多い順</span>
+		</div>
+		<div class="card__body">
+			<p class="muted tour__note">
+				デモの中で「どこまで進んだか」を、デモごとに数えます。<strong>訪問</strong>は、ブラウザのタブごとに1回（同じタブで見直しても増えません）、<strong>回数</strong>は「戻る」などで見直した分も含めた表示回数です。割合は、最初のステップに着いた訪問を100%としています。
+			</p>
+			{
+				tours.length === 0 ? (
+					<p class="empty">この期間のデモの操作はまだありません。</p>
+				) : (
+					tours.map(({ t, title, found, base, steps }) => (
+						<div class="tour">
+							<h3 class="tour__title">
+								{found ? <a href={`/demos/${t.slug}`} target="_blank" rel="noopener">{title}</a> : <span>{title}</span>}
+							</h3>
+							<div class="tour__stats">
+								<div class="tour__stat"><span class="tour__label">はじめた</span><strong>{nf.format(t.steps[0]?.sessions ?? 0)}</strong><span class="muted">訪問 / {nf.format(t.steps[0]?.count ?? 0)}回</span></div>
+								<div class="tour__stat"><span class="tour__label">最後まで進んだ</span><strong>{nf.format(t.complete.sessions)}</strong><span class="muted">訪問 · {pct(t.complete.sessions, base)}</span></div>
+								<div class="tour__stat"><span class="tour__label">「相談する」などを押した</span><strong>{nf.format(t.cta.sessions)}</strong><span class="muted">訪問 · {pct(t.cta.sessions, base)}</span></div>
+								<div class="tour__stat"><span class="tour__label">最初に戻った</span><strong>{nf.format(t.restart.sessions)}</strong><span class="muted">訪問 / {nf.format(t.restart.count)}回</span></div>
+							</div>
+							<div class="table-wrap">
+								<table class="table">
+									<thead>
+										<tr>
+											<th>ステップ</th>
+											<th class="text-right">訪問</th>
+											<th class="text-right">回数</th>
+											<th class="share-col">割合</th>
+										</tr>
+									</thead>
+									<tbody>
+										{steps.map((s) => (
+											<tr>
+												<td><span class="tour__step-n">{s.n}</span>{s.text}</td>
+												<td class="text-right"><strong>{nf.format(s.sessions)}</strong></td>
+												<td class="text-right muted">{nf.format(s.count)}</td>
+												<td class="share-col">
+													<span class="share"><span class="share__bar" style={`width:${s.width}%`} /></span>
+													<span class="share__pct muted">{pct(s.sessions, base)}</span>
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					))
+				)
+			}
+		</div>
+	</section>
 </Admin>
 
 <style>
@@ -232,5 +310,54 @@ const weekday = (day: string) => '日月火水木金土'[new Date(`${day}T00:00:
 	}
 	.share__pct {
 		font-size: 12px;
+	}
+	.tour + .tour {
+		margin-top: 28px;
+		padding-top: 24px;
+		border-top: 1px solid var(--line-strong);
+	}
+	.tour__note {
+		margin: 0 0 16px;
+		line-height: 1.7;
+	}
+	.tour__title {
+		margin: 0 0 12px;
+		font-size: 15px;
+	}
+	.tour__stats {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px;
+		margin-bottom: 14px;
+	}
+	.tour__stat {
+		display: grid;
+		gap: 2px;
+		padding: 10px 12px;
+		border-radius: 8px;
+		background: var(--primary-soft);
+	}
+	.tour__stat strong {
+		font-size: 22px;
+		line-height: 1.2;
+	}
+	.tour__stat .muted {
+		font-size: 12px;
+	}
+	.tour__label {
+		color: var(--muted);
+		font-size: 12px;
+	}
+	.tour__step-n {
+		display: inline-block;
+		min-width: 1.8em;
+		margin-right: 6px;
+		color: var(--primary);
+		font-weight: 700;
+	}
+	@media (max-width: 720px) {
+		.tour__stats {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 </style>

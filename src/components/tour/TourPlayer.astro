@@ -141,6 +141,7 @@ const groups = flow
 	import { createController, focusTarget, isPressable, type View } from '../../lib/tour/flow';
 	import { parseStepHash, stepHash } from '../../lib/tour/hash';
 	import { placeBubble } from '../../lib/tour/placement';
+	import { trackTour } from '../../lib/tour/track';
 	import { flowHint, phaseIndexOf, ROLE_LABELS, type FlowPhase } from '../../lib/tour/phases';
 	import type { TourJson } from '../../lib/tour/types';
 
@@ -182,6 +183,17 @@ const groups = flow
 
 		/** ツアーの中のボタンにフォーカスがあったか (演出の間も覚えておく) */
 		let keepFocus = false;
+		/** 最後に数えた画面 (処理中の演出や、戻るで同じ画面に戻っただけのときに二重に数えない) */
+		let counted: number | null = null;
+
+		/** 管理画面のアクセス解析に、いまの画面を数えてもらう (ステップが表示された・最後の画面まで進んだ) */
+		function countView(index: number, busy: boolean) {
+			if (busy || index === counted) return;
+			if (index >= 0 && index < total) trackTour(tour.slug, `step:${index}`);
+			else if (index === total) trackTour(tour.slug, 'complete');
+			else return; // はじめに (ページの閲覧数で数える)
+			counted = index;
+		}
 		const fromHash = location.hash ? parseStepHash(location.hash, total) : null;
 		const start = fromHash !== null && location.hash === stepHash(fromHash) ? fromHash : intro ? -1 : 0;
 
@@ -261,6 +273,7 @@ const groups = flow
 			showClip(transition?.kind === 'clip' ? transition.src : inStep ? clipSrc(index) : null, transition?.kind === 'clip', src(shown));
 			if (shown + 1 < total) new Image().src = src(shown + 1);
 			renderFlow(index, busy);
+			countView(index, busy);
 			if (inStep && !busy) {
 				const step = tour.steps[index]!;
 				body.textContent = step.body;
@@ -352,7 +365,11 @@ const groups = flow
 		for (const b of phaseButtons) b.addEventListener('click', () => ctrl.goTo(Number(b.dataset.start)));
 		intro?.querySelector('.tour__start')?.addEventListener('click', () => ctrl.goTo(0));
 		$<HTMLButtonElement>('.tour__back').addEventListener('click', () => ctrl.goTo(total - 1));
-		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => ctrl.goTo(intro ? -1 : 0));
+		$<HTMLButtonElement>('.tour__restart').addEventListener('click', () => {
+			trackTour(tour.slug, 'restart');
+			ctrl.goTo(intro ? -1 : 0);
+		});
+		for (const a of outro.querySelectorAll<HTMLAnchorElement>('.tour__ctas a')) a.addEventListener('click', () => trackTour(tour.slug, 'cta'));
 		document.addEventListener('keydown', (e) => {
 			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 			if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
