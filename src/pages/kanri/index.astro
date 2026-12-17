@@ -6,6 +6,7 @@ import { listDownloads } from '../../lib/cms/downloads';
 import { listExhibitions } from '../../lib/cms/exhibitions';
 import { listMedia } from '../../lib/cms/media';
 import { countNewInquiries } from '../../lib/cms/inquiries';
+import { loadReport } from '../../lib/cms/analytics';
 import { isUsingInitialPassword } from '../../lib/cms/auth';
 import { DATA_DIR } from '../../lib/cms/paths';
 import { storage } from '../../lib/cms/storage';
@@ -13,7 +14,7 @@ import { exhibitionPhase, formatBytes, formatNewsDate, postState, todayJst } fro
 
 export const prerender = false;
 
-const [posts, categories, downloads, media, initialPassword, newInquiries, exhibitions] = await Promise.all([
+const [posts, categories, downloads, media, initialPassword, newInquiries, exhibitions, weekReport] = await Promise.all([
 	listAllPosts(),
 	getCategories(),
 	listDownloads(),
@@ -21,6 +22,7 @@ const [posts, categories, downloads, media, initialPassword, newInquiries, exhib
 	isUsingInitialPassword(),
 	countNewInquiries(),
 	listExhibitions(),
+	loadReport(7),
 ]);
 
 const today = todayJst();
@@ -48,6 +50,11 @@ const stateLabel = { live: '公開中', scheduled: '予約中', draft: '下書�
 			<span class="stat__label">未対応のお問い合わせ</span>
 			<span class="stat__value">{newInquiries}</span>
 			<span class="stat__note">{newInquiries > 0 ? '対応をお願いします' : '新しい問い合わせはありません'}</span>
+		</a>
+		<a class="stat" href="/kanri/analytics">
+			<span class="stat__label">直近7日の閲覧数</span>
+			<span class="stat__value">{weekReport.totalViews}</span>
+			<span class="stat__note">今日 {weekReport.days[weekReport.days.length - 1]?.views ?? 0}・訪問 {weekReport.totalSessions}</span>
 		</a>
 		<a class="stat" href="/kanri/news?status=live">
 			<span class="stat__label">公開中のお知らせ</span>

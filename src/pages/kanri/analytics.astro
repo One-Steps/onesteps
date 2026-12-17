@@ -1,0 +1,236 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { displayPath, loadReport } from '../../lib/cms/analytics';
+
+export const prerender = false;
+
+const SPANS = [
+	{ days: 7, label: '7日間' },
+	{ days: 30, label: '30日間' },
+	{ days: 90, label: '90日間' },
+] as const;
+
+const requested = Number(Astro.url.searchParams.get('days'));
+const span = SPANS.some((s) => s.days === requested) ? requested : 30;
+
+const report = await loadReport(span);
+const today = report.days[report.days.length - 1];
+const dayCount = report.days.length;
+const avg = dayCount > 0 ? report.totalViews / dayCount : 0;
+const maxViews = Math.max(1, ...report.days.map((d) => d.views));
+const maxPageViews = Math.max(1, ...report.pages.map((p) => p.views));
+const nf = new Intl.NumberFormat('ja-JP');
+const shortDay = (day: string) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
+const weekday = (day: string) => '日月火水木金土'[new Date(`${day}T00:00:00Z`).getUTCDay()];
+---
+
+<Admin title="アクセス解析" active="analytics" crumbs={[{ label: 'ホーム', href: '/kanri' }, { label: 'アクセス解析' }]}>
+	<nav slot="actions" class="range" aria-label="集計する期間">
+		{SPANS.map((s) => <a class="btn btn--sm" href={`/kanri/analytics?days=${s.days}`} aria-current={s.days === span ? 'page' : undefined}>{s.label}</a>)}
+	</nav>
+
+	<p class="notice">
+		サイトの公開ページが表示された回数です（ページごとに集計）。管理画面へのアクセスと、ログイン中の管理者・ボットのアクセスは数えません。
+		数え始めたのはこの機能を公開した日からで、それ以前の数字はここには出ません（Google アナリティクスでご確認ください）。
+		集計は日本時間で、保存するのは「日付・ページのパス・回数」だけです（IP アドレスや Cookie は使いません）。
+	</p>
+
+	<section class="stats" aria-label="アクセスの合計">
+		<div class="stat">
+			<span class="stat__label">今日の閲覧数</span>
+			<span class="stat__value">{nf.format(today?.views ?? 0)}</span>
+			<span class="stat__note">訪問 {nf.format(today?.sessions ?? 0)}</span>
+		</div>
+		<div class="stat">
+			<span class="stat__label">閲覧数（ページが表示された回数）</span>
+			<span class="stat__value">{nf.format(report.totalViews)}</span>
+			<span class="stat__note">直近{dayCount}日間</span>
+		</div>
+		<div class="stat">
+			<span class="stat__label">訪問数</span>
+			<span class="stat__value">{nf.format(report.totalSessions)}</span>
+			<span class="stat__note">ブラウザを開いてからの最初の1ページ</span>
+		</div>
+		<div class="stat">
+			<span class="stat__label">1日あたりの閲覧数</span>
+			<span class="stat__value">{avg.toFixed(1)}</span>
+			<span class="stat__note">{shortDay(report.from)} 〜 {shortDay(report.to)}</span>
+		</div>
+	</section>
+
+	<section class="card">
+		<div class="card__head">
+			<h2 class="card__title">日ごとのアクセス</h2>
+			<span class="legend"><span class="legend__dot legend__dot--views"></span>閲覧数<span class="legend__dot legend__dot--sessions"></span>訪問数</span>
+		</div>
+		<div class="card__body">
+			{
+				report.totalViews === 0 ? (
+					<p class="empty">この期間のアクセスはまだありません。</p>
+				) : (
+					<>
+						<div class="chart" role="img" aria-label={`直近${dayCount}日間の日ごとの閲覧数。合計${report.totalViews}回`} style={`--cols:${dayCount}`}>
+							{report.days.map((d) => (
+								<div class="chart__col" title={`${d.day}（${weekday(d.day)}）閲覧 ${d.views}・訪問 ${d.sessions}`}>
+									<span class="chart__bar" style={`height:${(d.views / maxViews) * 100}%`}>
+										<span class="chart__inner" style={`height:${d.views > 0 ? (d.sessions / d.views) * 100 : 0}%`} />
+									</span>
+								</div>
+							))}
+						</div>
+						<div class="chart__axis" aria-hidden="true">
+							<span>{shortDay(report.from)}</span>
+							<span>最大 {nf.format(maxViews)} 回/日</span>
+							<span>{shortDay(report.to)}</span>
+						</div>
+					</>
+				)
+			}
+		</div>
+	</section>
+
+	<section class="card">
+		<div class="card__head">
+			<h2 class="card__title">URLごとのアクセス</h2>
+			<span class="muted">{report.pages.length}ページ・閲覧数の多い順</span>
+		</div>
+		{
+			report.pages.length === 0 ? (
+				<p class="empty">この期間のアクセスはまだありません。</p>
+			) : (
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>ページ（URL）</th>
+								<th class="text-right">閲覧数</th>
+								<th class="text-right">訪問数</th>
+								<th class="share-col">割合</th>
+							</tr>
+						</thead>
+						<tbody>
+							{report.pages.map((p) => (
+								<tr>
+									<td>
+										{p.path.startsWith('/') ? (
+											<a class="table__title" href={p.path} target="_blank" rel="noopener">{displayPath(p.path)}</a>
+										) : (
+											<span class="table__title">{p.path}</span>
+										)}
+									</td>
+									<td class="text-right"><strong>{nf.format(p.views)}</strong></td>
+									<td class="text-right muted">{nf.format(p.sessions)}</td>
+									<td class="share-col">
+										<span class="share">
+											<span class="share__bar" style={`width:${(p.views / maxPageViews) * 100}%`} />
+										</span>
+										<span class="share__pct muted">{((p.views / report.totalViews) * 100).toFixed(1)}%</span>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+	</section>
+</Admin>
+
+<style>
+	.range {
+		display: flex;
+		gap: 6px;
+	}
+	.range a[aria-current='page'] {
+		border-color: var(--primary);
+		background: var(--primary-soft);
+		color: var(--primary);
+	}
+	.notice + .stats,
+	.stats + .card,
+	.card + .card {
+		margin-top: 20px;
+	}
+	.legend {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--muted);
+		font-size: 12px;
+	}
+	.legend__dot {
+		width: 10px;
+		height: 10px;
+		margin-left: 8px;
+		border-radius: 3px;
+	}
+	.legend__dot:first-child {
+		margin-left: 0;
+	}
+	.legend__dot--views {
+		background: #b9b8f2;
+	}
+	.legend__dot--sessions {
+		background: var(--primary);
+	}
+	.chart {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+		align-items: end;
+		gap: 3px;
+		height: 200px;
+		border-bottom: 1px solid var(--line-strong);
+	}
+	.chart__col {
+		display: flex;
+		align-items: flex-end;
+		height: 100%;
+	}
+	.chart__col:hover {
+		background: var(--primary-soft);
+	}
+	.chart__bar {
+		display: flex;
+		align-items: flex-end;
+		width: 100%;
+		min-height: 0;
+		border-radius: 3px 3px 0 0;
+		background: #b9b8f2;
+		overflow: hidden;
+	}
+	.chart__inner {
+		display: block;
+		width: 100%;
+		background: var(--primary);
+	}
+	.chart__axis {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 6px;
+		color: var(--muted);
+		font-size: 12px;
+	}
+	.share-col {
+		width: 220px;
+		min-width: 160px;
+	}
+	.share {
+		display: inline-block;
+		width: 120px;
+		height: 8px;
+		margin-right: 8px;
+		border-radius: 999px;
+		background: var(--primary-soft);
+		vertical-align: middle;
+		overflow: hidden;
+	}
+	.share__bar {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--primary);
+	}
+	.share__pct {
+		font-size: 12px;
+	}
+</style>

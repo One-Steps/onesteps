@@ -101,5 +101,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 		<!-- End Google Tag Manager (noscript) -->
 		<slot />
+		<!-- 管理画面のアクセス集計用（パスだけを送る。Cookie・個人情報は使わない） -->
+		<script is:inline>
+			(function () {
+				try {
+					var first = !sessionStorage.getItem('os_visit');
+					sessionStorage.setItem('os_visit', '1');
+					var body = JSON.stringify({ p: location.pathname, n: first });
+					if (navigator.sendBeacon) navigator.sendBeacon('/api/track', new Blob([body], { type: 'text/plain' }));
+					else fetch('/api/track', { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain' }, keepalive: true });
+				} catch (e) {}
+			})();
+		</script>
 	</body>
 </html>
